@@ -16,7 +16,7 @@
 - **Đã xác minh:**
   - [x] Khung code tuần 1: client 3 tầng, trích/chấm đáp án, build/translate dataset, pilot runner.
   - [x] Có `.venv` và các thư viện bắt buộc trong `requirements.txt`.
-  - [x] `pytest`: **30 passed**. Toàn bộ file Python trong `src/`, `scripts/`, `tests/` kiểm tra cú pháp thành công.
+  - [x] `pytest`: **51 passed** (30 test cũ + 21 trường hợp mới cho bộ chấm biểu thức). Toàn bộ file Python trong `src/`, `scripts/`, `tests/` kiểm tra cú pháp thành công.
   - [x] Dataset có **2.096 câu**: ViMathQA **900**, ViGSM8K **1.000**, VNHSGE **196**.
   - [x] Train/val/test: **1.404 / 345 / 347**; seed cấu hình: **42**.
   - [x] Kiểm tra tự động: không có dòng JSON hỏng, ID trùng, câu hỏi trùng sau chuẩn hóa khoảng trắng/chữ hoa, trường bắt buộc thiếu hoặc gold sai kiểu trắc nghiệm/không parse được số. Đây là kiểm tra cấu trúc, chưa chứng minh nội dung đúng.
@@ -33,11 +33,11 @@
   - [ ] Kiểm tay 20 câu model sai và xác nhận `no_pred` không quá 3%.
   - [ ] Ước tính chi phí/thời gian tuần 2 từ số liệu pilot.
   - [ ] Ghi chú RouteLLM/FrugalGPT: chưa có `docs/notes/related_work.md`.
-- **Vướng mắc đã tái hiện:**
-  - Bộ chấm biểu thức trả `True` cho `\frac{1}{23}` và `\frac{12}{3}` do bỏ dấu ngoặc khi so sánh; cũng trả `True` cho `0.0000001` và `0` do xấp xỉ phân số. Bộ test hiện tại chưa bao phủ các trường hợp này.
+- **Kết quả xử lý và vướng mắc còn lại:**
+  - [x] Đã sửa lỗi chấm nhầm `\frac{1}{23}` với `\frac{12}{3}`, cùng lỗi `0.0000001` với `0`. Giữ cấu trúc LaTeX, chỉ bỏ các nhóm/chỉ số dư an toàn; dùng AST giới hạn và `Fraction` từ literal gốc để tính số hữu tỉ chính xác. Có test hồi quy cho cả lỗi cấu trúc, độ chính xác và các cách viết tương đương; thêm 408 phép so sánh phân số kiểm tra chéo đều pass.
   - Dữ liệu `vigsm8k-train-1264`: đề ghi kích thước 21 × 12 inch và mật độ 100 điểm ảnh/inch², suy ra 25.200; gold lại là 2.520.000. Cần đối chiếu nguồn để sửa bản dịch hoặc loại mẫu.
   - Dữ liệu `vimathqa-vimathqa_test_v1-1064`: lựa chọn B mất dấu nhân (`a 4`), nhãn D lẫn vào đề. Cần kiểm tay và xử lý lỗi định dạng ở bước tạo dữ liệu.
-- **Điều chỉnh kế hoạch:** sửa bộ chấm và kiểm chất lượng dữ liệu trước khi chạy tạo nhãn quy mô lớn. Thứ tự thực hiện và tiêu chí hoàn tất ở [NEXT_STEPS.md](NEXT_STEPS.md).
+- **Điều chỉnh kế hoạch:** đã hoàn thành bản sửa bộ chấm; tiếp tục kiểm chất lượng dữ liệu trước khi chạy tạo nhãn quy mô lớn. Thứ tự thực hiện và tiêu chí hoàn tất ở [NEXT_STEPS.md](NEXT_STEPS.md).
 
 ## Tuần 2 (30/11 – 06/12)
 

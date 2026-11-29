@@ -2,19 +2,19 @@
 
 Chuẩn bị ngày **29/11/2026** sau khi merge [PR #1](https://github.com/Thanh-xyz/pear/pull/1) vào `main` (`8568a6d`). Nhánh chuẩn bị: `chore/week1-follow-up`.
 
-Mục tiêu trước mắt là hoàn tất các điều kiện bàn giao tuần 1, rồi chuyển sang kế hoạch [tuần 2, 30/11–06/12/2026](weeks/week02.md). Các mục dưới đây là công việc còn phải làm; tài liệu chuẩn bị này không ghi nhận chúng là đã hoàn thành.
+Mục tiêu trước mắt là hoàn tất các điều kiện bàn giao tuần 1, rồi chuyển sang kế hoạch [tuần 2, 30/11–06/12/2026](weeks/week02.md). Các mục đã tích được xác minh hoàn thành; các mục chưa tích vẫn là công việc còn phải làm.
 
 ## 1. Sửa bộ chấm đáp án — ưu tiên đầu tiên
 
 Phạm vi: `src/answer_extract.py`, `tests/test_answer_extract.py`.
 
-- [ ] Thêm test hồi quy cho lỗi `exprs_equal(r"\frac{1}{23}", r"\frac{12}{3}")` đang trả `True`, dù hai phân số khác nhau.
-- [ ] Thay phép so sánh bỏ toàn bộ dấu ngoặc bằng cách chuẩn hóa giữ được cấu trúc toán học.
-- [ ] Thêm test `exprs_equal("0.0000001", "0")` phải trả `False`; tránh làm tròn giá trị khác nhau thành cùng phân số.
-- [ ] Giữ các trường hợp tương đương đã được hỗ trợ, như `0.5` và `\frac{1}{2}`.
-- [ ] Chạy toàn bộ `python -m pytest -q`; ghi kết quả mới vào nhật ký tiến độ.
+- [x] Thêm test hồi quy cho lỗi `exprs_equal(r"\frac{1}{23}", r"\frac{12}{3}")` đang trả `True`, dù hai phân số khác nhau.
+- [x] Thay phép so sánh bỏ toàn bộ dấu ngoặc bằng cách chuẩn hóa giữ được cấu trúc toán học.
+- [x] Thêm test `exprs_equal("0.0000001", "0")` phải trả `False`; tránh làm tròn giá trị khác nhau thành cùng phân số.
+- [x] Giữ các trường hợp tương đương đã được hỗ trợ, như `0.5` và `\frac{1}{2}`.
+- [x] Chạy toàn bộ `python -m pytest -q`; ghi kết quả mới vào nhật ký tiến độ.
 
-**Xong khi:** các lỗi đã tái hiện có test hồi quy và được sửa; toàn bộ test cũ và mới pass.
+**Hoàn thành ngày 29/11/2026:** 51/51 test pass (30 test cũ + 21 trường hợp mới); kiểm tra bổ sung 408 phép so sánh phân số cũng pass. Phép so sánh giữ cấu trúc LaTeX và các nhóm/chỉ số tương đương; số hữu tỉ được tính chính xác từ literal bằng AST giới hạn + `Fraction`, không dùng `eval` hay làm tròn mẫu số. Các phép biến đổi ký hiệu phức tạp vẫn dùng `math-verify` nếu thư viện này được cài.
 
 ## 2. Kiểm chất lượng dữ liệu
 
