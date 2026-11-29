@@ -1,0 +1,14 @@
+Môn học: NLP
+
+Tiêu chí định lượng của IFS:
+- Ít phụ thuộc data ngoài / Không chờ module khác (W1 = 0.5):
+Có thể tận dụng ngay dữ liệu sẵn có công khai/tự sinh mà không cần đợi bộ dữ liệu lớn của đề tài hoàn thiện.
+- Khả năng triển khai độc lập ngay (W2 = 0.5):
+Có thể code nguyên mẫu (prototype) và chạy thử nghiệm cục bộ bằng script .py ngay lập tức mà không bị ràng buộc phải tích hợp vào hệ thống chung của toàn bộ project.
+
+P/S: chỉ là ước lượng dựa trên quan điểm cá nhân của mình, có thể có sai lệch nhỏ vs mức độ khó khả thi trong thực tế.
+
+
+15	Prompt Engineering & Agentic Router	Tối ưu hóa chi phí tính toán và độ trễ (Latency) thông qua LLM Router và Prompt Chaining trong hệ thống Gia sư AI	Phục vụ Nội dung 7.1: Xây dựng kiến trúc điều phối thông minh (phân luồng câu hỏi dễ/khó).	- Khóa luận tốt nghiệp Production-ready.	"0.90 / 1.0
+
+(Xây dựng lớp proxy/router gọi các API model khác nhau hoàn toàn độc lập với UI)."
