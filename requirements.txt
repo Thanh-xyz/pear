@@ -1,0 +1,14 @@
+# Tuần 1-2: dữ liệu + gọi model
+google-genai>=1.0
+datasets>=2.19
+pillow
+requests
+pyyaml
+python-dotenv
+tqdm
+pandas
+pytest
+# math-verify        # (tuỳ chọn) so khớp đáp án LaTeX chặt chẽ hơn cho MATH
+
+# Tuần 3+ (cài khi cần):
+# scikit-learn matplotlib sentence-transformers fastapi uvicorn gradio

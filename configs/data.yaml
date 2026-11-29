@@ -1,0 +1,31 @@
+# Nguồn dữ liệu & số lượng lấy mẫu. Tổng mục tiêu ~3.000 câu.
+seed: 42
+
+sources:
+  vimathqa:            # Toán tiểu học, trắc nghiệm A-D  -> chủ yếu "dễ"
+    hf_id: vinhnq29/vietnamese-elementary-math
+    splits: [vimathqa_train_v1, vimathqa_test_v1]
+    n: 900
+  vigsm8k:             # GSM8K tiếng Việt, đáp án là số -> "trung bình"
+    hf_id: hllj/vi_gsm8k
+    splits: [train, test]
+    n: 1000
+  vnhsge:              # Đề thi THPT QG môn Toán 2019-2023, trắc nghiệm -> "trung bình/khó"
+    hf_id: Elfsong/vnhsge-v
+    config: Mathematics
+    splits: [test]
+    n: null            # lấy tất cả câu không có hình (~200)
+  math_vi:             # MATH (Hendrycks) dịch sang tiếng Việt -> "khó"
+    hf_id: EleutherAI/hendrycks_math
+    translated_file: data/interim/math_vi.jsonl   # sinh bởi scripts.translate_math
+    levels: [2, 3, 4, 5]
+    n: 900
+
+split:
+  train: 0.67
+  val: 0.165
+  test: 0.165
+
+paths:
+  processed: data/processed/dataset.jsonl
+  responses_dir: data/responses
