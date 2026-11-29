@@ -9,6 +9,7 @@ Hàm chính: `grade(output_text, gold, answer_type) -> (pred, correct)`.
 """
 from __future__ import annotations
 
+import ast
 import re
 from fractions import Fraction
 
@@ -157,6 +158,17 @@ def normalize_expr(s: str | None) -> str:
             s = rhs
     s = re.sub(r"\\frac(\d)(\d)", r"\\frac{\1}{\2}", s)   # \frac12 -> \frac{1}{2}
     s = re.sub(r"\\sqrt(\d)", r"\\sqrt{\1}", s)
+    # Chỉ bỏ ngoặc của một chỉ số đơn hoặc nhóm bao trọn biểu thức.
+    s = re.sub(r"([_^])\{([A-Za-z0-9])\}", r"\1\2", s)
+    while s.startswith("{") and s.endswith("}"):
+        depth = 0
+        for i, char in enumerate(s):
+            depth += (char == "{") - (char == "}")
+            if depth == 0:
+                break
+        if depth or i != len(s) - 1:
+            break
+        s = s[1:-1]
     s = s.rstrip(".")
     if s.startswith("0."):
         pass
@@ -166,14 +178,35 @@ def normalize_expr(s: str | None) -> str:
 
 
 def _expr_value(s: str) -> Fraction | None:
-    """Thử quy biểu thức đơn giản (số, phân số) về Fraction để so sánh số học."""
+    """Tính số/phân số với +, -, *, / chính xác, không qua float hay eval."""
     t = re.sub(r"\\frac\{(-?\d+)\}\{(-?\d+)\}", r"(\1)/(\2)", s)
     if not re.fullmatch(r"[-+*/().\d]+", t or "x"):
         return None
+
+    def evaluate(node: ast.AST) -> Fraction:
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            # Đọc literal gốc: node.value có thể đã mất chính xác do chuyển sang float.
+            return Fraction(ast.get_source_segment(t, node))
+        if isinstance(node, ast.UnaryOp):
+            if isinstance(node.op, ast.UAdd):
+                return evaluate(node.operand)
+            if isinstance(node.op, ast.USub):
+                return -evaluate(node.operand)
+        if isinstance(node, ast.BinOp):
+            left, right = evaluate(node.left), evaluate(node.right)
+            if isinstance(node.op, ast.Add):
+                return left + right
+            if isinstance(node.op, ast.Sub):
+                return left - right
+            if isinstance(node.op, ast.Mult):
+                return left * right
+            if isinstance(node.op, ast.Div):
+                return left / right
+        raise ValueError("Biểu thức nằm ngoài các phép toán hữu tỉ được hỗ trợ")
+
     try:
-        v = eval(t, {"__builtins__": {}}, {})  # chỉ chứa số & toán tử (đã kiểm tra regex)
-        return Fraction(v).limit_denominator(10**6)
-    except Exception:  # noqa: BLE001
+        return evaluate(ast.parse(t, mode="eval").body)
+    except (SyntaxError, ValueError, ZeroDivisionError, OverflowError, RecursionError):
         return None
 
 
@@ -181,7 +214,7 @@ def exprs_equal(pred: str | None, gold: str | None) -> bool:
     a, b = normalize_expr(pred), normalize_expr(gold)
     if not a or not b:
         return False
-    if a == b or a.replace("{", "").replace("}", "") == b.replace("{", "").replace("}", ""):
+    if a == b:
         return True
     va, vb = _expr_value(a), _expr_value(b)
     if va is not None and vb is not None:

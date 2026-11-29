@@ -47,6 +47,56 @@ def test_exprs_equal(pred, gold, ok):
     assert exprs_equal(pred, gold) is ok
 
 
+@pytest.mark.parametrize("pred,gold", [
+    (r"\frac{1}{23}", r"\frac{12}{3}"),
+    (r"\sqrt{12}", r"\sqrt{1}2"),
+    (r"x^{12}", r"x^{1}2"),
+    ("{1+2}*3", "1+2*3"),
+    ("0.0000001", "0"),
+    ("-0.0000001", "0"),
+    ("1/10000000", "0"),
+    ("0.10000000000000001", "0.1"),
+])
+def test_exprs_equal_rejects_structure_and_precision_collisions(pred, gold):
+    assert exprs_equal(pred, gold) is False
+    assert exprs_equal(gold, pred) is False
+
+
+@pytest.mark.parametrize("pred,gold", [
+    ("0.1 + 0.2", "0.3"),
+    ("(0.1 + 0.2) - 0.3", "0"),
+    ("1/3 + 1/6", "0.5"),
+    ("(1/3) * 3", "1"),
+    ("1/10000000", "0.0000001"),
+    (r"\frac{-1}{2}", "-0.5"),
+    ("-(1/2) + (+3/4)", "0.25"),
+])
+def test_exprs_equal_preserves_exact_rational_arithmetic(pred, gold):
+    assert exprs_equal(pred, gold) is True
+    assert exprs_equal(gold, pred) is True
+
+
+@pytest.mark.parametrize("pred,gold", [
+    ("{5}", "5"),
+    ("{{0.5}}", r"\frac{1}{2}"),
+    ("x^{2}", "x^2"),
+    ("a_{1}", "a_1"),
+])
+def test_exprs_equal_preserves_redundant_grouping(pred, gold):
+    assert exprs_equal(pred, gold) is True
+    assert exprs_equal(gold, pred) is True
+
+
+@pytest.mark.parametrize("answer,gold", [
+    (r"\frac{1}{23}", r"\frac{12}{3}"),
+    ("0.0000001", "0"),
+])
+def test_grade_expr_rejects_wrong_answers(answer, gold):
+    pred, correct = grade(f"Lập luận...\nĐáp án: \\boxed{{{answer}}}", gold, "expr")
+    assert pred == answer
+    assert correct is False
+
+
 def test_grade_number():
     pred, ok = grade("Natalia bán 48 + 24 = 72 kẹp.\nĐáp án: 72", "72", "number")
     assert ok and pred == "72"
