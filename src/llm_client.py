@@ -10,10 +10,12 @@ Ví dụ:
 """
 from __future__ import annotations
 
+import os
 import random
 import threading
 import time
 from dataclasses import asdict, dataclass, field
+from urllib.parse import urlsplit
 
 import requests
 
@@ -29,7 +31,7 @@ class LLMResponse:
     output_tokens: int = 0
     thinking_tokens: int = 0
     latency_s: float = 0.0
-    cost_usd: float = 0.0
+    cost_usd: float | None = 0.0
     finish_reason: str | None = None
     error: str | None = None
     extra: dict = field(default_factory=dict)
@@ -72,9 +74,11 @@ class BaseClient:
         self.limiter = RateLimiter(self.cfg.get("rpm"))
 
     # --- tính tiền ---
-    def cost(self, input_tokens: int, output_tokens: int, thinking_tokens: int = 0) -> float:
+    def cost(self, input_tokens: int, output_tokens: int, thinking_tokens: int = 0) -> float | None:
         p_in = self.cfg.get("price_in", 0.0)
         p_out = self.cfg.get("price_out", 0.0)
+        if p_in is None or p_out is None:
+            return None  # chưa biết giá; không được báo là miễn phí
         # thinking tokens được tính giá như output token
         return (input_tokens * p_in + (output_tokens + thinking_tokens) * p_out) / 1e6
 
@@ -87,7 +91,8 @@ class BaseClient:
             try:
                 resp = self._call(prompt, system, **kw)
                 resp.latency_s = round(time.perf_counter() - t0, 3)
-                resp.cost_usd = self.cost(resp.input_tokens, resp.output_tokens, resp.thinking_tokens)
+                resp.cost_usd = (None if resp.extra.get("usage_missing") else
+                                 self.cost(resp.input_tokens, resp.output_tokens, resp.thinking_tokens))
                 resp.extra["attempts"] = attempt + 1
                 return resp
             except Exception as e:  # noqa: BLE001
@@ -98,7 +103,8 @@ class BaseClient:
                 print(f"[{self.tier}] lỗi tạm thời ({e.__class__.__name__}: {str(e)[:120]}), thử lại sau {sleep:.1f}s")
                 time.sleep(sleep)
         return LLMResponse(tier=self.tier, model=self.model,
-                           error=f"{last_err.__class__.__name__}: {last_err}")
+                           error=f"{last_err.__class__.__name__}: {last_err}", cost_usd=None,
+                           extra={"attempts": attempt + 1, "usage_missing": True})
 
     def _retryable(self, e: Exception) -> bool:
         return True
@@ -181,7 +187,10 @@ class GeminiClient(BaseClient):
         if system:
             cfg["system_instruction"] = system
         budget = kw.get("thinking_budget", self.cfg.get("thinking_budget"))
-        if budget is not None:
+        level = kw.get("thinking_level", self.cfg.get("thinking_level"))
+        if level is not None:
+            cfg["thinking_config"] = types.ThinkingConfig(thinking_level=level)
+        elif budget is not None:
             cfg["thinking_config"] = types.ThinkingConfig(thinking_budget=budget)
 
         resp = self.sdk().models.generate_content(
@@ -199,10 +208,76 @@ class GeminiClient(BaseClient):
             output_tokens=(u.candidates_token_count or 0) if u else 0,
             thinking_tokens=(getattr(u, "thoughts_token_count", 0) or 0) if u else 0,
             finish_reason=finish,
+            extra={"usage_missing": u is None, "model_version": getattr(resp, "model_version", None)},
         )
 
 
-_PROVIDERS = {"ollama": OllamaClient, "gemini": GeminiClient}
+class ResponsesClient(BaseClient):
+    """Provider tương thích Responses API; chỉ đọc key riêng từ môi trường.
+
+    Không đọc token đăng nhập nội bộ của Codex/ChatGPT. Endpoint phải được
+    cấu hình rõ và không theo redirect khi gửi bearer token.
+    """
+    provider = "openai_compatible"
+
+    def __init__(self, tier: str):
+        super().__init__(tier)
+        self.model = os.getenv(self.cfg.get("model_env", "OPENAI_COMPATIBLE_MODEL")) or self.model
+
+    def _retryable(self, error: Exception) -> bool:
+        if isinstance(error, requests.HTTPError) and error.response is not None:
+            return error.response.status_code in (408, 429, 500, 502, 503, 504)
+        return isinstance(error, (requests.ConnectionError, requests.Timeout))
+
+    def _call(self, prompt, system, **kw):
+        key_name = self.cfg.get("api_key_env", "OPENAI_COMPATIBLE_API_KEY")
+        base_name = self.cfg.get("base_url_env", "OPENAI_COMPATIBLE_BASE_URL")
+        key, base = os.getenv(key_name), os.getenv(base_name, "").rstrip("/")
+        if not key:
+            raise RuntimeError(f"Thiếu {key_name} trong .env")
+        address = urlsplit(base)
+        if (address.scheme != "https" or not address.hostname or address.username
+                or address.password or address.query or address.fragment):
+            raise ValueError(f"{base_name} cần là HTTPS endpoint rõ ràng, không chứa credential/query")
+        payload = {"model": self.model, "input": prompt, "store": False,
+                   "max_output_tokens": kw.get("max_output_tokens", self.max_output_tokens)}
+        if system:
+            payload["instructions"] = system
+        # Một số reasoning model không nhận temperature; chỉ gửi khi provider xác nhận hỗ trợ.
+        if self.cfg.get("supports_temperature", False):
+            payload["temperature"] = kw.get("temperature", self.temperature)
+        response = requests.post(base + "/responses", json=payload,
+                                 headers={"Authorization": "Bearer " + key},
+                                 timeout=self.timeout, allow_redirects=False)
+        if 300 <= response.status_code < 400:
+            raise RuntimeError("Provider trả redirect; dừng để giữ token ở đúng endpoint")
+        response.raise_for_status()
+        data = response.json()
+        if data.get("error") or data.get("status") in {"failed", "cancelled"}:
+            raise RuntimeError("Provider báo generation thất bại; không ghi nội dung lỗi/credential vào log")
+        text = data.get("output_text")
+        if not isinstance(text, str):
+            text = "\n".join(part["text"] for item in data.get("output", [])
+                             if item.get("type") == "message"
+                             for part in item.get("content", [])
+                             if part.get("type") == "output_text" and isinstance(part.get("text"), str))
+        usage = data.get("usage") or {}
+        total_output = int(usage.get("output_tokens", 0) or 0)
+        thinking = int((usage.get("output_tokens_details") or {}).get("reasoning_tokens", 0) or 0)
+        if thinking < 0 or total_output < thinking:
+            raise ValueError("Provider trả usage không nhất quán")
+        return LLMResponse(
+            tier=self.tier, model=data.get("model") or self.model, text=text,
+            input_tokens=int(usage.get("input_tokens", 0) or 0),
+            output_tokens=total_output - thinking, thinking_tokens=thinking,
+            finish_reason=data.get("status"),
+            extra={"usage_missing": not {"input_tokens", "output_tokens"}.issubset(usage),
+                   "total_output_tokens": total_output, "requested_model": self.model,
+                   "store_requested": False},
+        )
+
+
+_PROVIDERS = {"ollama": OllamaClient, "gemini": GeminiClient, "openai_compatible": ResponsesClient}
 _cache: dict[str, BaseClient] = {}
 
 

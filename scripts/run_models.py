@@ -8,12 +8,16 @@ Chạy:
     python -m scripts.run_models --tier pro --summary-only          # chỉ xem thống kê
 
 Ghi chú:
-  - Kết quả ghi thêm (append) vào data/responses/<tier>.jsonl -> Ctrl+C rồi chạy lại sẽ tiếp tục.
+  - Log nằm trong data/responses/<dataset-version>-<sha-prefix>/<tier>.jsonl.
+  - Resume kiểm dataset version/hash và hash nội dung câu hỏi; pilot được chọn cố định trước resume.
   - Câu bị lỗi API sẽ được thử lại ở lần chạy sau. Khi đọc log, lấy dòng KHÔNG lỗi cuối cùng của mỗi id.
 """
 from __future__ import annotations
 
 import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
 import random
 import time
 from collections import defaultdict
@@ -23,7 +27,8 @@ from tqdm import tqdm
 
 from src.answer_extract import grade
 from src.config import data_cfg, path, tier_cfg
-from src.io_utils import append_jsonl, done_ids, read_jsonl
+from src.io_utils import append_jsonl, read_jsonl
+from src.data_adapters import content_hash
 from src.llm_client import get_client
 from src.prompts import SYSTEM_SOLVER, solver_prompt
 
@@ -41,23 +46,62 @@ def summarize(resp_file) -> None:
     if not rows:
         print("Chưa có kết quả.")
         return
-    agg = defaultdict(lambda: [0, 0, 0.0, 0.0, 0])   # n, correct, cost, latency, no_pred
+    agg = defaultdict(lambda: [0, 0, 0.0, 0.0, 0, 0])   # n, correct, known_cost, latency, no_pred, unknown_cost
     for r in rows:
         for key in (r["source"], "ALL"):
             a = agg[key]
             a[0] += 1
             a[1] += bool(r["correct"])
-            a[2] += r["cost_usd"]
+            if r.get("cost_usd") is None:
+                a[5] += 1
+            else:
+                a[2] += r["cost_usd"]
             a[3] += r["latency_s"]
             a[4] += r["pred"] is None
     print(f"\n{resp_file}")
     print(f"{'source':<10}{'n':>6}{'acc':>8}{'no_pred':>9}{'cost($)':>10}{'lat_avg(s)':>12}")
     for k in sorted(agg, key=lambda k: (k == "ALL", k)):
-        n, c, cost, lat, nop = agg[k]
-        print(f"{k:<10}{n:>6}{c / n:>8.3f}{nop:>9}{cost:>10.4f}{lat / n:>12.2f}")
+        n, c, cost, lat, nop, unknown = agg[k]
+        cost_text = "unknown" if unknown else f"{cost:.4f}"
+        print(f"{k:<10}{n:>6}{c / n:>8.3f}{nop:>9}{cost_text:>10}{lat / n:>12.2f}")
 
 
-def main() -> None:
+def select_pilot(items, limit, seed):
+    """Select once before resume so all tiers/restarts use the same questions."""
+    if limit is None:
+        return items
+    if limit < 1:
+        raise ValueError("Pilot limit must be positive")
+    rng, by_source = random.Random(seed), defaultdict(list)
+    for item in sorted(items, key=lambda row: row["id"]):
+        by_source[item["source"]].append(item)
+    pools = [by_source[key] for key in sorted(by_source)]
+    for pool in pools:
+        rng.shuffle(pool)
+    selected = [pool[i] for i in range(max(map(len, pools), default=0)) for pool in pools if i < len(pool)]
+    return selected[:limit]
+
+
+def bound_done_ids(output, identity, by_id):
+    if not output.exists():
+        return set()
+    finished = set()
+    for line in output.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError as exc:
+            raise ValueError("Malformed response JSONL; repair explicitly before resume") from exc
+        item = by_id.get(row.get("id")) if isinstance(row, dict) else None
+        if item is None or any(row.get(k) != value for k, value in identity.items()) or row.get("question_content_sha256") != content_hash(item):
+            raise ValueError("Response source/version/hash differs from current dataset")
+        if not row.get("error"):
+            finished.add(row["id"])
+    return finished
+
+
+def main(argv=None) -> None:
     dcfg = data_cfg()
     ap = argparse.ArgumentParser()
     ap.add_argument("--tier", required=True)
@@ -67,43 +111,59 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=None)
     ap.add_argument("--data", default=dcfg["paths"]["processed"])
     ap.add_argument("--summary-only", action="store_true")
-    args = ap.parse_args()
+    ap.add_argument("--responses-dir", type=Path)
+    ap.add_argument("--dry-run", action="store_true", help="Print a version-bound pilot selection without model/API calls")
+    args = ap.parse_args(argv)
 
-    out = path(dcfg["paths"]["responses_dir"]) / f"{args.tier}.jsonl"
+    data_path = path(args.data)
+    dataset_hash = sha256(data_path.read_bytes()).hexdigest()
+    manifest_path = data_path.with_name("manifest.json")
+    manifest = json.loads(manifest_path.read_text()) if manifest_path.is_file() else None
+    version = manifest["version"] if manifest else "legacy"
+    if manifest:
+        expected = next((entry for entry in manifest.get("files", []) if entry["path"] == data_path.name), None)
+        if expected is None or expected["sha256"] != dataset_hash or expected["size_bytes"] != data_path.stat().st_size:
+            raise ValueError("Dataset does not match its version manifest")
+        if not isinstance(version, str) or Path(version).name != version or version in {".", ".."}:
+            raise ValueError("Invalid dataset version name")
+    identity = {"dataset_version": version, "dataset_sha256": dataset_hash,
+                "dataset_manifest_sha256": sha256(manifest_path.read_bytes()).hexdigest() if manifest_path.is_file() else None}
+    out = (args.responses_dir or path(dcfg["paths"]["responses_dir"])) / f"{version}-{dataset_hash[:12]}" / f"{args.tier}.jsonl"
     if args.summary_only:
         summarize(out)
         return
 
-    items = [r for r in read_jsonl(path(args.data))
+    all_items = list(read_jsonl(data_path))
+    if len({r["id"] for r in all_items}) != len(all_items):
+        raise ValueError("Dataset IDs must be unique")
+    items = [r for r in all_items
              if (args.split == "all" or r["split"] == args.split)
              and (not args.sources or r["source"] in args.sources)]
     if not items:
         raise SystemExit(f"Không có dữ liệu ở {args.data}. Chạy `python -m scripts.build_dataset` trước.")
-    finished = done_ids(out)
+    items = select_pilot(items, args.limit, dcfg["seed"])
+    finished = bound_done_ids(out, identity, {r["id"]: r for r in all_items})
     todo = [r for r in items if r["id"] not in finished]
-    if args.limit and todo:
-        # lấy xen kẽ giữa các nguồn để pilot nhỏ vẫn đủ đại diện
-        rng = random.Random(dcfg["seed"])
-        by_src = defaultdict(list)
-        for r in todo:
-            by_src[r["source"]].append(r)
-        for v in by_src.values():
-            rng.shuffle(v)
-        mixed = [r for group in zip(*by_src.values()) for r in group] + \
-                [r for v in by_src.values() for r in v[min(map(len, by_src.values())):]]
-        todo = mixed[: args.limit]
     print(f"Tier={args.tier} | tổng {len(items)} | đã xong {len(finished)} | chạy {len(todo)}")
+    if args.dry_run:
+        print(json.dumps({**identity, "output": str(out), "selected_ids": [r["id"] for r in items], "pending_ids": [r["id"] for r in todo]}, ensure_ascii=False))
+        return
 
     client = get_client(args.tier)
     workers = args.workers or tier_cfg(args.tier).get("max_workers", 1)
 
     def work(item):
         resp = client.generate(solver_prompt(item["question"], item["answer_type"]), system=SYSTEM_SOLVER)
-        pred, correct = (None, False) if resp.error else grade(resp.text, item["gold"], item["answer_type"])
+        pred, correct = (None, None) if resp.error else grade(resp.text, item["gold"], item["answer_type"])
+        payload = resp.to_dict()
+        if resp.error or payload.get("extra", {}).get("usage_missing"):
+            for field in ("input_tokens", "output_tokens", "thinking_tokens", "cost_usd"):
+                payload[field] = None
         row = {
             "id": item["id"], "source": item["source"], "split": item["split"],
             "answer_type": item["answer_type"], "gold": item["gold"], "pred": pred, "correct": correct,
-            **resp.to_dict(), "ts": time.time(),
+            **payload, "ts": time.time(),
+            **identity, "question_content_sha256": content_hash(item),
         }
         append_jsonl(out, row)
         return row

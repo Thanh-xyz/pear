@@ -2,9 +2,11 @@
 .venv/
 __pycache__/
 .pytest_cache/
+.ipynb_checkpoints/
 # dữ liệu tải về / sinh ra (tái tạo được bằng scripts)
 data/raw/
 data/interim/
 data/processed/
 data/responses/
 *.log
+.secrets/

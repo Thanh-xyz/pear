@@ -64,8 +64,9 @@ def main() -> None:
             print(f"{tier:<8}{c.model:<24}LỖI: {r.error[:150]}")
             continue
         pred, ok = grade(r.text, PROBE[1], "number")
+        cost_text = "unknown" if r.cost_usd is None else f"{r.cost_usd:.6f}"
         print(f"{tier:<8}{c.model:<24}{'✓' if ok else '✗':<5}{str(pred):<8}{r.input_tokens:>6}"
-              f"{r.output_tokens:>6}{r.thinking_tokens:>7}{r.latency_s:>8.2f}{r.cost_usd:>11.6f}")
+              f"{r.output_tokens:>6}{r.thinking_tokens:>7}{r.latency_s:>8.2f}{cost_text:>11}")
 
 
 if __name__ == "__main__":

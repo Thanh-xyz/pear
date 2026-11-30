@@ -1,0 +1,7 @@
+-r requirements.txt
+
+# Notebook trực quan và chạy kiểm tra từ đầu đến cuối.
+matplotlib
+nbformat
+nbclient
+ipykernel
