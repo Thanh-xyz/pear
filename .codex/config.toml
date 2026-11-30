@@ -1,0 +1,38 @@
+# Project agents only: inherit parent model/provider/permissions, no credentials.
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 3
+max_depth = 1
+interrupt_message = true
+
+[agents.data_engineer]
+description = "Pandas và dataset: schema, validation, correction có bằng chứng, dedup/grouped split và audit logic; không tự phán gold."
+config_file = "agents/data_engineer.toml"
+
+[agents.math_reviewer]
+description = "Reviewer toán học độc lập, chỉ đọc: kiểm đề/gold/lời giải/LaTeX theo ID và hash, trả fix/exclude/unresolved có lập luận."
+config_file = "agents/math_reviewer.toml"
+
+[agents.model_engineer]
+description = "Client/API, prompt và telemetry: adapter, retry/rate limit, usage/cost và test mock; live call chỉ khi hợp đồng có giới hạn rõ."
+config_file = "agents/model_engineer.toml"
+
+[agents.notebook_analyst]
+description = "Notebook và trực quan: bảng/biểu đồ, filter và kiểm Run All bằng logic dùng chung; không đổi quy tắc audit hoặc gold."
+config_file = "agents/notebook_analyst.toml"
+
+[agents.qa_reviewer]
+description = "Reviewer chất lượng độc lập, chỉ đọc: kiểm correctness/regression/race/test gaps và đối chiếu bằng chứng; không tự sửa phần được review."
+config_file = "agents/qa_reviewer.toml"
+
+[agents.report_writer]
+description = "Tổng hợp báo cáo có bằng chứng vào file riêng theo run-id; không chạy lại pipeline hay tự ghi PASS, không sửa index/progress của coordinator."
+config_file = "agents/report_writer.toml"
+
+[agents.research_reader]
+description = "Nghiên cứu nguồn sơ cấp: paper RouteLLM/FrugalGPT, metric/API và dataset card; ghi nguồn/ngày/giới hạn, không đổi code."
+config_file = "agents/research_reader.toml"
+
+[agents.source_curator]
+description = "Nguồn và provenance: xác minh Hugging Face/schema/revision/license, thiết kế hoặc lấy snapshot bất biến theo nhiệm vụ."
+config_file = "agents/source_curator.toml"
