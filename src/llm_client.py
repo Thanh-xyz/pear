@@ -19,7 +19,8 @@ from urllib.parse import urlsplit
 
 import requests
 
-from src.config import gemini_api_key, models_cfg, tier_cfg
+from src.config import gemini_api_key, models_cfg, models_config_path, tier_cfg
+from src.run_limits import RunLimitExceeded
 
 
 @dataclass
@@ -48,12 +49,14 @@ class RateLimiter:
         self._lock = threading.Lock()
         self._next = 0.0
 
-    def wait(self) -> None:
+    def wait(self, max_wait_s: float | None = None) -> None:
         if not self.interval:
             return
         with self._lock:
             now = time.monotonic()
             start = max(now, self._next)
+            if max_wait_s is not None and start - now >= max_wait_s:
+                raise RunLimitExceeded("deadline_before_rate_limit")
             self._next = start + self.interval
         if start > now:
             time.sleep(start - now)
@@ -82,29 +85,102 @@ class BaseClient:
         # thinking tokens được tính giá như output token
         return (input_tokens * p_in + (output_tokens + thinking_tokens) * p_out) / 1e6
 
-    # --- gọi có retry ---
-    def generate(self, prompt: str, system: str | None = None, **kw) -> LLMResponse:
-        last_err = None
-        for attempt in range(self.max_retries + 1):
-            self.limiter.wait()
-            t0 = time.perf_counter()
-            try:
-                resp = self._call(prompt, system, **kw)
-                resp.latency_s = round(time.perf_counter() - t0, 3)
-                resp.cost_usd = (None if resp.extra.get("usage_missing") else
-                                 self.cost(resp.input_tokens, resp.output_tokens, resp.thinking_tokens))
-                resp.extra["attempts"] = attempt + 1
-                return resp
-            except Exception as e:  # noqa: BLE001
-                last_err = e
-                if not self._retryable(e) or attempt == self.max_retries:
-                    break
-                sleep = min(60, 2 ** attempt) + random.random()
-                print(f"[{self.tier}] lỗi tạm thời ({e.__class__.__name__}: {str(e)[:120]}), thử lại sau {sleep:.1f}s")
-                time.sleep(sleep)
+    def validate_model(self):
+        """Provider hook to reject known model substitutions before any request."""
+
+    def validate_generation_config(self, options):
+        """Provider hook to validate effective generation options before network."""
+
+    def _count_input_tokens(self, prompt, system, timeout):
+        raise ValueError("USD-bounded runs require native input-token counting for this provider")
+
+    def _safe_error(self, error):
+        text = str(error)
+        names = {"GEMINI_API_KEY", "GOOGLE_API_KEY", self.cfg.get("api_key_env", "OPENAI_COMPATIBLE_API_KEY")}
+        for name in names:
+            key = os.getenv(name)
+            if key:
+                text = text.replace(key, "[redacted]")
+        return f"{error.__class__.__name__}: {text}"
+
+    # --- gọi có retry; latency includes rate limiting, counting and backoff ---
+    def generate(self, prompt: str, system: str | None = None, *, limits=None,
+                 max_retries=None, request_timeout_s=None, **kw) -> LLMResponse:
+        retries = self.max_retries if max_retries is None else max_retries
+        cap = kw.get("max_output_tokens", self.max_output_tokens)
+        timeout = self.timeout if request_timeout_s is None else request_timeout_s
+        if not isinstance(retries, int) or retries < 0 or not isinstance(cap, int) or cap < 1:
+            raise ValueError("Retry/output limits are invalid")
+        import math
+        if not math.isfinite(timeout) or timeout <= 0:
+            raise ValueError("Request timeout must be finite and positive")
+        started = time.perf_counter()
+        last_err, attempts, attempt_latency, input_tokens = None, 0, None, None
+        try:
+            self.validate_model()
+            self.validate_generation_config(kw)
+            if limits:
+                limits.check()
+                # Explicit price values are required by the CLI; unknown prices fail closed.
+                if self.cost(0, cap) is None:
+                    raise ValueError("Unknown price: cannot reserve a USD-bounded request")
+                if self.provider != "ollama":
+                    self.limiter.wait(max_wait_s=limits.remaining_seconds())
+                    limits.reserve()  # Native token-count HTTP attempt; no generation charge.
+                    input_tokens = self._count_input_tokens(
+                        prompt, system, min(timeout, limits.remaining_seconds()))
+                    if not isinstance(input_tokens, int) or input_tokens < 0:
+                        raise ValueError("Invalid native input-token count")
+            for attempt in range(retries + 1):
+                if limits:
+                    limits.check()
+                self.limiter.wait(max_wait_s=limits.remaining_seconds() if limits else None)
+                reserve_cost = self.cost(input_tokens or 0, cap)
+                if limits:
+                    limits.reserve(output_tokens=cap, cost_usd=reserve_cost)
+                attempts += 1
+                t0 = time.perf_counter()
+                try:
+                    resp = self._call(prompt, system, **kw,
+                                      _request_timeout_s=min(timeout, limits.remaining_seconds()) if limits else timeout)
+                    attempt_latency = round(time.perf_counter() - t0, 3)
+                    resp.cost_usd = (None if resp.extra.get("usage_missing") else
+                                     self.cost(resp.input_tokens, resp.output_tokens, resp.thinking_tokens))
+                    if limits:
+                        limits.record(resp.cost_usd, reserved_cost_usd=reserve_cost,
+                                      output_tokens=resp.output_tokens + resp.thinking_tokens,
+                                      output_cap=cap)
+                    resp.extra["successful_attempt_cost_usd"] = resp.cost_usd
+                    resp.extra["usage_scope"] = "successful_attempt_only"
+                    if attempts > 1:
+                        # A timeout/retry may have incurred provider charges we cannot observe.
+                        resp.cost_usd = None
+                        resp.extra["prior_attempt_usage_unknown"] = True
+                    resp.latency_s = round(time.perf_counter() - started, 3)
+                    resp.extra.update(attempts=attempts, attempt_latency_s=attempt_latency,
+                                      latency_scope="generate_end_to_end_including_limiter_counting_retries")
+                    return resp
+                except Exception as error:
+                    last_err = error
+                    attempt_latency = round(time.perf_counter() - t0, 3)
+                    if limits:
+                        limits.record(None, reserved_cost_usd=reserve_cost)
+                    if not self._retryable(error) or attempt == retries:
+                        break
+                    delay = min(60, 2 ** attempt) + random.random()
+                    print(f"[{self.tier}] temporary {error.__class__.__name__}; retry in {delay:.1f}s")
+                    if limits:
+                        limits.sleep(delay)
+                    else:
+                        time.sleep(delay)
+        except Exception as error:
+            last_err = error
         return LLMResponse(tier=self.tier, model=self.model,
-                           error=f"{last_err.__class__.__name__}: {last_err}", cost_usd=None,
-                           extra={"attempts": attempt + 1, "usage_missing": True})
+                           latency_s=round(time.perf_counter() - started, 3),
+                           error=self._safe_error(last_err), cost_usd=None,
+                           extra={"attempts": attempts, "usage_missing": True,
+                                  "attempt_latency_s": attempt_latency,
+                                  "latency_scope": "generate_end_to_end_including_limiter_counting_retries"})
 
     def _retryable(self, e: Exception) -> bool:
         return True
@@ -139,7 +215,8 @@ class OllamaClient(BaseClient):
                 "num_predict": kw.get("max_output_tokens", self.max_output_tokens),
             },
         }
-        r = requests.post(f"{self.host}/api/chat", json=payload, timeout=self.timeout)
+        r = requests.post(f"{self.host}/api/chat", json=payload,
+                          timeout=kw.get("_request_timeout_s", self.timeout), allow_redirects=False)
         r.raise_for_status()
         j = r.json()
         return LLMResponse(
@@ -148,7 +225,8 @@ class OllamaClient(BaseClient):
             input_tokens=j.get("prompt_eval_count", 0) or 0,
             output_tokens=j.get("eval_count", 0) or 0,
             finish_reason=j.get("done_reason"),
-            extra={"server_total_s": round(j.get("total_duration", 0) / 1e9, 3)},
+            extra={"server_total_s": round(j.get("total_duration", 0) / 1e9, 3),
+                   "usage_missing": not {"prompt_eval_count", "eval_count"}.issubset(j)},
         )
 
 
@@ -162,11 +240,66 @@ class GeminiClient(BaseClient):
         with cls._client_lock:
             if cls._client is None:
                 from google import genai
+                from google.genai import types
                 key = gemini_api_key()
                 if not key:
                     raise RuntimeError("Thiếu GEMINI_API_KEY trong file .env")
-                cls._client = genai.Client(api_key=key)
+                cls._client = genai.Client(api_key=key, http_options=types.HttpOptions(
+                    retry_options=types.HttpRetryOptions(attempts=1),
+                    client_args={"follow_redirects": False}))
             return cls._client
+
+    def validate_model(self):
+        replacements = {"gemini-2.5-pro": "gemini-3.8-flash",
+                        "gemini-2.5-flash": "gemini-3.5-flash-lite"}
+        if self.model.removeprefix("models/") in replacements:
+            raise ValueError("Model identity blocked: Google auto-routes this alias since 2026-12-01; "
+                             "select and price the intended model explicitly before inference")
+
+    def _thinking_config(self, kw):
+        """Validate effective config (including overrides) before counting/network."""
+        budget = kw.get("thinking_budget", self.cfg.get("thinking_budget"))
+        level = kw.get("thinking_level", self.cfg.get("thinking_level"))
+        if budget is not None and level is not None:
+            raise ValueError("Set only one of thinking_budget or thinking_level")
+        model = self.model.removeprefix("models/")
+        if model.startswith("gemini-3") and budget is not None:
+            raise ValueError("Gemini 3 migration requires thinking_level, not thinking_budget")
+        allowed = {"gemini-3.5-flash-lite": {"minimal", "low", "medium", "high"},
+                   "gemini-3.8-flash": {"low", "medium", "high"}}
+        if level is not None and model in allowed and level not in allowed[model]:
+            raise ValueError(f"Unsupported thinking_level for {model}")
+        return budget, level
+
+    def validate_generation_config(self, options):
+        # A bad migration config must fail before the native count request, too.
+        self._thinking_config(options)
+
+    def _count_input_tokens(self, prompt, system, timeout):
+        # google-genai 2.33 rejects CountTokensConfig.system_instruction on the
+        # Developer API. REST supports the full request via generateContentRequest.
+        import re
+        model = self.model.removeprefix("models/")
+        if not re.fullmatch(r"[A-Za-z0-9._-]+", model):
+            raise ValueError("Invalid Gemini model ID for token counting")
+        key = gemini_api_key()
+        if not key:
+            raise RuntimeError("Thiếu GEMINI_API_KEY trong file .env")
+        request = {"model": f"models/{model}",
+                   "contents": [{"role": "user", "parts": [{"text": prompt}]}]}
+        if system:
+            request["systemInstruction"] = {"parts": [{"text": system}]}
+        result = requests.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:countTokens",
+            json={"generateContentRequest": request}, headers={"x-goog-api-key": key},
+            timeout=timeout, allow_redirects=False)
+        if 300 <= result.status_code < 400:
+            raise RuntimeError("Gemini token count returned redirect; refusing credential forwarding")
+        result.raise_for_status()
+        count = result.json().get("totalTokens")
+        if type(count) is not int or count < 0:
+            raise ValueError("Invalid native input-token count")
+        return count
 
     def _retryable(self, e: Exception) -> bool:
         if isinstance(e, (RuntimeError, ImportError, ValueError, TypeError)):
@@ -180,14 +313,16 @@ class GeminiClient(BaseClient):
         from google.genai import types
 
         cfg = dict(
-            temperature=kw.get("temperature", self.temperature),
             max_output_tokens=kw.get("max_output_tokens", self.max_output_tokens),
-            http_options=types.HttpOptions(timeout=int(self.timeout * 1000)),
+            http_options=types.HttpOptions(
+                timeout=max(1, int(kw.get("_request_timeout_s", self.timeout) * 1000)),
+                retry_options=types.HttpRetryOptions(attempts=1)),
         )
+        if self.cfg.get("supports_temperature", True):
+            cfg["temperature"] = kw.get("temperature", self.temperature)
         if system:
             cfg["system_instruction"] = system
-        budget = kw.get("thinking_budget", self.cfg.get("thinking_budget"))
-        level = kw.get("thinking_level", self.cfg.get("thinking_level"))
+        budget, level = self._thinking_config(kw)
         if level is not None:
             cfg["thinking_config"] = types.ThinkingConfig(thinking_level=level)
         elif budget is not None:
@@ -248,7 +383,7 @@ class ResponsesClient(BaseClient):
             payload["temperature"] = kw.get("temperature", self.temperature)
         response = requests.post(base + "/responses", json=payload,
                                  headers={"Authorization": "Bearer " + key},
-                                 timeout=self.timeout, allow_redirects=False)
+                                 timeout=kw.get("_request_timeout_s", self.timeout), allow_redirects=False)
         if 300 <= response.status_code < 400:
             raise RuntimeError("Provider trả redirect; dừng để giữ token ở đúng endpoint")
         response.raise_for_status()
@@ -278,12 +413,13 @@ class ResponsesClient(BaseClient):
 
 
 _PROVIDERS = {"ollama": OllamaClient, "gemini": GeminiClient, "openai_compatible": ResponsesClient}
-_cache: dict[str, BaseClient] = {}
+_cache: dict[tuple[str, str], BaseClient] = {}
 
 
 def get_client(tier: str) -> BaseClient:
     """Lấy client (dùng chung, có rate limiter riêng) cho một tầng trong models.yaml."""
-    if tier not in _cache:
+    key = (str(models_config_path()), tier)
+    if key not in _cache:
         provider = tier_cfg(tier)["provider"]
-        _cache[tier] = _PROVIDERS[provider](tier)
-    return _cache[tier]
+        _cache[key] = _PROVIDERS[provider](tier)
+    return _cache[key]

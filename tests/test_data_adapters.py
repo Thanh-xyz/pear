@@ -219,3 +219,108 @@ def test_full_numeric_source_tokens_retain_original_literal(gold):
     row = normalize_row("vigsm8k", raw(question="x?", answer=gold), manifest_sha256=MANIFEST)
     assert row["status"] == "eligible" and row["gold"] == gold
     assert row["gold_raw"] == gold
+
+
+@pytest.mark.parametrize("question", [
+    "Lời giải 30+180=<<30+180=210>>210 con.",
+    "Đáp số #### 255",
+    "Trace << 4 * 2 = 8 >> then ask?",
+])
+def test_gsm_solution_trace_in_question_is_quarantined_and_preserved(question):
+    row = normalize_row("vigsm8k", raw(question=question, answer="7", explanation="source"), manifest_sha256=MANIFEST)
+    assert row["status"] == "quarantine"
+    assert "solution_trace_in_question" in row["reason_codes"]
+    assert row["question_raw"] == question and row["gold"] == "7"
+    assert row["review_status"] == "not_reviewed"
+
+
+@pytest.mark.parametrize("question", [
+    "Có 30 con, thêm 180 con. Có tất cả bao nhiêu con?",
+    "Tính 3 + 5 = ?",
+    "Nhãn <<8>> không phải phép tính đã giải.",
+])
+def test_gsm_question_gate_does_not_flag_ordinary_equations_or_plain_brackets(question):
+    row = normalize_row("vigsm8k", raw(question=question, answer="8", explanation="8=<<3+5=8>>8"), manifest_sha256=MANIFEST)
+    assert row["status"] == "eligible"
+    assert "solution_trace_in_question" not in row["reason_codes"]
+
+
+def test_solution_trace_gate_is_scoped_to_gsm_source():
+    item = raw(problem="Compute the example <<3+5=8>>.", solution=r"Result \boxed{8}", level="Level 2")
+    row = normalize_row("math_vi", item, manifest_sha256=MANIFEST)
+    assert row["status"] == "deferred"
+    assert "solution_trace_in_question" not in row["reason_codes"]
+
+
+@pytest.mark.parametrize("question", [
+    "Hai tá hoa mỗi ngày trong một tuần là bao nhiêu?\n\nĐể tính tổng, ta có24 x 7 = 168.",
+    "Steve còn mấy giờ?\n\nĐầu tiên,24 * 5 / 12 = 10.",
+])
+def test_gsm_attached_solution_prose_with_arithmetic_is_quarantined(question):
+    row = normalize_row("vigsm8k", raw(question=question, answer="168"), manifest_sha256=MANIFEST)
+    assert "solution_prose_in_question" in row["reason_codes"]
+    assert row["status"] == "quarantine" and row["question_raw"] == question
+
+
+@pytest.mark.parametrize("question", [
+    "Có 24 hoa. Sau7ngày cóbao nhiêu?",
+    "Có 24 hoa?\n\nCó7bó khác. Tổngbao nhiêu?",
+    "Có 24 hoa?\n\nĐể tính kết quả,hãyviếtphép tính.",
+])
+def test_gsm_prose_gate_preserves_multistep_questions_without_solution_arithmetic(question):
+    row = normalize_row("vigsm8k", raw(question=question, answer="168"), manifest_sha256=MANIFEST)
+    assert "solution_prose_in_question" not in row["reason_codes"]
+    assert row["status"] == "eligible"
+
+
+@pytest.mark.parametrize("reference", ["hình dưới", "hình dưới đây", "hình sau"])
+def test_vietnamese_deictic_figure_reference_is_quarantined(reference):
+    question = f"Phân số chỉ phần không tô màu của {reference} là:"
+    item = raw(question=question, choices=["A. 4/9", "B. 5/9"], right_choice="A", answer="Quan sát hình vẽ.")
+    row = normalize_row("vimathqa", item, manifest_sha256=MANIFEST)
+    assert "figure_reference" in row["reason_codes"]
+    assert row["status"] == "quarantine"
+    assert row["question_raw"] == question
+    assert row["review_status"] == "not_reviewed"
+
+
+@pytest.mark.parametrize("question", [
+    "Tính diện tích hình chữ nhật có chiều dài 10 cm và chiều rộng 6 cm.",
+    "Hình vuông có cạnh 2 cm. Chu vi bằng bao nhiêu?",
+])
+def test_self_contained_geometry_is_not_a_deictic_figure_reference(question):
+    row = normalize_row("vigsm8k", raw(question=question, answer="8"), manifest_sha256=MANIFEST)
+    assert "figure_reference" not in row["reason_codes"]
+    assert row["status"] == "eligible"
+
+
+@pytest.mark.parametrize("question", [
+    "Nick có bao nhiêu kẹo?\n\nGiả sử số kẹo của George là x, vậy Nick có 2x. Ta có x - 5 = 3 nên x = 8.",
+    "Tính tổng số chân các bàn.\n\nSố chân của bàn có 4 chân là: 40 x 4 = 160 chân.",
+    "Sẽ sử dụng tổng số gạch cho hai tường. Mỗi tường có 30 gạch trên một hàng và 50 hàng. Vì vậy tổng là 30 x 50 x 2 = 3000.",
+    "Câu hỏi yêu cầu tính số ngày cây tre cao 600 inch.\n\nVậy số ngày là (600 - 240) / 30 = 12 ngày.",
+])
+def test_newly_observed_worked_solution_forms_are_quarantined(question):
+    row = normalize_row("vigsm8k", raw(question=question, answer="16"), manifest_sha256=MANIFEST)
+    assert "solution_prose_in_question" in row["reason_codes"]
+    assert row["status"] == "quarantine"
+    assert row["question_raw"] == question
+
+
+@pytest.mark.parametrize("question", [
+    "Có bao nhiêu kẹo?\n\nGiả sử số kẹo được chia đều cho 4 người. Mỗi người nhận 2 viên.",
+    "Câu hỏi yêu cầu tính số gạch. Có hai tường, mỗi tường có 30 x 50 viên. Cần bao nhiêu viên?",
+    "Tính tổng số chân bàn.\n\nSố chân của mỗi bàn là 4. Có 40 bàn, hỏi tổng số chân?",
+])
+def test_worked_solution_expansion_does_not_capture_unsolved_conditions(question):
+    row = normalize_row("vigsm8k", raw(question=question, answer="160"), manifest_sha256=MANIFEST)
+    assert "solution_prose_in_question" not in row["reason_codes"]
+    assert row["status"] == "eligible"
+
+
+def test_new_worked_solution_form_remains_scoped_to_gsm():
+    question = "Sẽ sử dụng tổng số gạch. Vì vậy 30 x 50 = 1500."
+    item = raw(problem=question, solution=r"Result \boxed{1500}", level="Level 2")
+    row = normalize_row("math_vi", item, manifest_sha256=MANIFEST)
+    assert "solution_prose_in_question" not in row["reason_codes"]
+    assert row["status"] == "deferred"

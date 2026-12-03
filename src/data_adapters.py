@@ -25,8 +25,16 @@ FINDING_COLUMNS = ["id", "source", "content_sha256", "reason_code", "severity", 
 CHOICE = re.compile(r"^\s*([A-Da-d])\s*[.):,]\s*(.*?)\s*$", re.S)
 GOLD_CHOICE = re.compile(r"^\s*([A-Da-d])(?:\s*[.):,](?:\s*.*)?)?\s*$", re.S)
 VNH_CHOICE = re.compile(r"(?m)^[ \t\xa0]*([A-D])[.)][ \t\xa0]*")
-FIGURE = re.compile(r"hình\s*vẽ|như\s*hình|hình\s*bên|đồ\s*thị\s*(?:như|ở)\s*hình|\[asy\]|(?:shown|given)\s+in\s+(?:the\s+)?(?:figure|diagram)", re.I)
+FIGURE = re.compile(r"hình\s*vẽ|như\s*hình|hình\s*bên|hình\s+(?:dưới|sau)(?:\s+đây)?\b|đồ\s*thị\s*(?:như|ở)\s*hình|\[asy\]|(?:shown|given)\s+in\s+(?:the\s+)?(?:figure|diagram)", re.I)
 STEM_LABEL = re.compile(r"(?:^|\n|\^)\s*[A-D]\s*[.)]")
+# GSM8K solution annotations are response traces, not question content.
+SOLUTION_TRACE = re.compile(r"<<[^<>\n]*=[^<>\n]*>>|####\s*[-+]?\d")
+SOLUTION_PROSE = re.compile(
+    r"\?[\s\S]*?\n[ \t]*\n[ \t]*(?:Để tính|Lời giải|Đáp án|Đầu tiên|Ta có|Vậy[, ]|Bước\s*1|Giả\s+sử[^\n]*(?:vậy|suy\s*ra))"
+    r"|[?.]\s*\n[ \t]*\n[ \t]*Số\s+chân[^\n]*là:\s*\d+\s*[x×*]\s*\d+\s*="
+    r"|^(?:Sẽ\s+sử\s+dụng\s+tổng\s+số|Câu\s+hỏi\s+yêu\s+cầu\s+tính)[\s\S]*?(?:Vì\s+vậy|Vậy|Do\s+đó)[\s\S]*?=",
+    re.I,
+)
 
 
 def canonical_value(value):
@@ -190,6 +198,10 @@ def normalize_row(source: str, raw: Mapping, *, manifest_sha256: str, source_fil
         question, gold = _text(native_question), _text(native_gold)
         explanation = _text(raw.get("explanation")) or None
         answer_type = "number"
+        if SOLUTION_TRACE.search(question):
+            reasons.append("solution_trace_in_question")
+        if SOLUTION_PROSE.search(question) and re.search(r"\d+\s*[x×*+/:=-]\s*\d+", question):
+            reasons.append("solution_prose_in_question")
         if not validate_number_gold(gold):
             reasons.append("numeric_gold_invalid")
         stable_id = f"vigsm8k-{original_split}-{raw_id}"

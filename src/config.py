@@ -18,8 +18,14 @@ def load_yaml(name: str) -> dict:
         return yaml.safe_load(f)
 
 
+def models_config_path() -> Path:
+    """Opt-in model profile, relative to project root; never changes .env/defaults."""
+    override = os.getenv("NLP_MODELS_CONFIG")
+    return (ROOT / override).resolve() if override else ROOT / "configs" / "models.yaml"
+
+
 def models_cfg() -> dict:
-    return load_yaml("models.yaml")
+    return load_yaml(str(models_config_path()))
 
 
 def data_cfg() -> dict:
@@ -29,7 +35,7 @@ def data_cfg() -> dict:
 def tier_cfg(tier: str) -> dict:
     tiers = models_cfg()["tiers"]
     if tier not in tiers:
-        raise KeyError(f"Tier '{tier}' không có trong configs/models.yaml (có: {list(tiers)})")
+        raise KeyError(f"Tier '{tier}' không có trong model profile (có: {list(tiers)})")
     return tiers[tier]
 
 

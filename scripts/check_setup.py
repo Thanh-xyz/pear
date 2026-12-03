@@ -8,13 +8,17 @@ Chạy:
 from __future__ import annotations
 
 import argparse
+from copy import copy
+import json
+from pathlib import Path
 
 import requests
 
-from src.answer_extract import grade
+from src.answer_extract import GRADER_VERSION, grade
 from src.config import gemini_api_key, models_cfg
 from src.llm_client import GeminiClient, get_client
 from src.prompts import SYSTEM_SOLVER, solver_prompt
+from src.run_limits import add_limit_arguments, limits_from_args, configure_bounded_client
 
 PROBE = ("Một cửa hàng có 48 quyển vở, bán đi một nửa rồi nhập thêm 15 quyển. "
          "Hỏi cửa hàng còn bao nhiêu quyển vở?", "39")
@@ -42,11 +46,13 @@ def list_models() -> None:
             print(" ", m.name.removeprefix("models/"))
 
 
-def main() -> None:
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--tiers", nargs="+", default=["local", "flash", "pro"])
     ap.add_argument("--list-models", action="store_true")
-    args = ap.parse_args()
+    ap.add_argument("--json-output", type=Path)
+    add_limit_arguments(ap)
+    args = ap.parse_args(argv)
 
     print("[ok] GEMINI_API_KEY đã được đặt" if gemini_api_key()
           else "[x] Thiếu GEMINI_API_KEY (copy .env.example -> .env và điền key)")
@@ -57,17 +63,42 @@ def main() -> None:
 
     print(f"\nĐề thử: {PROBE[0]}  (đáp án đúng: {PROBE[1]})\n")
     print(f"{'tier':<8}{'model':<24}{'ok':<5}{'pred':<8}{'in':>6}{'out':>6}{'think':>7}{'lat(s)':>8}{'cost($)':>11}")
+    if args.json_output and args.json_output.exists():
+        raise ValueError("Refusing to overwrite setup result")
+    limits = limits_from_args(args)
+    clients = []
     for tier in args.tiers:
-        c = get_client(tier)
-        r = c.generate(solver_prompt(PROBE[0], "number"), system=SYSTEM_SOLVER)
+        c = copy(get_client(tier))
+        c.validate_model()
+        clients.append((tier, c, configure_bounded_client(c, args)))
+    rows = []
+    for tier, c, options in clients:
+        r = c.generate(solver_prompt(PROBE[0], "number"), system=SYSTEM_SOLVER,
+                       limits=limits, **options)
+        pred, ok = (None, None) if r.error else grade(r.text, PROBE[1], "number")
+        payload = r.to_dict()
+        if r.error or r.extra.get("usage_missing"):
+            for field in ("input_tokens", "output_tokens", "thinking_tokens", "cost_usd"):
+                payload[field] = None
+        rows.append({**payload, "pred": pred, "correct": ok, "grader_version": GRADER_VERSION})
         if r.error:
             print(f"{tier:<8}{c.model:<24}LỖI: {r.error[:150]}")
             continue
-        pred, ok = grade(r.text, PROBE[1], "number")
-        cost_text = "unknown" if r.cost_usd is None else f"{r.cost_usd:.6f}"
-        print(f"{tier:<8}{c.model:<24}{'✓' if ok else '✗':<5}{str(pred):<8}{r.input_tokens:>6}"
-              f"{r.output_tokens:>6}{r.thinking_tokens:>7}{r.latency_s:>8.2f}{cost_text:>11}")
+        cost_text = "unknown" if payload["cost_usd"] is None else f"{payload['cost_usd']:.6f}"
+        mark = "?" if ok is None else "✓" if ok else "✗"
+        print(f"{tier:<8}{c.model:<24}{mark:<5}{str(pred):<8}"
+              f"{str(payload['input_tokens']):>6}{str(payload['output_tokens']):>6}"
+              f"{str(payload['thinking_tokens']):>7}{r.latency_s:>8.2f}{cost_text:>11}")
+    result = {"scope": "setup probe only, not dataset pilot", "tiers": rows,
+              "limits": limits.snapshot(), "probe_gold": PROBE[1],
+              "status": "PASS" if rows and all(r['correct'] is True for r in rows) else "FAIL"}
+    if args.json_output:
+        args.json_output.parent.mkdir(parents=True, exist_ok=True)
+        if args.json_output.exists():
+            raise ValueError("Refusing to overwrite setup result")
+        args.json_output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+    return 0 if result["status"] == "PASS" else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
