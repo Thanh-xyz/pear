@@ -15,4 +15,16 @@ Múi giờ: Asia/Ho_Chi_Minh. Thư mục này chỉ lưu báo cáo các đợt �
 
 9. [134215-339462-math-gold-review](reports/134215-339462-math-gold-review.md) — DATA-05 gold MATH28/900,version chỉ đổi metadata review,347 test/Notebook06.
 
+10. [135849-968031-math-gold-batch02](reports/135849-968031-math-gold-batch02.md) — PR#3 vào main,batch02 thêm28gold,cộngdồn56/900,Notebook07/354test.
+
+11. [142549-300382-math-gold-batch03](reports/142549-300382-math-gold-batch03.md) — batch03 coverage28+targeted1;quarantine1/fixexplanation1,selected84/900,Notebook08.
+
+12. [145009-472695-math-gold-full-pass](reports/145009-472695-math-gold-full-pass.md) — rà hết816 còn lại,census900ID input;812giữ/3goldfix/1quarantine,899MATHretained/0pending,Notebook09.
+
+13. [201211-385132-data-review-status-check](reports/201211-385132-data-review-status-check.md) — xác minh DATA release2.996/MATH900 và đối soát trạng thái review độc lập;review/Notebook10 còn mở.
+
+14. [204042-878400-data-review-resume](reports/204042-878400-data-review-resume.md) — resume read-only review,coverage65/1000 VG,106/900 ViMathQA,50/196 VNH;22 provisional findings,8 targeted MATH chưa định danh.
+
+15. [211645-899095-data-review-checkpoint](reports/211645-899095-data-review-checkpoint.md) — checkpoint tiến độ140/1000 VG,201/900 ViMathQA,70/196 VNH;32 provisional findings,8 targeted MATH chưa định danh.
+
 [Mục lục báo cáo](../README.md)

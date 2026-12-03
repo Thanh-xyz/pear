@@ -15,22 +15,25 @@ Ghi chú:
 from __future__ import annotations
 
 import argparse
+from copy import copy
 from hashlib import sha256
 import json
 from pathlib import Path
 import random
 import time
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from uuid import uuid4
 
 from tqdm import tqdm
 
-from src.answer_extract import grade
+from src.answer_extract import GRADER_VERSION, grade
 from src.config import data_cfg, path, tier_cfg
 from src.io_utils import append_jsonl, read_jsonl
 from src.data_adapters import content_hash
 from src.llm_client import get_client
 from src.prompts import SYSTEM_SOLVER, solver_prompt
+from src.run_limits import (RunLimitExceeded, add_limit_arguments, limits_from_args,
+                            configure_bounded_client)
 
 
 def latest_ok(rows) -> dict[str, dict]:
@@ -46,12 +49,14 @@ def summarize(resp_file) -> None:
     if not rows:
         print("Chưa có kết quả.")
         return
-    agg = defaultdict(lambda: [0, 0, 0.0, 0.0, 0, 0])   # n, correct, known_cost, latency, no_pred, unknown_cost
+    agg = defaultdict(lambda: [0, 0, 0.0, 0.0, 0, 0, 0])  # n, correct, cost, latency, no_pred, unknown_cost, graded
     for r in rows:
         for key in (r["source"], "ALL"):
             a = agg[key]
             a[0] += 1
-            a[1] += bool(r["correct"])
+            graded = type(r.get("correct")) is bool and r.get("pred") is not None
+            a[1] += bool(r["correct"]) if graded else 0
+            a[6] += graded
             if r.get("cost_usd") is None:
                 a[5] += 1
             else:
@@ -59,11 +64,12 @@ def summarize(resp_file) -> None:
             a[3] += r["latency_s"]
             a[4] += r["pred"] is None
     print(f"\n{resp_file}")
-    print(f"{'source':<10}{'n':>6}{'acc':>8}{'no_pred':>9}{'cost($)':>10}{'lat_avg(s)':>12}")
+    print(f"{'source':<10}{'n':>6}{'graded':>8}{'acc':>8}{'no_pred':>9}{'cost($)':>10}{'lat_avg(s)':>12}")
     for k in sorted(agg, key=lambda k: (k == "ALL", k)):
-        n, c, cost, lat, nop, unknown = agg[k]
+        n, c, cost, lat, nop, unknown, graded = agg[k]
         cost_text = "unknown" if unknown else f"{cost:.4f}"
-        print(f"{k:<10}{n:>6}{c / n:>8.3f}{nop:>9}{cost_text:>10}{lat / n:>12.2f}")
+        acc_text = f"{c / graded:.3f}" if graded else "unknown"
+        print(f"{k:<10}{n:>6}{graded:>8}{acc_text:>8}{nop:>9}{cost_text:>10}{lat / n:>12.2f}")
 
 
 def select_pilot(items, limit, seed):
@@ -80,6 +86,22 @@ def select_pilot(items, limit, seed):
         rng.shuffle(pool)
     selected = [pool[i] for i in range(max(map(len, pools), default=0)) for pool in pools if i < len(pool)]
     return selected[:limit]
+
+
+def generation_fingerprint(client, options):
+    # Do not include credentials, endpoint auth, or other environment values.
+    contract = dict(provider=client.provider, model=client.model,
+                    temperature=(client.temperature if client.cfg.get("supports_temperature", True)
+                                 else None),
+                    supports_temperature=client.cfg.get("supports_temperature", True),
+                    max_output_tokens=options.get("max_output_tokens", client.max_output_tokens),
+                    thinking_budget=client.cfg.get("thinking_budget"),
+                    thinking_level=client.cfg.get("thinking_level"),
+                    system=SYSTEM_SOLVER,
+                    answer_format_prompts={kind: solver_prompt("{question}", kind)
+                                           for kind in ("number", "mcq", "expr")},
+                    telemetry_version=2)
+    return sha256(json.dumps(contract, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
 def bound_done_ids(output, identity, by_id):
@@ -113,6 +135,7 @@ def main(argv=None) -> None:
     ap.add_argument("--summary-only", action="store_true")
     ap.add_argument("--responses-dir", type=Path)
     ap.add_argument("--dry-run", action="store_true", help="Print a version-bound pilot selection without model/API calls")
+    add_limit_arguments(ap)
     args = ap.parse_args(argv)
 
     data_path = path(args.data)
@@ -149,11 +172,29 @@ def main(argv=None) -> None:
         print(json.dumps({**identity, "output": str(out), "selected_ids": [r["id"] for r in items], "pending_ids": [r["id"] for r in todo]}, ensure_ascii=False))
         return
 
-    client = get_client(args.tier)
-    workers = args.workers or tier_cfg(args.tier).get("max_workers", 1)
+    limits = limits_from_args(args)
+    if args.workers not in (None, 1):
+        raise ValueError("Bounded runner currently requires --workers 1")
+    client = copy(get_client(args.tier))
+    client.validate_model()
+    generation_kw = configure_bounded_client(client, args)
+    identity["generation_config_sha256"] = generation_fingerprint(client, generation_kw)
+    # Existing data-bound rows must also belong to the same model/prompt/config.
+    bound_done_ids(out, identity, {r["id"]: r for r in all_items})
+    run_id = uuid4().hex
+    run_summary = out.with_name(f"{args.tier}.{run_id}.run.json")
+    execution = dict(run_id=run_id, **identity, selected_ids=[r["id"] for r in items],
+                     initial_pending_ids=[r["id"] for r in todo],
+                     pending_ids=[r["id"] for r in todo], tier=args.tier, model=client.model,
+                     price_source=args.price_source, generation_options=generation_kw,
+                     responses_written=0, status="RUNNING", grader_version=GRADER_VERSION)
 
     def work(item):
-        resp = client.generate(solver_prompt(item["question"], item["answer_type"]), system=SYSTEM_SOLVER)
+        limits.check()
+        resp = client.generate(solver_prompt(item["question"], item["answer_type"]),
+                               system=SYSTEM_SOLVER, limits=limits, **generation_kw)
+        if resp.error and resp.extra.get("attempts") == 0 and "RunLimitExceeded" in resp.error:
+            raise RunLimitExceeded(resp.error)
         pred, correct = (None, None) if resp.error else grade(resp.text, item["gold"], item["answer_type"])
         payload = resp.to_dict()
         if resp.error or payload.get("extra", {}).get("usage_missing"):
@@ -165,23 +206,41 @@ def main(argv=None) -> None:
             **payload, "ts": time.time(),
             **identity, "question_content_sha256": content_hash(item),
         }
+        row["run_id"] = run_id
+        row["grader_version"] = GRADER_VERSION
         append_jsonl(out, row)
+        execution["responses_written"] += 1
+        if not row.get("error"):
+            # Generation is complete even if grading still needs manual review.
+            execution["pending_ids"].remove(item["id"])
         return row
 
-    n_ok = n_err = 0
+    n_ok = n_err = n_ungraded = 0
     try:
-        with ThreadPoolExecutor(max_workers=workers) as ex:
-            futs = [ex.submit(work, it) for it in todo]
-            bar = tqdm(as_completed(futs), total=len(futs), desc=args.tier)
-            for f in bar:
-                row = f.result()
-                n_err += bool(row["error"])
-                n_ok += bool(row["correct"])
-                bar.set_postfix(correct=n_ok, err=n_err)
+        # Serial dispatch prevents queued work from escaping a stopped run.
+        for item in tqdm(todo, desc=args.tier):
+            row = work(item)
+            n_err += bool(row["error"])
+            n_ok += bool(row["correct"])
+            n_ungraded += row["correct"] is None and not row["error"]
+        execution["status"] = ("STOPPED_LIMIT" if limits.snapshot()["stop_reason"] else
+                               "COMPLETED_WITH_ERRORS" if n_err else "COMPLETED")
+    except RunLimitExceeded as error:
+        execution.update(status="STOPPED_LIMIT", stop_reason=str(error))
+        print(f"Stopped before another request: {error}")
     except KeyboardInterrupt:
-        print("\nĐã dừng. Kết quả đã lưu, chạy lại để tiếp tục.")
+        execution["status"] = "INTERRUPTED"
+        print("Đã dừng; giữ kết quả và reservation, không tự retry.")
+    except Exception:
+        execution["status"] = "FAILED"
+        raise
+    finally:
+        execution.update(limits=limits.snapshot(), correct=n_ok, errors=n_err, ungraded=n_ungraded)
+        run_summary.parent.mkdir(parents=True, exist_ok=True)
+        run_summary.write_text(json.dumps(execution, ensure_ascii=False, indent=2) + "\n")
     summarize(out)
+    return 0 if execution["status"] == "COMPLETED" else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

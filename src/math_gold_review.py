@@ -23,7 +23,7 @@ SAMPLE_FIELDS = ("id", "source", "source_revision", "content_sha256", "group_id"
 
 
 def select_math_gold_sample(dataset: pd.DataFrame, *, seed: int,
-                            excluded_ids=()) -> pd.DataFrame:
+                            excluded_ids=(), split_offset: int = 0) -> pd.DataFrame:
     """Return 28 fresh questions with all answer-bearing fields omitted.
 
     Raise rather than silently relaxing missing strata or repeated groups.
@@ -31,6 +31,8 @@ def select_math_gold_sample(dataset: pd.DataFrame, *, seed: int,
     """
     if isinstance(seed, bool) or not isinstance(seed, int):
         raise ValueError("Seed must be integer")
+    if isinstance(split_offset, bool) or not isinstance(split_offset, int) or split_offset not in range(len(SPLITS)):
+        raise ValueError("Split offset must be 0, 1 or 2, chosen before viewing gold")
     required = set(SAMPLE_FIELDS) | {"status", "selected", "language"}
     if not required <= set(dataset.columns) or dataset.id.duplicated().any():
         raise ValueError("Unique IDs and complete sampling provenance required")
@@ -39,7 +41,7 @@ def select_math_gold_sample(dataset: pd.DataFrame, *, seed: int,
                        & ~dataset.id.isin(set(excluded_ids))].copy()
     selected, groups = [], set()
     for index, (level, topic) in enumerate((level, topic) for level in LEVELS for topic in TOPICS):
-        split = SPLITS[index % len(SPLITS)]
+        split = SPLITS[(index + split_offset) % len(SPLITS)]
         candidates = pool.loc[pool.level.eq(level) & pool.source_config.eq(topic)
                               & pool.split.eq(split) & ~pool.group_id.isin(groups)]
         if candidates.empty:

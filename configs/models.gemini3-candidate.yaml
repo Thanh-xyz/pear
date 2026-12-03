@@ -1,0 +1,53 @@
+# Opt-in migration candidate; default configs/models.yaml remains unchanged.
+# NLP_MODELS_CONFIG=configs/models.gemini3-candidate.yaml <command>
+# Public Standard paid prices, USD / 1M tokens; NOT account billing verification.
+# Sources checked 2026-12-02:
+# https://aistudio.google.com/docs/deprecations
+# https://aistudio.google.com/docs/whats-new-gemini-3.8#migrate-to-gemini-3-8-flash
+# https://aistudio.google.com/docs/whats-new-gemini-3.6#migrate-to-gemini-3-5-flash-lite
+# https://aistudio.google.com/docs/pricing
+# Live CLI still requires explicit price and USD/request/time/output caps.
+migration:
+  status: candidate_not_benchmarked
+  price_checked_on: '2026-12-02'
+  price_recheck_by: '2026-12-31'  # 3.8 doubles to $1.50/$7.50 on 2027-01-01
+  price_source: https://aistudio.google.com/docs/pricing
+  quota: unknown
+  account_billing_tier: unknown
+
+tiers:
+  local:
+    provider: ollama
+    model: qwen2.5:3b
+    price_in: 0.0
+    price_out: 0.0
+    rpm: null
+    max_workers: 1
+    max_output_tokens: 1024
+  flash:
+    provider: gemini
+    model: gemini-3.5-flash-lite
+    price_in: 0.30
+    price_out: 2.50
+    rpm: 2                    # conservative dispatch setting, NOT measured quota
+    max_workers: 1
+    max_output_tokens: 2048
+    thinking_level: minimal   # does not guarantee zero thought tokens
+    supports_temperature: false
+  pro:                        # routing role; the physical model is a Flash model
+    provider: gemini
+    model: gemini-3.8-flash
+    price_in: 0.75             # valid public price through 2026-12-31 only
+    price_out: 3.75
+    rpm: 2
+    max_workers: 1
+    max_output_tokens: 8192    # combined thinking + visible output
+    thinking_level: medium
+    supports_temperature: false
+
+generation:
+  temperature: 0.0            # local only; omitted from both Gemini requests
+  request_timeout_s: 180
+  max_retries: 0
+ollama:
+  host: http://localhost:11434

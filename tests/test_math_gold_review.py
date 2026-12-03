@@ -61,6 +61,26 @@ def test_exclude_or_reviewed_rows_not_reselected_and_seed_changes_sample():
     assert not sample.equals(select_math_gold_sample(fixture_frame(), seed=43))
 
 
+@pytest.mark.parametrize("offset,first_split", [(1, "val"), (2, "test")])
+def test_explicit_split_rotation_preserves_coverage_and_no_implicit_fallback(offset, first_split):
+    frame = fixture_frame()
+    # Batch 1 exhausted the sole level4/geometry/val row in the real dataset.
+    frame = frame.loc[~(frame.level.eq(4) & frame.source_config.eq("geometry") & frame.split.eq("val"))]
+    with pytest.raises(ValueError, match="Missing fresh stratum: 4/geometry/val"):
+        select_math_gold_sample(frame, seed=42)
+    sample = select_math_gold_sample(frame, seed=42, split_offset=offset)
+    assert len(sample) == sample.id.nunique() == 28
+    assert sample.iloc[0]["split"] == first_split
+    assert sample.split.value_counts().to_dict() == {first_split: 10, **{s: 9 for s in ("train", "val", "test") if s != first_split}}
+    assert set(sample.level.value_counts()) == {7} and set(sample.source_config.value_counts()) == {4}
+
+
+@pytest.mark.parametrize("offset", [-1, 3, True, 1.5, "1"])
+def test_invalid_split_offset_rejected(offset):
+    with pytest.raises(ValueError, match="Split offset"):
+        select_math_gold_sample(fixture_frame(), seed=42, split_offset=offset)
+
+
 def test_no_gold_bias_or_input_mutation_when_all_answers_change():
     frame = fixture_frame()
     original = select_math_gold_sample(frame, seed=42)
