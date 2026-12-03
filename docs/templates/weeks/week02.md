@@ -1,6 +1,6 @@
 # Tuần 2 (30/11 – 06/12): Chạy 3 tầng → Tạo nhãn → Baseline
 
-> **GIT-02 IN_PROGRESS** `114145-154081-git-publish-merge`: người dùng yêu cầu push/merge, dùngThanh-xyz. Git publication tách khỏi nghiệmthu research; code/hash652PASS giữ nguyên. [Report](../../2026-12-03/reports/114145-154081-git-publish-merge.md).
+> **GIT-02 IN_PROGRESS — đã commit và push nhánh bằng Thanh-xyz.** Commit `dff6b0d` gồm 133 file; remote `origin/data/math-gold-batch02` đã khớp. Secret scan 0 findings, 1.170 local links hợp lệ, code/config/tests khớp bản 652 tests PASS. PR #4 đã mở; chờ kiểm tra và merge. Một lỗi whitespace trong metadata report đã sửa trước commit. Không gọi model/API trả phí. [Report](../../2026-12-03/reports/114145-154081-git-publish-merge.md).
 
 > **PILOT-01-LOCAL-OFFLINE DONE — scope6** `110517-348223-local-offline-microbatch`:6localresponses thật/selfreview6 (3correct3incorrect),auto2unknown;rawjoin4valid/30,labels0assigned/30unknown. Notebook18 7cells/10tables/1hình/visualQA PASS;652testsPASS. Nhánhlocalriêng,full3-tiergatevẫnBLOCKED. [Report](../../2026-12-03/reports/110517-348223-local-offline-microbatch.md).
 

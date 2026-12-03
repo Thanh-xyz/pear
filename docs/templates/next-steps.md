@@ -1,7 +1,8 @@
 # Nhiệm vụ hiện hành
 
 <!-- GIT-PUBLICATION-BEGIN -->
-**GIT-02 IN_PROGRESS — được phép commit/push/merge theo yêu cầu người dùng 2026-12-03.** Dùng đúngaccountThanh-xyz, ADMIN/dryrunPASS, repoThanh-xyz/pear; không dùngaccountREAD banđầu. Chuẩn bị131file thayđổi hiệnhữu (~3,36MB) cùnghandoffGit, code/testhash khớp652PASS; không APItrảphí/inference mới. [Plan](git-publication.md) · [Report](../2026-12-03/reports/114145-154081-git-publish-merge.md).
+**GIT-02 IN_PROGRESS — đã commit và push nhánh bằng Thanh-xyz.** Commit `dff6b0d` gồm 133 file; remote `origin/data/math-gold-batch02` đã khớp. Secret scan 0 findings, 1.170 local links hợp lệ, code/config/tests khớp bản 652 tests PASS. PR #4 đã mở; tiếp theo kiểm tra head/checks và merge vào `main`. Không gọi model/API trả phí. [Plan](git-publication.md) · [Report](../2026-12-03/reports/114145-154081-git-publish-merge.md).
+Một lỗi whitespace trong report đã sửa trước commit metadata; không thay code.
 <!-- GIT-PUBLICATION-END -->
 
 <!-- CURRENT-ADJUDICATION-BEGIN -->
@@ -21,7 +22,7 @@ Cập nhật theo bằng chứng sau mỗi kết quả mới. **Checkpoint mới
 | Task ID | Tuần | Phạm vi | Trạng thái | Kết quả hoặc điều kiện còn thiếu |
 |---|---|---|---|---|
 | DOCS-01/02/03 | 01 | Tổ chức templates và quy ước | DONE | Dashboard, progress, weekly và policy đã chuyển về templates |
-| GIT-02 | 02 | Commit/push/merge main theo yêu cầu mới | IN_PROGRESS | Thanh-xyz ADMIN/dryrunPASS; check content/index rồi PR/merge normal |
+| GIT-02 | 02 | Push và merge main theo yêu cầu | IN_PROGRESS | Commit dff6b0d đã push bằng Thanh-xyz; PR #4 đã mở, merge còn dở; không thay research gates |
 | GIT-01 | 01 | PR phần trước batch02 vào main | DONE | PR#3 MERGED ở mốc trước; không lặp tạo/push/merge |
 | DATA-01 | 01 | Dịch MATH pool | DONE | Replacement riêng đã được giải/dịch trước gold; release hiện hành có 900 MATH |
 | DATA-02 | 01 | QA dữ liệu VN và bản dịch | PARTIAL |171decisions đã tích hợp V2;replacement pending0;human review được người dùng xác nhận;coverage chưa được ghi theoID/hash;caveat còn mở |

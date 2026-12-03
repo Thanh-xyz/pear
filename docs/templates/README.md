@@ -1,7 +1,8 @@
 # Trung tâm kế hoạch và tiến độ
 
 <!-- GIT-PUBLICATION-BEGIN -->
-**GIT-02 IN_PROGRESS — được phép commit/push/merge theo yêu cầu người dùng 2026-12-03.** Dùng đúngaccountThanh-xyz, ADMIN/dryrunPASS, repoThanh-xyz/pear; không dùngaccountREAD banđầu. Chuẩn bị131file thayđổi hiệnhữu (~3,36MB) cùnghandoffGit, code/testhash khớp652PASS; không APItrảphí/inference mới. [Plan](git-publication.md) · [Report](../2026-12-03/reports/114145-154081-git-publish-merge.md).
+**GIT-02 IN_PROGRESS — đã commit và push nhánh bằng Thanh-xyz.** Commit `dff6b0d` gồm 133 file; remote `origin/data/math-gold-batch02` đã khớp. Secret scan 0 findings, 1.170 local links hợp lệ, code/config/tests khớp bản 652 tests PASS. PR #4 đã mở; tiếp theo kiểm tra head/checks và merge vào `main`. Không gọi model/API trả phí. [Plan](git-publication.md) · [Report](../2026-12-03/reports/114145-154081-git-publish-merge.md).
+Một lỗi whitespace trong report đã sửa trước commit metadata; không thay code.
 <!-- GIT-PUBLICATION-END -->
 
 <!-- CURRENT-ADJUDICATION-BEGIN -->
