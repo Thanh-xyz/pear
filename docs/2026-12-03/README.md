@@ -10,4 +10,4 @@ Múi giờ Asia/Ho_Chi_Minh. Chỉ mục các đợt đã thực hiện; kế ho
 
 4. [110517-348223-local-offline-microbatch](reports/110517-348223-local-offline-microbatch.md): localoffline6responses thật/6requests/retry0/selfreview3correct3incorrect;652tests/Notebook18/visualQA PASS.
 
-5. [114145-154081-git-publish-merge](reports/114145-154081-git-publish-merge.md): Git publication/merge — đang thực hiện theo yêu cầu vớiThanh-xyz.
+5. [114145-154081-git-publish-merge](reports/114145-154081-git-publish-merge.md): GIT-02 DONE — push bằng Thanh-xyz, PR #4 merge main tại `e009dce`; code/data hash không đổi, không gọi model/API trả phí.

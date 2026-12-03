@@ -21,4 +21,4 @@ Thư mục ngày chỉ giữ `reports/` và README liệt kê kết quả thực
 - [WORKFLOW v2](WORKFLOW.md) · [AGENTS](../AGENTS.md) · [Bộ subagent và ownership](AGENT_TEAM.md)
 - [Mẫu plan](templates/plan.md) · [Mẫu report](templates/report.md) · [Mẫu day index](templates/day-index.md)
 
-**Checkpoint gần nhất:** [114145-154081-git-publish-merge](2026-12-03/reports/114145-154081-git-publish-merge.md). Chuẩn bị Gitpublication theo yêu cầu, accountThanh-xyz ADMIN/dryrunPASS; nghiên cứu vẫnlocalmicrobatch6, labels0/30unknown.
+**Checkpoint gần nhất:** [114145-154081-git-publish-merge](2026-12-03/reports/114145-154081-git-publish-merge.md). GIT-02 DONE: dùng Thanh-xyz, PR #4 đã merge main (`e009dce`); không gọi API trả phí. Nghiên cứu tiếp theo: manual overlay offline; labels vẫn 0 assigned / 30 unknown.

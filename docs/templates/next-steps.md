@@ -1,8 +1,8 @@
 # Nhiệm vụ hiện hành
 
 <!-- GIT-PUBLICATION-BEGIN -->
-**GIT-02 IN_PROGRESS — đã commit và push nhánh bằng Thanh-xyz.** Commit `dff6b0d` gồm 133 file; remote `origin/data/math-gold-batch02` đã khớp. Secret scan 0 findings, 1.170 local links hợp lệ, code/config/tests khớp bản 652 tests PASS. PR #4 đã mở; tiếp theo kiểm tra head/checks và merge vào `main`. Không gọi model/API trả phí. [Plan](git-publication.md) · [Report](../2026-12-03/reports/114145-154081-git-publish-merge.md).
-Một lỗi whitespace trong report đã sửa trước commit metadata; không thay code.
+**GIT-02 DONE — đã push và merge vào `main` bằng Thanh-xyz.** PR #4, merge commit `e009dce`; local `main` đã đồng bộ với GitHub sau merge. Secret/diff/link checks đạt; 60 hash code/config/tests và 222 file bất biến đối chiếu read-only không lệch. Dùng lại kết quả 652 tests PASS vì code không đổi; PR không có status checks được báo cáo. Không gọi model/API trả phí. [Plan](git-publication.md) · [Report](../2026-12-03/reports/114145-154081-git-publish-merge.md).
+Ưu tiên nghiên cứu tiếp: `LABEL-01-MANUAL-OVERLAY`, chỉ offline; task vẫn TODO trong next-steps.
 <!-- GIT-PUBLICATION-END -->
 
 <!-- CURRENT-ADJUDICATION-BEGIN -->
@@ -22,7 +22,7 @@ Cập nhật theo bằng chứng sau mỗi kết quả mới. **Checkpoint mới
 | Task ID | Tuần | Phạm vi | Trạng thái | Kết quả hoặc điều kiện còn thiếu |
 |---|---|---|---|---|
 | DOCS-01/02/03 | 01 | Tổ chức templates và quy ước | DONE | Dashboard, progress, weekly và policy đã chuyển về templates |
-| GIT-02 | 02 | Push và merge main theo yêu cầu | IN_PROGRESS | Commit dff6b0d đã push bằng Thanh-xyz; PR #4 đã mở, merge còn dở; không thay research gates |
+| GIT-02 | 02 | Push và merge main theo yêu cầu | DONE | Thanh-xyz; PR #4, merge e009dce; code/data hashes không đổi. Bước nghiên cứu tiếp: LABEL-01-MANUAL-OVERLAY, chỉ offline |
 | GIT-01 | 01 | PR phần trước batch02 vào main | DONE | PR#3 MERGED ở mốc trước; không lặp tạo/push/merge |
 | DATA-01 | 01 | Dịch MATH pool | DONE | Replacement riêng đã được giải/dịch trước gold; release hiện hành có 900 MATH |
 | DATA-02 | 01 | QA dữ liệu VN và bản dịch | PARTIAL |171decisions đã tích hợp V2;replacement pending0;human review được người dùng xác nhận;coverage chưa được ghi theoID/hash;caveat còn mở |

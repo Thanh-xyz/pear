@@ -1,8 +1,8 @@
 # Tiến độ project — cập nhật liên tục
 
 <!-- GIT-PUBLICATION-BEGIN -->
-**GIT-02 IN_PROGRESS — đã commit và push nhánh bằng Thanh-xyz.** Commit `dff6b0d` gồm 133 file; remote `origin/data/math-gold-batch02` đã khớp. Secret scan 0 findings, 1.170 local links hợp lệ, code/config/tests khớp bản 652 tests PASS. PR #4 đã mở; tiếp theo kiểm tra head/checks và merge vào `main`. Không gọi model/API trả phí. [Plan](git-publication.md) · [Report](../2026-12-03/reports/114145-154081-git-publish-merge.md).
-Một lỗi whitespace trong report đã sửa trước commit metadata; không thay code.
+**GIT-02 DONE — đã push và merge vào `main` bằng Thanh-xyz.** PR #4, merge commit `e009dce`; local `main` đã đồng bộ với GitHub sau merge. Secret/diff/link checks đạt; 60 hash code/config/tests và 222 file bất biến đối chiếu read-only không lệch. Dùng lại kết quả 652 tests PASS vì code không đổi; PR không có status checks được báo cáo. Không gọi model/API trả phí. [Plan](git-publication.md) · [Report](../2026-12-03/reports/114145-154081-git-publish-merge.md).
+Ưu tiên nghiên cứu tiếp: `LABEL-01-MANUAL-OVERLAY`, chỉ offline; task vẫn TODO trong next-steps.
 <!-- GIT-PUBLICATION-END -->
 
 <!-- CURRENT-ADJUDICATION-BEGIN -->
