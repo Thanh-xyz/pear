@@ -2,7 +2,7 @@
 
 - Ngày Việt Nam/run-id:2026-12-01/`092835-622446-vn-review-continuation`; DATA-02-IR, tuần1.
 - Đợt hữu hạn DONE; DATA-02/DATA-COMPLETION vẫn PARTIAL. Phạm vi299 ID mới và41 candidates, không tuyên bố toàn nguồn sạch.
-- Theo dõi chung: [progress](../../templates/progress.md), [tasks](../../templates/next-steps.md), [plan](../../templates/data-completion.md).
+- Theo dõi chung: [progress](../../templates/progress.md), [tasks](../../templates/next-steps.md), [plan](../../templates/plans/data-completion.md).
 
 ## Input và phương pháp
 

@@ -16,7 +16,7 @@ PROFILE = "configs/models.gemini3-candidate.yaml"
 def test_opt_in_profile_preserves_default_and_isolates_cached_clients(monkeypatch):
     monkeypatch.delenv("NLP_MODELS_CONFIG", raising=False)
     default = clients.get_client("flash")
-    assert default.model == "gemini-2.5-flash"
+    assert default.model == "openai/gpt-oss-20b"
     monkeypatch.setenv("NLP_MODELS_CONFIG", PROFILE)
     candidate = clients.get_client("flash")
     assert candidate.model == "gemini-3.5-flash-lite"
@@ -89,7 +89,7 @@ def test_profile_generation_contract_changes_with_model_thinking_and_sampling(mo
 
 
 def test_default_config_still_blocks_old_alias_before_network(monkeypatch):
-    monkeypatch.delenv("NLP_MODELS_CONFIG", raising=False)
+    monkeypatch.setenv("NLP_MODELS_CONFIG", "configs/models.gemini25-legacy.yaml")
     monkeypatch.setattr(clients.GeminiClient, "sdk", lambda: pytest.fail("No network"))
     response = clients.GeminiClient("pro").generate("probe", max_retries=0)
     assert response.extra["attempts"] == 0

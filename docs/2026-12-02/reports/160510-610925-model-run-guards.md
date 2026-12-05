@@ -3,7 +3,7 @@
 - Ngày 2026-12-02, `Asia/Ho_Chi_Minh`; run `160510-610925-model-run-guards`, ID đã sinh bằng `src.reporting.new_report_run("model-run-guards")` lúc bắt đầu đợt.
 - Theo xác nhận người dùng: tiếp tục guard/telemetry, smoke, rồi pilot/labels theo điều kiện của từng bước. Không delegate.
 - **MODEL-01-GUARDS DONE phạm vi local kỹ thuật. MODEL-01 PARTIAL: local smoke1/3 PASS. Gemini paid smoke/pilot BLOCKED chờ model ID thật và USD cap.**
-- Tracking: [progress](../../templates/progress.md), [next-steps](../../templates/next-steps.md), [hợp đồng model/pilot](../../templates/model-pilot.md).
+- Tracking: [progress](../../templates/progress.md), [next-steps](../../templates/next-steps.md), [hợp đồng model/pilot](../../templates/plans/model-pilot.md).
 
 ## Đã thực hiện
 

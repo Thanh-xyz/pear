@@ -11,6 +11,7 @@ Ví dụ:
 from __future__ import annotations
 
 import os
+import json
 import random
 import threading
 import time
@@ -94,6 +95,11 @@ class BaseClient:
     def _count_input_tokens(self, prompt, system, timeout):
         raise ValueError("USD-bounded runs require native input-token counting for this provider")
 
+    def _prepare_input_reservation(self, prompt, system, timeout, limits):
+        self.limiter.wait(max_wait_s=limits.remaining_seconds())
+        limits.reserve()  # Native token-count HTTP attempt.
+        return self._count_input_tokens(prompt, system, timeout)
+
     def _safe_error(self, error):
         text = str(error)
         names = {"GEMINI_API_KEY", "GOOGLE_API_KEY", self.cfg.get("api_key_env", "OPENAI_COMPATIBLE_API_KEY")}
@@ -125,10 +131,8 @@ class BaseClient:
                 if self.cost(0, cap) is None:
                     raise ValueError("Unknown price: cannot reserve a USD-bounded request")
                 if self.provider != "ollama":
-                    self.limiter.wait(max_wait_s=limits.remaining_seconds())
-                    limits.reserve()  # Native token-count HTTP attempt; no generation charge.
-                    input_tokens = self._count_input_tokens(
-                        prompt, system, min(timeout, limits.remaining_seconds()))
+                    input_tokens = self._prepare_input_reservation(
+                        prompt, system, min(timeout, limits.remaining_seconds()), limits)
                     if not isinstance(input_tokens, int) or input_tokens < 0:
                         raise ValueError("Invalid native input-token count")
             for attempt in range(retries + 1):
@@ -143,6 +147,8 @@ class BaseClient:
                 try:
                     resp = self._call(prompt, system, **kw,
                                       _request_timeout_s=min(timeout, limits.remaining_seconds()) if limits else timeout)
+                    if input_tokens is not None and resp.input_tokens > input_tokens:
+                        raise ValueError("Provider input usage exceeded its reservation bound")
                     attempt_latency = round(time.perf_counter() - t0, 3)
                     resp.cost_usd = (None if resp.extra.get("usage_missing") else
                                      self.cost(resp.input_tokens, resp.output_tokens, resp.thinking_tokens))
@@ -364,7 +370,7 @@ class ResponsesClient(BaseClient):
             return error.response.status_code in (408, 429, 500, 502, 503, 504)
         return isinstance(error, (requests.ConnectionError, requests.Timeout))
 
-    def _call(self, prompt, system, **kw):
+    def _connection(self):
         key_name = self.cfg.get("api_key_env", "OPENAI_COMPATIBLE_API_KEY")
         base_name = self.cfg.get("base_url_env", "OPENAI_COMPATIBLE_BASE_URL")
         key, base = os.getenv(key_name), os.getenv(base_name, "").rstrip("/")
@@ -374,15 +380,35 @@ class ResponsesClient(BaseClient):
         if (address.scheme != "https" or not address.hostname or address.username
                 or address.password or address.query or address.fragment):
             raise ValueError(f"{base_name} cần là HTTPS endpoint rõ ràng, không chứa credential/query")
+        return base, key
+
+    def _provider_options(self):
+        return {}
+
+    def _request_headers(self, key):
+        headers = {"Authorization": "Bearer " + key}
+        name = self.cfg.get("headers_env")
+        extra = json.loads(os.getenv(name) or "{}") if name else {}
+        if (not isinstance(extra, dict) or any(
+                not isinstance(k, str) or not isinstance(v, str)
+                or k.lower() in {"authorization", "cookie", "host", "x-api-key"}
+                or "\r" in k + v or "\n" in k + v for k, v in extra.items())):
+            raise ValueError("Invalid provider headers; cannot override credential/host headers")
+        headers.update(extra)
+        return headers
+
+    def _call(self, prompt, system, **kw):
+        base, key = self._connection()
         payload = {"model": self.model, "input": prompt, "store": False,
                    "max_output_tokens": kw.get("max_output_tokens", self.max_output_tokens)}
+        payload.update(self._provider_options())
         if system:
             payload["instructions"] = system
         # Một số reasoning model không nhận temperature; chỉ gửi khi provider xác nhận hỗ trợ.
         if self.cfg.get("supports_temperature", False):
             payload["temperature"] = kw.get("temperature", self.temperature)
         response = requests.post(base + "/responses", json=payload,
-                                 headers={"Authorization": "Bearer " + key},
+                                 headers=self._request_headers(key),
                                  timeout=kw.get("_request_timeout_s", self.timeout), allow_redirects=False)
         if 300 <= response.status_code < 400:
             raise RuntimeError("Provider trả redirect; dừng để giữ token ở đúng endpoint")
@@ -412,7 +438,108 @@ class ResponsesClient(BaseClient):
         )
 
 
-_PROVIDERS = {"ollama": OllamaClient, "gemini": GeminiClient, "openai_compatible": ResponsesClient}
+class GroqClient(ResponsesClient):
+    """Pinned Groq route; reserve the entire verified context as an input upper bound.
+
+    This is deliberately conservative, never an exact tokenizer count. The live
+    model metadata GET consumes one request slot; actual usage remains native.
+    Public list prices bound admission even for the currently verified Free plan.
+    """
+    provider = "groq"
+
+    def __init__(self, tier):
+        BaseClient.__init__(self, tier)  # Never inherit the unrelated GPT model env.
+
+    def _connection(self):
+        key = os.getenv("GROQ_API_KEY")
+        if not key:
+            raise RuntimeError("Thiếu GROQ_API_KEY trong .env")
+        return "https://api.groq.com/openai/v1", key
+
+    def validate_model(self):
+        if self.model not in {"openai/gpt-oss-20b", "openai/gpt-oss-120b"}:
+            raise ValueError("Groq profile requires a reviewed, pinned GPT-OSS model")
+
+    def _prepare_input_reservation(self, prompt, system, timeout, limits):
+        base, key = self._connection()
+        limits.reserve()
+        response = requests.get(base + "/models",
+                                headers={"Authorization": "Bearer " + key},
+                                timeout=timeout, allow_redirects=False)
+        if response.status_code != 200:
+            raise RuntimeError(f"Groq metadata HTTP {response.status_code}; no generation")
+        models = [m for m in response.json().get("data", []) if m.get("id") == self.model]
+        if len(models) != 1:
+            raise ValueError("Groq model missing/ambiguous in live catalog")
+        data = models[0]
+        bound = data.get("context_window")
+        if (data.get("id") != self.model or data.get("active") is not True
+                or type(bound) is not int or not 1 <= bound <= 1_000_000):
+            raise ValueError("Invalid/drifted Groq model metadata")
+        self._reserved_context = bound
+        return bound
+
+    def _call(self, prompt, system, **kw):
+        result = super()._call(prompt, system, **kw)
+        if result.model != self.model:
+            raise ValueError("Groq returned a different model; no silent model fallback")
+        result.extra.update(input_reservation_strategy="verified_context_window_upper_bound",
+                            input_reservation_tokens=getattr(self, "_reserved_context", None),
+                            cost_basis="public_list_price_estimate_not_billed",
+                            billed_cost_usd=None)
+        return result
+
+
+class OpenRouterFreeClient(ResponsesClient):
+    """Only a pinned :free model, live zero-price metadata and zero-price routing."""
+    provider = "openrouter_free"
+
+    def __init__(self, tier):
+        BaseClient.__init__(self, tier)
+
+    def _connection(self):
+        key = os.getenv("OPENROUTER_API_KEY")
+        if not key:
+            raise RuntimeError("Thiếu OPENROUTER_API_KEY trong .env")
+        return "https://openrouter.ai/api/v1", key
+
+    def validate_model(self):
+        if (not self.model.endswith(":free") or self.model.count("/") != 1
+                or self.cfg.get("price_in") != 0 or self.cfg.get("price_out") != 0):
+            raise ValueError("Free route requires a pinned :free model and explicit zero prices")
+
+    def _provider_options(self):
+        return {"provider": {"max_price": {"prompt": 0, "completion": 0, "request": 0}}}
+
+    def _prepare_input_reservation(self, prompt, system, timeout, limits):
+        base, key = self._connection()
+        limits.reserve()
+        response = requests.get(base + "/models", headers={"Authorization": "Bearer " + key},
+                                timeout=timeout, allow_redirects=False)
+        if response.status_code != 200:
+            raise RuntimeError(f"OpenRouter catalog HTTP {response.status_code}; no generation")
+        matches = [m for m in response.json().get("data", []) if m.get("id") == self.model]
+        if len(matches) != 1:
+            raise ValueError("Pinned free model missing/ambiguous in live catalog")
+        pricing = matches[0].get("pricing") or {}
+        if any(name not in pricing or float(pricing[name]) != 0 for name in ("prompt", "completion")):
+            raise ValueError("Free model price changed; no generation")
+        bound = matches[0].get("context_length")
+        if type(bound) is not int or not 1 <= bound <= 10_000_000:
+            raise ValueError("Free model needs a verified input context bound")
+        return bound
+
+    def _call(self, prompt, system, **kw):
+        result = super()._call(prompt, system, **kw)
+        if result.model != self.model:
+            raise ValueError("Free route returned a different model")
+        result.extra.update(input_reservation_strategy="verified_zero_price_no_input_charge",
+                            cost_basis="verified_zero_price_route")
+        return result
+
+
+_PROVIDERS = {"ollama": OllamaClient, "gemini": GeminiClient, "openai_compatible": ResponsesClient,
+              "groq": GroqClient, "openrouter_free": OpenRouterFreeClient}
 _cache: dict[tuple[str, str], BaseClient] = {}
 
 

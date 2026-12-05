@@ -2,7 +2,7 @@
 
 - Ngày **03/12/2026**, Asia/Ho_Chi_Minh; run `110517-348223-local-offline-microbatch`, sinh bằng `src.reporting.new_report_run("local-offline-microbatch")`.
 - **DONE phạm vi6localresponses vàself-review; tuần02 vẫnPARTIAL.** Đây là nhánh local độc lập, giữ giới hạn chỉoffline/chưaAPItrảphí; không mở gatefullthree-tierpilot.
-- [Progress](../../templates/progress.md) · [Next steps](../../templates/next-steps.md) · [Plan](../../templates/local-offline-pilot.md).
+- [Progress](../../templates/progress.md) · [Next steps](../../templates/next-steps.md) · [Plan](../../templates/plans/local-offline-pilot.md).
 
 ## Tiếp nối và quyết định scope
 
@@ -45,7 +45,7 @@ MATH94: a+d=5,a-d=1 -> a3,d2; b+c=9 và chia11 -> b5,c4, số3542=11×322. Model
 
 Rawlogs giữ nguyên automaticpred/correct. Manualledger **chưa được áp overlay** vào sharedjoin. Localrawresponses6, gradeable4 (2correct/2incorrect), rawungraded2. Trong30trainIDs, rawlocalvalid4/missing-or-invalid26; flash/pro0valid/missing30mỗi tầng. **Assignedlabels0/unknown30**, chưalabel3 cho bất kỳ câu thiếu/tựđộngungraded nào. Còn24local chưa thu; fullthree-tiergate vẫnBLOCKED. [Raw readiness](../../../data/processed/audits/2026-12-03/110517-348223-local-offline-microbatch/raw-label-readiness.json) · [Reviewed readiness, overlayfalse](../../../data/processed/audits/2026-12-03/110517-348223-local-offline-microbatch/reviewed-readiness.json).
 
-Tiếp theo là optionalmanualoverlay hash/provenance-bound vào view mới, không silentoverride rawlog hoặc sửa grader theo một ví dụ. Task này mớiTODO; chưa nhận hoàn tất trong đợt này. [Checklist](../../templates/grader-pilot-checklist.md) cập nhậtPARTIAL cho6local, chưa toàn30×3tier/human/independent.
+Tiếp theo là optionalmanualoverlay hash/provenance-bound vào view mới, không silentoverride rawlog hoặc sửa grader theo một ví dụ. Task này mớiTODO; chưa nhận hoàn tất trong đợt này. [Checklist](../../templates/checklists/grader-pilot-checklist.md) cập nhậtPARTIAL cho6local, chưa toàn30×3tier/human/independent.
 
 ## Lỗi có trace và sửa receipt
 

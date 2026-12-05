@@ -2,7 +2,7 @@
 
 - Ngày Việt Nam/run-id: 2026-12-01/`091212-965650-data-review-continuation`; task DATA-02-IR, tuần1.
 - Trạng thái: **đợt hữu hạn DONE; DATA-02/DATA-COMPLETION vẫn PARTIAL**. Đã rà VNHSGE71–196 và đối soát mọi hồ sơ đã ghi; chưa chứng nhận toàn bộ data.
-- Theo dõi hiện hành: [progress](../../templates/progress.md), [next-steps](../../templates/next-steps.md), [plan](../../templates/data-completion.md).
+- Theo dõi hiện hành: [progress](../../templates/progress.md), [next-steps](../../templates/next-steps.md), [plan](../../templates/plans/data-completion.md).
 
 ## Phạm vi và input
 

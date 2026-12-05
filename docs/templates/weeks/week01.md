@@ -1,5 +1,14 @@
 # Tuần 1 (23/11 – 29/11): Hạ tầng & Dữ liệu
 
+<!-- FREE-INTEGRATION-BEGIN -->
+*Checkpointintegrationlịchsửtrướcpilot;trạngtháiGroq hiện hànhxem [tuần02](week02.md) và [progress](../progress.md).*
+**MODEL-01-FREE-INTEGRATION DONE — technical/config/setup scope**, `094318-106472-free-model-plan-integration` (05/12/2026). **Default: local Qwen2.5:3B → Groq GPT-OSS20B → Groq GPT-OSS120B**, Groq Billing Free/$0/CurrentPlan đã xác minh. Hai cloud native setup PASS39; reuse local evidence với fingerprintkhớp, không rerun. OpenRouterfree Lightning/Ultra nativePASS39, còn46/50lượtngày/balance0USD; profile opt-in riêng, không autođổi model. GPT key được userxácnhậngiữnguyên; credit2032.1078353USD của provider, nhưng403`client_not_allowed` chặnscript/SDK. **759testsPASS/6.06s;Notebook22 clean6code/0errors/6tables/visualPASS;dryrun30IDs/tier,labels0**, chưa datasetpilot. Public-list modeled cost tách billedfeeunknown; giữcácguard. Tuần01/02 vẫnPARTIAL, review24/multisource còn dở. [Plan](../plans/free-model-integration.md) · [Report](../../2026-12-05/reports/094318-106472-free-model-plan-integration.md).
+<!-- FREE-INTEGRATION-END -->
+
+<!-- PROVIDER-AUDIT-BEGIN -->
+**MODEL-01-PROVIDER-AUDIT DONE — API scope; Groq/Gemini USD unknown** (2026-12-05, `092923-998071-provider-key-credit-audit`). Auth3/3;7GET +8bounded generation attempts/4PASS/4FAIL trên6models, không benchmark. Gemini Flash-Lite3.5 PASS;3.8=503→timeout. Groq GPT-OSS20B/120B PASS,headers1000RPD/8000TPM. OpenRouter balance0USD/keycap100USD/free49/50còn;Nemotron Ultra freePASS/Gemma free429×2. Key mới chuyển từ`.env.example` sang`.env`,sample placeholders. Đềxuất Groq20B→120B, chưa đổi tiers;bounded CLI thiếu native count hook, integration TODO;review24/labels giữ nguyên. [Report](../../2026-12-05/reports/092923-998071-provider-key-credit-audit.md).
+<!-- PROVIDER-AUDIT-END -->
+
 > **MODEL-01-MIGRATE DONE preparation** `194328-259319-gemini-migration-preparation`: profile candidate, sửa countTokens/system instruction và bỏ temperature;487tests PASS;Notebook15 clean RunAll5cells/0errors. Metadata2/2/count2/2PASS,105input/model;generation0. Chờ chốt candidate +USDcap đềxuất2USD;smoke vẫn1/3,tuần vẫn PARTIAL. [Report](../../2026-12-02/reports/194328-259319-gemini-migration-preparation.md).
 
 
@@ -15,6 +24,8 @@
 
 ## Checklist DATA hiện hành
 
+- [x] MODEL-01-PROVIDER-AUDIT và integration: provider/config/guard đã kiểm; Groq V2 pilot30/tier hoàn tất ở tuần02. Chưa benchmark toàn dataset.
+
 - [x] Adjudication18/72 vàcompose171dispositions cótrace,không giao lại ID đã chốt.
 - [x] Supersession5priorreviews;giữpriorfix4128;đính chính evidence ghépnhầm825.
 - [x] Review106replacementdecisions mới;101selectedIDmới đều hash-bound,0pending.
@@ -27,7 +38,8 @@
 - [x] MODEL-01-GUARDS: limits/latency/resume identity và410tests;Notebook13 cleanRunAll/visualPASS.
 - [x] MODEL-01 local smoke:39 đúng,128in/77out,11,70s,1attempt.
 - [x] MODEL-01-MIGRATE preparation: candidate opt-in, profile cache isolation, SDK serialization/countREST, contract/dry-run,487tests/Notebook15 PASS;không inference.
-- [ ] MODEL-01 hai tầng Gemini vàPILOT-01:chờ chốt candidate +USDcap;chỉ dùng đúng run plan có receipts,không chạy alias tựroute.
+- [x] MODEL-01 cloudsetup mới: Groq20B/120B nativePASS39, FreeBilling verified;localpriorprobe/fingerprintkhớp.
+- [x] PILOT-01-GROQ-V2: 30 train IDs/tier valid coverage; review 90/90 effective outputs, không human/independent. Full 2.995 responses và production labels còn TODO; xem [week02](week02.md) và [task tiếp](../next-steps.md).
 
 [Report hiện hành](../../2026-12-02/reports/160510-610925-model-run-guards.md). Các checklist theo ngày dưới đây là lịch gốc/mốc lịch sử;dùng số liệu ở đầu trang cho version hiện hành.
 
@@ -156,7 +168,7 @@ Người dùng ưu tiên data trước model. Không Ollama/API/pilot/nhãn rout
 
 ## Checkpoint DATA-05 batch01 đã đóng
 
-Version `134215-339462-math-gold-review`,2.996 câu;ID/split/content hash giữ nguyên,chỉ28 metadata review đổi. Selected122 assistant_reviewed/2.874 not_reviewed;MATH28/872. Semantic quality not_certified;không API/Ollama/inference/nhãn routing. Batch28 DONE,task/tuần vẫnPARTIAL. [Plan](../math-gold-review.md) · [Report](../../2026-11-30/reports/134215-339462-math-gold-review.md) · [Checkpoint trước hợp nhất](../../../data/processed/audits/2026-11-30/134215-339462-math-gold-review/templates-checkpoints-before-consolidation.json). **Kiểm bàn giao cuối PASS** ([bằng chứng](../../../data/processed/audits/2026-11-30/134215-339462-math-gold-review/handoff-checks.json)).
+Version `134215-339462-math-gold-review`,2.996 câu;ID/split/content hash giữ nguyên,chỉ28 metadata review đổi. Selected122 assistant_reviewed/2.874 not_reviewed;MATH28/872. Semantic quality not_certified;không API/Ollama/inference/nhãn routing. Batch28 DONE,task/tuần vẫnPARTIAL. [Plan](../plans/math-gold-review.md) · [Report](../../2026-11-30/reports/134215-339462-math-gold-review.md) · [Checkpoint trước hợp nhất](../../../data/processed/audits/2026-11-30/134215-339462-math-gold-review/templates-checkpoints-before-consolidation.json). **Kiểm bàn giao cuối PASS** ([bằng chứng](../../../data/processed/audits/2026-11-30/134215-339462-math-gold-review/handoff-checks.json)).
 
 ## Checkpoint DATA-05 batch02 đã đóng
 
@@ -166,7 +178,7 @@ Version `134215-339462-math-gold-review`,2.996 câu;ID/split/content hash giữ 
 - [x] 354test PASS/2,87giây;Notebook07 cleanRunAll8,249giây/0lỗi,visualQA PASS.
 - [x] Kiểm bàn giao batch02 PASS:173/177hashgiữnguyên,4đổiđúngphạmvi;link/Git/PRhead/read-backđạt. [Evidence](../../../data/processed/audits/2026-11-30/135849-968031-math-gold-batch02/handoff-checks.json).
 
-DATA-05/tuần1vẫnPARTIAL;không inference/API/Ollama/nhãnrouting. [Plan](../math-gold-review-batch02.md) · [Report](../../2026-11-30/reports/135849-968031-math-gold-batch02.md).
+DATA-05/tuần1vẫnPARTIAL;không inference/API/Ollama/nhãnrouting. [Plan](../plans/math-gold-review-batch02.md) · [Report](../../2026-11-30/reports/135849-968031-math-gold-batch02.md).
 
 GIT-01 kiểm lại PRkhôngkhớp giảđịnhOPEN;metadata đãđọc:state=MERGED,head=46f2f0c,base=main. Giữbằngchứng,không lặptạo/push/merge;đangđốichiếu trạngtháithựctếtrướcbàngiao.
 
@@ -181,7 +193,7 @@ GIT-01 checkpoint cuối:GitHub xác nhận PR#3 MERGED lúc`2026-11-30T14:04:45
 - [x] Registry220,prefix191giữbyte;Notebook08 cleanRunAll19,854giây/0lỗi,visualQA PASS;28+1computationchecksPASS. Reuse354testbatch02vìcode/testhashgiữ nguyên.
 - [x] Kiểm bàn giao batch03 PASS:188/189baselinegiữhash,registry220/prefix191,two-bundlehash/link/Git/read-backđạt. [Evidence](../../../data/processed/audits/2026-11-30/142549-300382-math-gold-batch03/handoff-checks.json).
 
-DATA-05/tuần1vẫnPARTIAL;review độc lập chưa có. Tiếp tục local,giữcácđổi batch02,khôngstage/commit/push/merge. [Plan](../math-gold-review-batch03.md) · [Report](../../2026-11-30/reports/142549-300382-math-gold-batch03.md).
+DATA-05/tuần1vẫnPARTIAL;review độc lập chưa có. Tiếp tục local,giữcácđổi batch02,khôngstage/commit/push/merge. [Plan](../plans/math-gold-review-batch03.md) · [Report](../../2026-11-30/reports/142549-300382-math-gold-batch03.md).
 
 Lịch sử kế hoạch strata (đã được thay bằng census, không còn việc phải làm):đã kiểm metadata versionmới,cả3cyclicoffset đều thiếu ít nhất1stratum. Batch03khôngbịchặn;batch04phảicólịchexplicit theotừnglevel/topic hoặc mởrộngsampler cótest trước chọnmẫu,khôngretrychỉđổiseed. [Bằng chứng](../../../data/processed/audits/2026-11-30/142549-300382-math-gold-batch03/next-batch-split-availability.json).
 
@@ -193,9 +205,9 @@ Lịch sử kế hoạch strata (đã được thay bằng census, không còn v
 - [x] Notebook09 cleanRunAll9.471s/0lỗi,visualQA PASS;4exactissuechecks,203/204baseline hash giữ,chỉregistryappend.354testreuse,không phải pytest mới.
 - [x] Bàn giao cuối PASS:537 local links/0broken,hash/prefix/Git/read-back đạt.
 
-[Report](../../2026-11-30/reports/145009-472695-math-gold-full-pass.md) · [Plan](../math-gold-full-pass.md) · [Checkpoint đã lưu](../../../data/processed/audits/2026-11-30/145009-472695-math-gold-full-pass/templates-checkpoints-before-consolidation.json). DATA-05 census DONE;follow-up/quota vàtuần1 PARTIAL. Chưa API/Ollama/inference/nhãn;chỉlocal.
+[Report](../../2026-11-30/reports/145009-472695-math-gold-full-pass.md) · [Plan](../plans/math-gold-full-pass.md) · [Checkpoint đã lưu](../../../data/processed/audits/2026-11-30/145009-472695-math-gold-full-pass/templates-checkpoints-before-consolidation.json). DATA-05 census DONE;follow-up/quota vàtuần1 PARTIAL. Chưa API/Ollama/inference/nhãn;chỉlocal.
 
-DATA completion IN_PROGRESS:`153245-747204-data-task-completion`;người dùng giao nốt các task DATA. Bổ sung1 MATH,sửa/đóng mọi hồ sơ followup,QA mở rộng/build/notebook. Không tự nhận reviewer độc lập. [Plan](../data-completion.md).
+DATA completion IN_PROGRESS:`153245-747204-data-task-completion`;người dùng giao nốt các task DATA. Bổ sung1 MATH,sửa/đóng mọi hồ sơ followup,QA mở rộng/build/notebook. Không tự nhận reviewer độc lập. [Plan](../plans/data-completion.md).
 
 DATA completion checkpoint:19hồ sơ đã có disposition (7fix,4exclude giữraw,8caveat);phát hiện thêm hệsốdiscriminant3→6ở763,đãsửa cùngsignnote. Replacement210 giải/dịchtrướcgold=2khớp,nativebundleaccept. Registry1036→1037,supersede11cótraceriêng;pin120VNQA mới40/source,0đãrà. Evidence:data/processed/audits/2026-11-30/153245-747204-data-task-completion.
 

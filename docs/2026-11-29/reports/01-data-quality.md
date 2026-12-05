@@ -119,7 +119,7 @@ Chi tiết đề/gold/lời giải và nhận xét trong `manual_review_sample.j
 | Đánh giá toàn bộ phạm vi 4 nguồn / MATH / chaining bài khó | Chưa đủ: thiếu 900 MATH và chưa có nhãn/response. |
 | Kết luận chất lượng router hoặc PhoBERT | Chưa có bằng chứng; phải dựa vào kết quả theo nhãn/nguồn và tập đánh giá đã chốt. |
 
-**Việc tiếp theo:** triển khai audit pandas tái chạy được và snapshot provenance, rồi xử lý quyết định sửa/loại, nhóm trùng và split. Theo [kế hoạch dữ liệu](../../templates/data-pipeline.md).
+**Việc tiếp theo:** triển khai audit pandas tái chạy được và snapshot provenance, rồi xử lý quyết định sửa/loại, nhóm trùng và split. Theo [kế hoạch dữ liệu](../../templates/plans/data-pipeline.md).
 
 ## 8. Bàn giao lần này
 

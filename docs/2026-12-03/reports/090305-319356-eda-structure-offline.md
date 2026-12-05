@@ -2,7 +2,7 @@
 
 - Ngày **03/12/2026**, Asia/Ho_Chi_Minh; run `090305-319356-eda-structure-offline`, sinh bằng `src.reporting.new_report_run("eda-structure-offline")`.
 - **DONE phạm vi EDA cấu trúc; tuần 02 vẫn PARTIAL.** Người dùng chọn **chỉ làm offline, chưa gọi API trả phí**. Không delegate; chỉ làm local.
-- [Progress](../../templates/progress.md) · [Next steps](../../templates/next-steps.md) · [Plan](../../templates/eda-structure.md).
+- [Progress](../../templates/progress.md) · [Next steps](../../templates/next-steps.md) · [Plan](../../templates/plans/eda-structure.md).
 
 ## Việc thực chạy
 

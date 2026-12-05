@@ -21,10 +21,10 @@ REQUIRED_CONTEXT = ("docs/templates/README.md", "docs/templates/progress.md",
 
 
 def test_shared_tracking_and_all_eight_weekly_plans_exist():
-    for name in ("README.md", "progress.md", "next-steps.md", "project.md", "data-pipeline.md"):
+    for name in ("README.md", "progress.md", "next-steps.md", "project.md", "plans/data-pipeline.md"):
         assert (TEMPLATES / name).is_file(), name
     assert {p.name for p in (TEMPLATES / "weeks").glob("*.md")} == {f"week{i:02}.md" for i in range(1, 9)}
-    assert "DATA-01" in (TEMPLATES / "next-steps.md").read_text()
+    assert "FULL-RESPONSE-BUDGET/PREP" in (TEMPLATES / "next-steps.md").read_text()
 
 
 def test_date_folders_contain_only_report_indexes_and_reports():
@@ -67,7 +67,7 @@ def test_session_policy_requires_updates_for_every_new_result(relative):
 
 def test_task_and_result_templates_require_tracking_delta():
     for name in ("agent-task.md", "agent-result.md"):
-        text = (TEMPLATES / name).read_text()
+        text = (TEMPLATES / "forms" / name).read_text()
         assert "templates_delta" in text
         assert "ngay" in text and "parent" in text.casefold()
 

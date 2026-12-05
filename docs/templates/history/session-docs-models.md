@@ -2,7 +2,7 @@
 
 > **BẢN LƯU LỊCH SỬ:** giữ nội dung của tài liệu trước khi gom cấu trúc. Không cập nhật tiến độ tại đây; xem [tiến độ chung](../progress.md) và [nhiệm vụ hiện hành](../next-steps.md).
 
-**Ngày:** 29/11/2026, Asia/Ho_Chi_Minh. **Phạm vi bổ sung theo yêu cầu:** gom plan/report theo ngày, lập quy chuẩn mọi phiên, nạp Gemini key và chuẩn bị model tham chiếu qua provider đang cấu hình. Tiếp nối [kế hoạch dữ liệu](../data-pipeline.md).
+**Ngày:** 29/11/2026, Asia/Ho_Chi_Minh. **Phạm vi bổ sung theo yêu cầu:** gom plan/report theo ngày, lập quy chuẩn mọi phiên, nạp Gemini key và chuẩn bị model tham chiếu qua provider đang cấu hình. Tiếp nối [kế hoạch dữ liệu](../plans/data-pipeline.md).
 
 | Bước | Artifact / tiêu chí | Trạng thái |
 |---|---|---|

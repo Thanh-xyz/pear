@@ -20,7 +20,7 @@ Phạm vi: `src/answer_extract.py`, `tests/test_answer_extract.py`.
 
 ## 2. Kiểm chất lượng dữ liệu
 
-Phạm vi: pipeline dữ liệu dùng pandas, giữ đầu ra JSONL cho runner. Kế hoạch chi tiết: [DATA_PIPELINE_PLAN.md](../data-pipeline.md); bằng chứng hiện trạng: [báo cáo 29/11/2026](../../2026-11-29/reports/01-data-quality.md).
+Phạm vi: pipeline dữ liệu dùng pandas, giữ đầu ra JSONL cho runner. Kế hoạch chi tiết: [DATA_PIPELINE_PLAN.md](../plans/data-pipeline.md); bằng chứng hiện trạng: [báo cáo 29/11/2026](../../2026-11-29/reports/01-data-quality.md).
 
 - [x] Rà soát toán học bởi trợ lý trên 10 câu mỗi nguồn (30 câu, seed 20261129), lưu ID và kết quả chi tiết; chưa có kiểm định độc lập bởi người.
 - [x] Audit hiện trạng: 11 nhóm trùng nâng cao, 5 nhóm xuyên split và 1 nhóm gold mâu thuẫn; dataset giữ nguyên hash.

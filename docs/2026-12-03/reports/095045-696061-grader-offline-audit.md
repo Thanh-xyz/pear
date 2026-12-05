@@ -2,13 +2,13 @@
 
 - Ngày **03/12/2026**, Asia/Ho_Chi_Minh; run `095045-696061-grader-offline-audit`, tạo bằng `src.reporting.new_report_run("grader-offline-audit")`.
 - **DONE phạm vi code/fixture/offline; tuần02 vẫn PARTIAL.** Chỉ offline theo quyết định người dùng, không delegate hoặc gọi model/API.
-- [Progress](../../templates/progress.md) · [Next steps](../../templates/next-steps.md) · [Plan](../../templates/grader-audit.md).
+- [Progress](../../templates/progress.md) · [Next steps](../../templates/next-steps.md) · [Plan](../../templates/plans/grader-audit.md).
 
 ## Phạm vi và công việc thực chạy
 
 Đã đọc AGENTS/WORKFLOW/docs index, dashboard/progress/next-steps, tuần02 và report baseline cuối; kiểm Git trước sửa. Tiếp tục đúng LABEL-01-GRADER-PREP. Lưu code/hash trước sửa và kết quả cũ theo case ID/hash; giữ workspace dirty trên branch `data/math-gold-batch02`.
 
-Sửa cục bộ [answer_extract.py](../../../src/answer_extract.py), [run_models.py](../../../scripts/run_models.py), [check_setup.py](../../../scripts/check_setup.py). Tạo [audit shared](../../../src/grader_audit.py), [CLI](../../../scripts/audit_grader.py), [fixture93ca](../../../tests/fixtures/grader_cases.jsonl), [tests](../../../tests/test_grader_audit.py), [Notebook17](../../../notebooks/17_grader_offline_audit.ipynb), plan và [checklist kiểm tay](../../templates/grader-pilot-checklist.md).
+Sửa cục bộ [answer_extract.py](../../../src/answer_extract.py), [run_models.py](../../../scripts/run_models.py), [check_setup.py](../../../scripts/check_setup.py). Tạo [audit shared](../../../src/grader_audit.py), [CLI](../../../scripts/audit_grader.py), [fixture93ca](../../../tests/fixtures/grader_cases.jsonl), [tests](../../../tests/test_grader_audit.py), [Notebook17](../../../notebooks/17_grader_offline_audit.ipynb), plan và [checklist kiểm tay](../../templates/checklists/grader-pilot-checklist.md).
 
 Không sửa question/gold/registry/split/source snapshot hoặc raw response logs. Mọi text/gold dùng để test là synthetic do assistant soạn bằng tính tay/quy tắc; không nhận đã human/independent review.
 

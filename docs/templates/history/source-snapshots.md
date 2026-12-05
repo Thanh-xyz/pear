@@ -4,7 +4,7 @@
 
 - Ngày / múi giờ: 2026-11-29 / Asia/Ho_Chi_Minh.
 - Trạng thái: hoàn thành raw snapshot/verify/notebook; người dùng yêu cầu tiếp tục snapshot và chia việc cho agent. [Báo cáo](../../2026-11-29/reports/205413-954326-source-snapshots.md).
-- Tiếp nối: [kế hoạch dữ liệu](../data-pipeline.md), [bàn giao agent](../../2026-11-29/reports/204336-147846-agent-team-handoff.md).
+- Tiếp nối: [kế hoạch dữ liệu](../plans/data-pipeline.md), [bàn giao agent](../../2026-11-29/reports/204336-147846-agent-team-handoff.md).
 - Mục tiêu: tải file gốc bốn nguồn theo commit SHA, lưu bất biến, manifest/count/schema/hash và bằng chứng nguồn/license; giữ nguyên dataset 2.096 câu.
 - Input: `configs/data.yaml`; dataset SHA-256 `03de7a19562a97be1f5752d7464f5663441c3d2cbca560d084b648b7fa5fd8f3`; Python `.venv`, datasets 5.2.0, huggingface-hub 2.4.0, pandas 2.3.3, pyarrow 25.0.1.
 - Run-id: `205413-954326-source-snapshots`; artifact riêng tại `data/processed/audits/2026-11-29/205413-954326-source-snapshots/`.

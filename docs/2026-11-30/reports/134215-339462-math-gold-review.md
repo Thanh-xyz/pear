@@ -1,7 +1,7 @@
 # DATA-05 — Rà gold MATH batch28: 134215-339462-math-gold-review
 
 - Ngày30/11/2026,Asia/Ho_Chi_Minh;run cấp bởi `src.reporting.new_report_run("math-gold-review")`. Task DATA-05,tuần01,coordinator tự thực hiện;không delegate.
-- Batch hữu hạn28 **DONE**;DATA-05 toàn pool **PARTIAL28/900**,còn872. Theo dõi chung ở [progress](../../templates/progress.md),[next-steps](../../templates/next-steps.md),[plan](../../templates/math-gold-review.md).
+- Batch hữu hạn28 **DONE**;DATA-05 toàn pool **PARTIAL28/900**,còn872. Theo dõi chung ở [progress](../../templates/progress.md),[next-steps](../../templates/next-steps.md),[plan](../../templates/plans/math-gold-review.md).
 - Input `114217-630176-data-qa-expansion-v2`,dataset SHA `c283933abcbd0a058974554302156cdd06f24a92de9831a151ec94b01cd865dd`. Output `134215-339462-math-gold-review`,dataset SHA `12f823c01108b3d4b632586f1e1c9863c0f74ddc4571dbfd06ed682636f0a494`,manifest SHA `642692e7025135cb9c055b92c1029307c1a2c35163355f19408fa03e0d747b37`.
 
 ## Phạm vi thực chạy

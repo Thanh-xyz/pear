@@ -32,7 +32,7 @@ Bảng trên mô tả phạm vi ownership có thể giao; việc có file hoặc
 
 ## Hợp đồng giao việc và bàn giao
 
-Dùng [mẫu task](templates/agent-task.md) và [mẫu result](templates/agent-result.md). Mỗi task có mục tiêu, input/hash, danh sách file được đọc/ghi, phần cấm, đầu ra, kiểm tra cần chạy, giới hạn/dừng và reviewer.
+Dùng [mẫu task](templates/forms/agent-task.md) và [mẫu result](templates/forms/agent-result.md). Mỗi task có mục tiêu, input/hash, danh sách file được đọc/ghi, phần cấm, đầu ra, kiểm tra cần chạy, giới hạn/dừng và reviewer.
 
 Root giữ cấu hình chung, docs/templates/{README,progress,next-steps}.md, checklist tuần và chỉ mục report theo ngày. `report_writer` chỉ tạo bản report riêng; root kiểm và cập nhật điều hướng/tracking. Thư mục ngày không có plan/progress/notes chung. File ngoài ownership đã thay đổi thì dừng ghi, đọc lại và báo conflict, không tự ghi đè.
 

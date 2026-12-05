@@ -20,6 +20,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import random
+import re
 import time
 from collections import defaultdict
 from uuid import uuid4
@@ -104,6 +105,34 @@ def generation_fingerprint(client, options):
     return sha256(json.dumps(contract, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
+def load_scope_selection(items, identity, selection_path, *, split, tier):
+    """Load ordered, question/model-bound IDs without resampling or generation."""
+    raw = Path(selection_path).read_bytes()
+    def invalid_constant(value):
+        raise ValueError("Non-finite selection JSON constant")
+    selection = json.loads(raw, parse_constant=invalid_constant)
+    if not isinstance(selection, dict) or not identity.get("dataset_manifest_sha256"):
+        raise ValueError("Pinned scope requires an object and a versioned dataset manifest")
+    if any(selection.get(k) != v for k, v in identity.items()):
+        raise ValueError("Pinned scope differs from dataset identity")
+    if selection.get("split") != split or selection.get("tier") != tier:
+        raise ValueError("Pinned scope split/tier differs from CLI")
+    if (not isinstance(selection.get("model"), str) or not selection["model"].strip()
+            or not re.fullmatch(r"[0-9a-f]{64}", str(selection.get("generation_config_sha256", "")))):
+        raise ValueError("Pinned scope needs explicit model/config identity")
+    ids = selection.get("selected_ids")
+    if (not isinstance(ids, list) or not ids or any(not isinstance(i, str) or not i for i in ids)
+            or len(set(ids)) != len(ids)):
+        raise ValueError("Pinned scope IDs must be nonempty unique strings")
+    by_id = {r["id"]: r for r in items}
+    if set(ids) - set(by_id):
+        raise ValueError("Pinned scope contains unknown or filtered-out IDs")
+    expected_hashes = {identifier: content_hash(by_id[identifier]) for identifier in ids}
+    if selection.get("question_content_sha256_by_id") != expected_hashes:
+        raise ValueError("Pinned scope question hash coverage/drift")
+    return [by_id[identifier] for identifier in ids], sha256(raw).hexdigest(), selection
+
+
 def bound_done_ids(output, identity, by_id):
     if not output.exists():
         return set()
@@ -134,9 +163,13 @@ def main(argv=None) -> None:
     ap.add_argument("--data", default=dcfg["paths"]["processed"])
     ap.add_argument("--summary-only", action="store_true")
     ap.add_argument("--responses-dir", type=Path)
+    ap.add_argument("--scope-selection", type=Path,
+                    help="Ordered hash-bound dataset/question/model scope; excludes --limit/--sources")
     ap.add_argument("--dry-run", action="store_true", help="Print a version-bound pilot selection without model/API calls")
     add_limit_arguments(ap)
     args = ap.parse_args(argv)
+    if args.scope_selection and (args.limit is not None or args.sources or args.summary_only):
+        raise ValueError("Pinned scope cannot be combined with limit/sources/summary-only")
 
     data_path = path(args.data)
     dataset_hash = sha256(data_path.read_bytes()).hexdigest()
@@ -164,12 +197,20 @@ def main(argv=None) -> None:
              and (not args.sources or r["source"] in args.sources)]
     if not items:
         raise SystemExit(f"Không có dữ liệu ở {args.data}. Chạy `python -m scripts.build_dataset` trước.")
-    items = select_pilot(items, args.limit, dcfg["seed"])
+    selection_sha, selection = None, None
+    if args.scope_selection:
+        items, selection_sha, selection = load_scope_selection(
+            items, identity, args.scope_selection, split=args.split, tier=args.tier)
+    else:
+        items = select_pilot(items, args.limit, dcfg["seed"])
     finished = bound_done_ids(out, identity, {r["id"]: r for r in all_items})
     todo = [r for r in items if r["id"] not in finished]
     print(f"Tier={args.tier} | tổng {len(items)} | đã xong {len(finished)} | chạy {len(todo)}")
     if args.dry_run:
-        print(json.dumps({**identity, "output": str(out), "selected_ids": [r["id"] for r in items], "pending_ids": [r["id"] for r in todo]}, ensure_ascii=False))
+        print(json.dumps({**identity, "output": str(out), "selected_ids": [r["id"] for r in items], "pending_ids": [r["id"] for r in todo],
+                          **(dict(scope_selection_sha256=selection_sha, tier=args.tier,
+                                  model=selection["model"], generation_config_sha256=selection["generation_config_sha256"])
+                             if selection is not None else {})}, ensure_ascii=False))
         return
 
     limits = limits_from_args(args)
@@ -179,6 +220,9 @@ def main(argv=None) -> None:
     client.validate_model()
     generation_kw = configure_bounded_client(client, args)
     identity["generation_config_sha256"] = generation_fingerprint(client, generation_kw)
+    if selection is not None and (client.model != selection["model"] or
+            identity["generation_config_sha256"] != selection["generation_config_sha256"]):
+        raise ValueError("Live model/config differs from pinned scope")
     # Existing data-bound rows must also belong to the same model/prompt/config.
     bound_done_ids(out, identity, {r["id"]: r for r in all_items})
     run_id = uuid4().hex
@@ -188,6 +232,8 @@ def main(argv=None) -> None:
                      pending_ids=[r["id"] for r in todo], tier=args.tier, model=client.model,
                      price_source=args.price_source, generation_options=generation_kw,
                      responses_written=0, status="RUNNING", grader_version=GRADER_VERSION)
+    if selection_sha is not None:
+        execution["scope_selection_sha256"] = selection_sha
 
     def work(item):
         limits.check()

@@ -2,7 +2,7 @@
 
 Run `114145-154081-git-publish-merge`, ngày 2026-12-03, múi giờ `Asia/Ho_Chi_Minh`. **DONE** trong phạm vi người dùng yêu cầu push/merge và dùng tài khoản **Thanh-xyz**. Repo `Thanh-xyz/pear`; PR #4 đã merge nhánh `data/math-gold-batch02` vào `main`.
 
-[Progress](../../templates/progress.md) · [Next steps](../../templates/next-steps.md) · [Plan](../../templates/git-publication.md).
+[Progress](../../templates/progress.md) · [Next steps](../../templates/next-steps.md) · [Plan](../../templates/plans/git-publication.md).
 
 ## Kết quả Git đã chạy
 

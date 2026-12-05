@@ -22,7 +22,7 @@
 |---|---|
 | `docs/2026-11-29/plans/next-steps.md` | [docs/templates/history/next-steps-2026-11-29.md](../../templates/history/next-steps-2026-11-29.md) |
 | `docs/2026-11-29/plans/project.md` | [docs/templates/project.md](../../templates/project.md) |
-| `docs/2026-11-29/plans/data-pipeline.md` | [docs/templates/data-pipeline.md](../../templates/data-pipeline.md) |
+| `docs/2026-11-29/plans/data-pipeline.md` | [docs/templates/data-pipeline.md](../../templates/plans/data-pipeline.md) |
 | `docs/2026-11-29/plans/snapshot-normalization.md` | [docs/templates/history/snapshot-normalization.md](../../templates/history/snapshot-normalization.md) |
 | `docs/2026-11-29/plans/session-docs-models.md` | [docs/templates/history/session-docs-models.md](../../templates/history/session-docs-models.md) |
 | `docs/2026-11-29/plans/specialized-agents.md` | [docs/templates/history/specialized-agents.md](../../templates/history/specialized-agents.md) |
