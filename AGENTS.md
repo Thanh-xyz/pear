@@ -10,6 +10,7 @@
 ## Tổ chức và báo cáo
 
 - Kế hoạch, tiến độ, nhiệm vụ, checklist tuần và notes chung đặt cố định trong `docs/templates/`: `README.md`, `progress.md`, `next-steps.md`, `project.md`, `weeks/`, `notes/`.
+- Ngoài cùng chỉ giữ bốn file dùng chung trên; plan chi tiết vào `plans/`, mẫu soạn thảo vào `forms/`, checklist chuyên môn vào `checklists/`, snapshot cũ vào `history/`.
 - `docs/YYYY-MM-DD/` theo ngày Việt Nam (`Asia/Ho_Chi_Minh`) chỉ có `reports/` và README liệt kê báo cáo các đợt đã thực hiện. Không tạo plan/progress/notes hoặc backlog theo ngày.
 - Dùng mẫu ở `docs/templates/`. Report tự động dùng `src.reporting.new_report_run`, có giờ trong tên và không ghi đè lần trước.
 - **Mỗi khi có kết quả mới phải cập nhật templates ngay**, kể cả kết quả một phần, FAIL, BLOCKED hoặc kết quả subagent; không đợi cuối phiên/cuối tuần. Coordinator cập nhật `docs/templates/progress.md`, `docs/templates/next-steps.md`, checklist tuần liên quan và dashboard khi cần; kèm số liệu/phạm vi, bằng chứng/report/artifact, việc còn dở.

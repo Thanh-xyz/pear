@@ -3,7 +3,7 @@
 - Ngày Việt Nam: **01/12/2026**, múi giờ `Asia/Ho_Chi_Minh`; run-id tạo bằng `src.reporting.new_report_run`.
 - Task/tuần: DATA-02-IR, DATA-02-ADJUDICATE-18, DATA-02-RECONCILE / tuần 01.
 - **Phạm vi adjudication 18 ID đã hoàn tất; DATA-02 và DATA-COMPLETION vẫn PARTIAL.**
-- Theo dõi chung: [progress](../../templates/progress.md), [next-steps](../../templates/next-steps.md), [plan DATA](../../templates/data-completion.md).
+- Theo dõi chung: [progress](../../templates/progress.md), [next-steps](../../templates/next-steps.md), [plan DATA](../../templates/plans/data-completion.md).
 
 ## Phạm vi và kết quả thực chạy
 

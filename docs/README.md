@@ -13,12 +13,13 @@ Mở [docs/templates/README.md](templates/README.md) để xem kế hoạch, [ti
 | [2026-12-01](2026-12-01/README.md) | DATA-02: VNHSGE, adjudication và review questions-first ViMathQA; VN coverage complete |
 | [2026-12-02](2026-12-02/README.md) | DATA-REGISTRY-V2 local handoff;relatedwork vàmodel/pilot preparation |
 | [2026-12-03](2026-12-03/README.md) | EDA/baseline/graderprep vàlocalmicrobatch6responses thật |
+| [2026-12-05](2026-12-05/README.md) | Provider/free integration, pilot V2 30/tier và dọn templates |
 
 Thư mục ngày chỉ giữ `reports/` và README liệt kê kết quả thực thi; không chứa plan/progress/notes chung. Report tự động dùng `src.reporting.new_report_run`; artifact dữ liệu vẫn ở data/processed/audits theo ngày/run-id.
 
 ## Quy chuẩn
 
 - [WORKFLOW v2](WORKFLOW.md) · [AGENTS](../AGENTS.md) · [Bộ subagent và ownership](AGENT_TEAM.md)
-- [Mẫu plan](templates/plan.md) · [Mẫu report](templates/report.md) · [Mẫu day index](templates/day-index.md)
+- [Mẫu plan](templates/forms/plan.md) · [Mẫu report](templates/forms/report.md) · [Mẫu day index](templates/forms/day-index.md)
 
-**Checkpoint gần nhất:** [114145-154081-git-publish-merge](2026-12-03/reports/114145-154081-git-publish-merge.md). GIT-02 DONE: dùng Thanh-xyz, PR #4 đã merge main (`e009dce`); không gọi API trả phí. Nghiên cứu tiếp theo: manual overlay offline; labels vẫn 0 assigned / 30 unknown.
+**Đợt hiện hành:** [{run}](2026-12-05/reports/143913-952435-git-pr-merge.md) — full suite 775 PASS, PR/merge đang tiến hành. **Bàn giao tài liệu:** [140942-802874-templates-cleanup](2026-12-05/reports/140942-802874-templates-cleanup.md). **Checkpoint model gần nhất:** [110654-731957-groq-v2-qualification27](2026-12-05/reports/110654-731957-groq-v2-qualification27.md). V2 pilot30 train IDs/tier valid; full 2.995/heldout baseline/training chưa chạy.

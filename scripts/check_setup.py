@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 from copy import copy
 import json
+import os
 from pathlib import Path
 
 import requests
@@ -54,9 +55,16 @@ def main(argv=None):
     add_limit_arguments(ap)
     args = ap.parse_args(argv)
 
-    print("[ok] GEMINI_API_KEY đã được đặt" if gemini_api_key()
-          else "[x] Thiếu GEMINI_API_KEY (copy .env.example -> .env và điền key)")
-    check_ollama()
+    selected = [models_cfg()["tiers"][tier] for tier in args.tiers]
+    key_names = {"gemini": "GEMINI_API_KEY", "groq": "GROQ_API_KEY",
+                 "openrouter_free": "OPENROUTER_API_KEY"}
+    for spec in selected:
+        name = spec.get("api_key_env") or key_names.get(spec["provider"])
+        if name:
+            present = bool(gemini_api_key()) if spec["provider"] == "gemini" else bool(os.getenv(name))
+            print(f"[{'ok' if present else 'x'}] {name}: {'loaded' if present else 'missing'}")
+    if any(spec["provider"] == "ollama" for spec in selected):
+        check_ollama()
     if args.list_models:
         list_models()
         return

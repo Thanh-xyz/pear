@@ -5,7 +5,7 @@
 - Ngày: 29/11/2026, Asia/Ho_Chi_Minh.
 - Trạng thái: hoàn thành phạm vi cấu hình/validator và kiểm runtime giới hạn; tiếp nối và chốt ngày 29/11. [Báo cáo](../../2026-11-29/reports/204336-147846-agent-team-handoff.md).
 - Phạm vi: cấu hình project-scoped Codex agents, hợp đồng giao việc/bàn giao, giới hạn song song và kiểm tra cấu hình. Không tải dataset, gọi API benchmark, sửa gold hoặc làm Git trong đợt này.
-- Tiếp nối: [quy chuẩn phiên](../../WORKFLOW.md), [kế hoạch dữ liệu](../data-pipeline.md), [bàn giao trước](../../2026-11-29/reports/131151-132211-session-handoff.md).
+- Tiếp nối: [quy chuẩn phiên](../../WORKFLOW.md), [kế hoạch dữ liệu](../plans/data-pipeline.md), [bàn giao trước](../../2026-11-29/reports/131151-132211-session-handoff.md).
 - Môi trường đã kiểm: codex-cli 0.171.0; agent tools hiện có; chưa có `.codex/` của project trước đợt này.
 
 ## Thiết kế

@@ -11,6 +11,7 @@ import pandas as pd
 
 from src.answer_extract import grade
 from src.data_adapters import content_hash
+from src.manual_adjudication import record_sha256, validate_reviews, validate_source_provenance
 
 TIERS = ("local", "flash", "pro")
 LATENCY_SCOPE = "generate_end_to_end_including_limiter_counting_retries"
@@ -88,11 +89,14 @@ def _number(value, *, integer=False):
     return int(value) if integer else float(value)
 
 
-def build_labels(dataset, identity, responses, *, contract=None, scope_ids=None):
+def build_labels(dataset, identity, responses, *, contract=None, scope_ids=None,
+                 manual_review_path=None, response_paths=None, include_provenance=False):
     """Only complete triples of valid, contract-bound answers receive labels.
 
     Cost/token coverage is independent of answer validity. Missing telemetry stays
     null even when an answer can be graded. No reference model is substituted.
+    A manual ledger is opt-in and requires actual response paths. Its new view
+    retains automatic/logged verdicts and review hashes; default output is raw.
     """
     frame = pd.DataFrame(dataset).copy()
     by_id = {r["id"]: r for r in frame.to_dict("records")}
@@ -107,6 +111,40 @@ def build_labels(dataset, identity, responses, *, contract=None, scope_ids=None)
         validate_contract(contract, identity)
     elif any(responses.get(tier) for tier in TIERS):
         raise ValueError("Existing logs require an explicit model/config response contract")
+    manual_index, manual_summary = {}, None
+    trace_fields = ("automatic_pred", "automatic_correct", "logged_pred", "logged_correct",
+                    "grade_source", "manual_review_id", "manual_reviewer", "manual_review_method",
+                    "manual_human_review", "manual_independent_reviewer", "response_record",
+                    "response_text_sha256", "response_record_sha256", "raw_response_file_sha256",
+                    "manual_review_ledger_sha256", "manual_source_review_ledger_sha256",
+                    "manual_disposition", "manual_evidence")
+    provenance_enabled = include_provenance or manual_review_path is not None
+    file_hashes = {}
+    if provenance_enabled:
+        if contract is None or response_paths is None:
+            raise ValueError("Manual review requires an existing ledger, contract and actual response paths")
+        if set(response_paths) - set(TIERS):
+            raise ValueError("Unexpected response path tier")
+        for tier in TIERS:
+            file = response_paths.get(tier)
+            if file is not None and Path(file).is_file():
+                file = Path(file)
+                if record_sha256(read_jsonl_strict(file)) != record_sha256(responses.get(tier, [])):
+                    raise ValueError("Response paths differ from supplied records")
+                file_hashes[tier] = sha256(file.read_bytes()).hexdigest()
+            elif responses.get(tier):
+                raise ValueError("Actual response file is missing")
+    if manual_review_path is not None:
+        review_path = Path(manual_review_path)
+        if not review_path.is_file():
+            raise ValueError("Manual review ledger is missing")
+        reviews = read_jsonl_strict(review_path)
+        validate_source_provenance(reviews, review_path, read_jsonl_strict)
+        manual_index, manual_summary = validate_reviews(
+            reviews, by_id=by_id, identity=identity, responses=responses,
+            contract=contract, scope=set(scope), file_hashes=file_hashes)
+        manual_summary.update(ledger_sha256=sha256(review_path.read_bytes()).hexdigest(),
+                              response_file_sha256=file_hashes, applied_records=0)
     indexes, findings = {}, []
     record_counts, valid_counts = {}, {}
     for tier in TIERS:
@@ -137,12 +175,19 @@ def build_labels(dataset, identity, responses, *, contract=None, scope_ids=None)
                 finding("incomplete_or_unverified_finish")
                 continue
             pred, correct = grade(row["text"], item["gold"], item["answer_type"])
+            automatic_pred, automatic_correct = pred, correct
+            manual = manual_index.get((tier, line_no))
             if pred is None:
                 finding("no_extractable_answer")
-                continue
-            if type(row.get("correct")) is not bool or row["correct"] != correct or row.get("pred") != pred:
+                if manual is None:
+                    continue
+            elif type(row.get("correct")) is not bool or row["correct"] != correct or row.get("pred") != pred:
                 finding("logged_grade_disagrees_with_shared_grader")
-                continue
+                if manual is None:
+                    continue
+            if manual is not None:
+                pred, correct = manual["manual_pred"], manual["manual_correct"]
+                manual_summary["applied_records"] += 1
             telemetry = {}
             extra = {} if row.get("extra") is None else row["extra"]
             if not isinstance(extra, dict):
@@ -157,6 +202,23 @@ def build_labels(dataset, identity, responses, *, contract=None, scope_ids=None)
                     finding("invalid_telemetry_" + key)
                     telemetry[key] = None
             indexes[tier][item["id"]] = dict(correct=bool(correct), pred=pred, **telemetry)
+            if provenance_enabled:
+                indexes[tier][item["id"]].update(
+                    automatic_pred=automatic_pred, automatic_correct=automatic_correct,
+                    logged_pred=row.get("pred"), logged_correct=row.get("correct"),
+                    grade_source="manual_adjudication" if manual else "automatic",
+                    manual_review_id=manual["review_id"] if manual else None,
+                    manual_reviewer=manual["reviewer"] if manual else None,
+                    manual_review_method=manual["review_method"] if manual else None,
+                    manual_human_review=manual["human_review"] if manual else None,
+                    manual_independent_reviewer=manual["independent_reviewer"] if manual else None,
+                    manual_review_ledger_sha256=manual_summary["ledger_sha256"] if manual else None,
+                    manual_source_review_ledger_sha256=manual["source_review_ledger_sha256"] if manual else None,
+                    manual_disposition=manual["disposition"] if manual else None,
+                    manual_evidence=manual["evidence"] if manual else None,
+                    raw_response_file_sha256=file_hashes.get(tier),
+                    response_record=line_no, response_text_sha256=sha256(row["text"].encode()).hexdigest(),
+                    response_record_sha256=record_sha256(row))
             valid_counts[tier] += 1
     result = []
     for identifier in scope:
@@ -169,6 +231,9 @@ def build_labels(dataset, identity, responses, *, contract=None, scope_ids=None)
             out[f"response_status_{tier}"] = "valid" if response else "missing_or_invalid"
             for field in ("correct", "pred", "cost_usd", "latency_s", "input_tokens", "output_tokens", "thinking_tokens"):
                 out[f"{field}_{tier}"] = response[field] if response else None
+            if provenance_enabled:
+                for field in trace_fields:
+                    out[f"{field}_{tier}"] = response[field] if response else None
         out["label"] = next((i for i, t in enumerate(TIERS) if out[f"correct_{t}"]), 3) if complete else None
         out["label_status"] = "assigned" if complete else "missing_valid_response"
         out["need_strong"] = out["label"] >= 2 if complete else None
@@ -196,4 +261,10 @@ def build_labels(dataset, identity, responses, *, contract=None, scope_ids=None)
                          & ~labels.loc[assigned, "correct_pro"]).sum()) if assigned.any() else None),
                    nonmonotonic_denominator=int(assigned.sum()),
                    grading="src.answer_extract.grade; pilot manual grader review still required")
+    if manual_summary is not None:
+        manual_summary["scope_selected_manual_ids"] = {
+            t: sum(indexes[t].get(i, {}).get("grade_source") == "manual_adjudication" for i in scope)
+            for t in TIERS}
+        summary["manual_adjudication"] = manual_summary
+        summary["grading"] = "explicit manual snapshot + automatic grader; see per-row attribution"
     return labels, summary, findings

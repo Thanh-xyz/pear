@@ -73,4 +73,4 @@ Dataset SHA `c69450ac98a943e40c8fa9232a184e98c77f76d672862db5416cef16bb270ae2`; 
 
 Mới: Notebook09, plan full-pass, report này, audit artifacts/version mới. Sửa: registry và README/progress/next-steps/week01/report indexes. Không sửa core/test trong đợt này; các thay đổi core/test batch02 có sẵn được bảo toàn. Branch local `data/math-gold-batch02`; không stage/commit/push/merge. PR#3 MERGED là mốc cũ, không lặp thao tác.
 
-[Plan census](../../templates/math-gold-full-pass.md) · [Tiến độ](../../templates/progress.md) · [Việc tiếp theo](../../templates/next-steps.md). Không còn hàng đợi gold MATH chưa rà trong selected; follow-up2 đề quarantine/ghi chú và quota thiếu1 theo dõi ở templates. Chưa tự chuyển sang inference hoặc tạo nhãn.
+[Plan census](../../templates/plans/math-gold-full-pass.md) · [Tiến độ](../../templates/progress.md) · [Việc tiếp theo](../../templates/next-steps.md). Không còn hàng đợi gold MATH chưa rà trong selected; follow-up2 đề quarantine/ghi chú và quota thiếu1 theo dõi ở templates. Chưa tự chuyển sang inference hoặc tạo nhãn.

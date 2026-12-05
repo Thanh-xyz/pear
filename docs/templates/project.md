@@ -10,7 +10,7 @@
 | Thời gian | 8 tuần: **23/11/2026 → 17/01/2027** (dự phòng đến ~22/01) |
 | Nhân lực | 1 người |
 | Phần cứng | Laptop RAM 24GB, không GPU · Kaggle (GPU T4/P100, 30h/tuần) để train |
-| API | Gemini (Flash/Flash-Lite, Pro) |
+| API | Groq Free: GPT-OSS20B/120B; OpenRouter `:free` dự phòng opt-in; GPT riêng optional |
 | Môn học của gia sư | Toán (tiểu học → THPT), tiếng Việt |
 
 ---
@@ -35,11 +35,13 @@
                          ┌────────────── semantic cache (hit → trả lời ngay)
 Câu hỏi ──► Proxy ──────►│
  (FastAPI, chuẩn OpenAI) └──► ROUTER ──┬── tầng 0: Qwen2.5-3B local (Ollama, CPU) — 0đ
-                                      ├── tầng 1: Gemini Flash (thinking tắt)
-                                      └── tầng 2: Gemini Pro + PROMPT CHAIN
+                                      ├── tầng 1: Groq GPT-OSS20B (vai trò flash)
+                                      └── tầng 2: Groq GPT-OSS120B (vai trò pro) + PROMPT CHAIN
                                               Phân tích → Giải → Kiểm tra (↺) → Diễn đạt kiểu gia sư
                     Log mọi request: tier, tokens, cost, latency ──► SQLite / JSONL ──► /stats, đồ thị
 ```
+
+**Model hiện hành (05/12/2026):** [free-model-integration](plans/free-model-integration.md). Tên `flash/pro` bên dưới là vai trò tầng1/2, không khẳng định dòng Gemini; model mạnh dự kiến phải kiểm pilot. Groq Free đã xác minh Billing; feeFree và public-list modeled cost tách riêng. Giữ định nghĩa nhãn0/1/2/3 và rawlogs cũ.
 
 ## 3. Dữ liệu (~3.000 câu, đã kiểm tra là có sẵn trên HuggingFace)
 
@@ -52,7 +54,7 @@ Câu hỏi ──► Proxy ──────►│
 
 Chia **train/val/test = 67/16.5/16.5** theo mục tiêu, phân tầng theo nguồn và giữ nguyên nhóm bài; báo số nguyên thực tế, không cắt nhóm để ép tỷ lệ. Tập test **đóng băng** từ tuần 2, chỉ dùng cho báo cáo cuối.
 
-**Nhãn routing:** chạy cả 3 tầng lên mọi câu (temperature 0), rồi đặt
+**Nhãn routing:** chạy cả 3 tầng lên mọi câu (local temperature0; cloud theo supports_temperature của profile, ghi rõ trong contract), rồi đặt
 `label = tầng rẻ nhất trả lời đúng` (0 = local, 1 = Flash, 2 = Pro, 3 = không tầng nào đúng).
 Chỉ đặt nhãn trên response hợp lệ đủ ba tầng trong phạm vi đã xác định; lỗi/thiếu không coi là sai hoặc nhãn3. Sau khi đủ log mới chạy thí nghiệm router offline. Chưa được giả định Pro đúng thay response chưa có.
 
@@ -97,23 +99,17 @@ Chỉ đặt nhãn trên response hợp lệ đủ ba tầng trong phạm vi đ�
 **Phần bắt buộc** (nếu bị trễ thì giữ lại): B0–B3, B*, R2, R3, R6, C0 vs C2, Proxy, báo cáo.
 **Phần cộng điểm:** R4 PhoBERT, R5, cache, UI demo, bootstrap CI.
 
-## 7. Ngân sách API (ước tính, cần kiểm lại theo bảng giá thật)
+## 7. Ngân sách và quota hiện hành
 
-| Hạng mục | Lượt gọi | Ước tính |
-|---|---|---|
-| Dịch MATH (Flash) | ~900 | < $0.5 |
-| Tạo nhãn Flash | ~3.000 | ~$1–2 |
-| Tạo nhãn Pro (có thinking) | ~3.000 | ~$15–30 ← khoản lớn nhất |
-| Prompt chain (Pro, tập khó) | ~4 × 500 | ~$10–15 |
-| Benchmark end-to-end test | ~500 × vài cấu hình | ~$5 |
+Tài khoản Groq đang ở Free/$0 (Billing xác minh05/12/2026); OpenRouter balance0, chỉ pinned`:free` với quota dùng chung hữu hạn. Không nạp tiền/nâng gói. HeaderGroq quan sát1.000RPD/8.000TPM; không cam kết throughput/capacity. KeyGPT riêng có quota provider nhưng free/giá từngmodel chưa xác minh, không lấy số dư làm giá0.
 
-Cách tiết kiệm: giới hạn `thinking_budget` của Pro; nếu thiếu quota thì chỉ chạy Pro trên các câu Flash làm sai cộng 30% mẫu ngẫu nhiên (đủ để ước tính "luôn dùng Pro").
+Các giá USD/Mtoken trong profileGroq là public-list estimates để bảo toàn reservation và nghiên cứu modeled cost; không phải khoản đã trả. APIfeeFree, chi phí máy và mức tiết kiệm USD cần báo riêng, không dùng giá0 của mọi key để kết luận router tối ưu. Ngân sách modeled reserve bảo thủ theo verifiedcontextbound; lệnh/caps ở [planfree](plans/free-model-integration.md). Không suy Pro đúng khi thiếu response; labels phải đủ3tầng hợp lệ.
 
 ## 8. Rủi ro
 
 | Rủi ro | Mức | Cách xử lý |
 |---|---|---|
-| Rate limit / quota Gemini Pro thấp | Cao | Cache + chạy tiếp được + rải ra nhiều ngày; giảm số câu chạy Pro như mục 7 |
+| Rate limit / quota cloud free hữu hạn | Cao | Cache/resume theo contract, không retry vô hạn; chọn profile mới cho thí nghiệm riêng và giữ response thiếu unknown |
 | Qwen local quá chậm trên CPU | TB | Dùng 1.5B; `num_predict` 768; chạy qua đêm; hoặc chạy trên Kaggle |
 | Trích đáp án sai → nhãn nhiễu | TB | Unit test + kiểm tay 100 mẫu; tỉ lệ `pred=None` > 3% thì sửa prompt/regex |
 | Nhãn lệch (đa số "local đủ") | TB | Class weight, lấy mẫu cân bằng, báo cáo macro-F1 |

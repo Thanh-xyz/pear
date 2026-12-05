@@ -3,7 +3,7 @@
 - Ngày: **29/11/2026**, Asia/Ho_Chi_Minh; UTC ghi report: `2026-11-29T14:24:07.906372+00:00`.
 - Run-id: `205413-954326-source-snapshots`, tạo bằng `src.reporting.new_report_run`; giữ lịch sử các report trước.
 - Phạm vi: bốn nguồn public trong config, raw files đã pin SHA, manifest và giao diện đọc offline. **PASS cho snapshot/integrity/provenance contract**, **WARN cho license chưa xác minh và legacy loader chưa tích hợp**. Chưa chốt dataset sạch/benchmark.
-- Kế hoạch: [source-snapshots.md](../../templates/history/source-snapshots.md), [data-pipeline.md](../../templates/data-pipeline.md). Bàn giao trước: [bộ agent](204336-147846-agent-team-handoff.md).
+- Kế hoạch: [source-snapshots.md](../../templates/history/source-snapshots.md), [data-pipeline.md](../../templates/plans/data-pipeline.md). Bàn giao trước: [bộ agent](204336-147846-agent-team-handoff.md).
 - Nhánh: `docs/data-pipeline-plan`, code/config chưa commit. Bảo toàn thay đổi local có sẵn.
 
 ## Đã làm và phân công

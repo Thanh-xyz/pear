@@ -2,7 +2,7 @@
 
 - Ngày **03/12/2026**, Asia/Ho_Chi_Minh; run `092427-062762-baseline-offline-preparation`, tạo bằng `src.reporting.new_report_run("baseline-offline-preparation")`.
 - **DONE phạm vi code/fixture/offline; tuần02 vẫn PARTIAL.** Chỉ offline theo quyết định người dùng, không delegate/model/API call.
-- [Progress](../../templates/progress.md) · [Next steps](../../templates/next-steps.md) · [Plan](../../templates/baseline-preparation.md).
+- [Progress](../../templates/progress.md) · [Next steps](../../templates/next-steps.md) · [Plan](../../templates/plans/baseline-preparation.md).
 
 ## Công việc thực chạy
 

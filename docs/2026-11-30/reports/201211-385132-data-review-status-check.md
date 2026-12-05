@@ -3,7 +3,7 @@
 - Ngày địa phương/UTC/run-id: 2026-11-30 / 201211-385132-data-review-status-check
 - Task ID/tuần và phạm vi thực chạy: DATA-02/DATA-COMPLETION, tuần1–2; đọc trạng thái templates/artifacts, kiểm hash release và chuẩn bị thứ tự hoàn tất review. Không sửa dữ liệu, không chạy model/API.
 - Trạng thái theo bằng chứng: PARTIAL — release đã build/verify; independent review, Notebook10 và report DATA cuối chưa hoàn tất.
-- Theo dõi chung: [progress](../../templates/progress.md), [next-steps](../../templates/next-steps.md), [DATA completion plan](../../templates/data-completion.md).
+- Theo dõi chung: [progress](../../templates/progress.md), [next-steps](../../templates/next-steps.md), [DATA completion plan](../../templates/plans/data-completion.md).
 
 ## Việc đã thực hiện và artifact
 

@@ -3,7 +3,7 @@
 - Ngày **02/12/2026**, Asia/Ho_Chi_Minh; run `194328-259319-gemini-migration-preparation`, sinh bằng `src.reporting.new_report_run("gemini-migration-preparation")`.
 - Người dùng yêu cầu kiểm tiến độ, tiếp tục và tìm cách xử lý Gemini cũ không còn hỗ trợ. Đã đọc workflow/templates/tuần1–2/handoff, kiểm Git trước ghi; không delegate.
 - **DONE phần chuẩn bị; live BLOCKED chờ chốt candidate + USD cap.** Model smoke vẫn 1/3; không generation/pilot/labels mới.
-- [Progress](../../templates/progress.md) · [Task board](../../templates/next-steps.md) · [Plan](../../templates/gemini-migration.md).
+- [Progress](../../templates/progress.md) · [Task board](../../templates/next-steps.md) · [Plan](../../templates/plans/gemini-migration.md).
 
 ## Việc thực chạy
 

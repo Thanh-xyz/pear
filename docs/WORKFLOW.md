@@ -24,19 +24,20 @@ docs/
     progress.md               # tiến độ/số liệu đã xác minh dùng chung
     next-steps.md             # task ID, ưu tiên, điều kiện hoàn tất
     project.md                # kế hoạch tổng thể tám tuần
-    data-pipeline.md          # thiết kế và các cổng dữ liệu
+    plans/                    # plan chi tiết theo task, gồm data-pipeline.md
     weeks/week01.md ...       # tám checklist tuần sống
     notes/                    # tri thức/provenance dùng chung
     history/                  # snapshot cũ đã đóng, không cập nhật tiến độ
-    plan.md, report.md        # mẫu soạn thảo
-    day-index.md              # mẫu chỉ mục report-only
-    agent-task.md, agent-result.md
+    forms/                    # mẫu plan/report/day-index/agent-task/agent-result
+    checklists/               # checklist chuyên môn, gồm grader-pilot
   YYYY-MM-DD/
     README.md                 # chỉ liệt kê báo cáo những đợt đã chạy
     reports/HHMMSS-ffffff-*.md
 ```
 
 Không tạo `plans/`, `progress.md`, `notes/` hoặc backlog trong thư mục ngày. Không nhân bản tiến độ đang hoạt động theo ngày. Snapshot cũ chuyển về history có nhãn lịch sử; chỉ có một bộ trạng thái hiện hành trong templates. Dữ liệu/JSON/PNG vẫn ở `data/processed/audits/YYYY-MM-DD/<run-id>/`.
+
+Ngoài cùng `docs/templates/` chỉ giữ bốn file dùng chung: `README.md`, `project.md`, `progress.md`, `next-steps.md`. Plan thực tế đặt trong `plans/`, mẫu soạn thảo trong `forms/`, checklist chuyên môn trong `checklists/`; checklist tuần vẫn ở `weeks/`. Không thêm file task riêng ngoài cùng.
 
 ## 3. Mỗi kết quả mới là một checkpoint bắt buộc
 
@@ -60,7 +61,7 @@ Nếu công việc còn đang chạy, checkpoint có thể liên kết artifact 
 
 ## 5. Plan, dữ liệu và model
 
-Dùng [mẫu plan](templates/plan.md) tại vị trí ổn định trong templates. Ghi task ID/tuần, mục tiêu/phạm vi, input/version/hash, thứ tự, artifact và tiêu chí; tách offline/API và dự toán/kết quả.
+Dùng [mẫu plan](templates/forms/plan.md) để viết plan thực tế tại `templates/plans/`. Ghi task ID/tuần, mục tiêu/phạm vi, input/version/hash, thứ tự, artifact và tiêu chí; tách offline/API và dự toán/kết quả.
 
 - Dùng pandas; notebook là giao diện chính, logic dùng chung CLI. Run All từ kernel sạch khi thay logic/dữ liệu; output/biểu đồ/seed/hash phải kiểm. Chỉ sửa markdown link thì giữ code/output và ghi hash điều hướng thay đổi, không tự rerun.
 - Giữ raw snapshot/revision/license/hash và ID/gold chuỗi, không mất ký hiệu toán. Sửa/loại phải có ID/hash/before-after/lý do/bằng chứng; chưa rõ quarantine.

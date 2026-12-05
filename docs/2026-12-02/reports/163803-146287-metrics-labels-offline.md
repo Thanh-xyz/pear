@@ -3,7 +3,7 @@
 - Ngày2026-12-02, `Asia/Ho_Chi_Minh`; run `163803-146287-metrics-labels-offline`, sinh bằng `src.reporting.new_report_run("metrics-labels-offline")` khi bắt đầu scope mới.
 - Người dùng yêu cầu tiếp tục trong lúc đợt guard đang bàn giao. Đã chốt kiểm guard trước khi làm phần metric/label độc lập; không chạy lại smoke/paid inference hoặc bước đã hoàn thành.
 - **METRIC-01 / LABEL-01-PREP DONE phạm vi code/offline. LABEL-01 thực vẫn BLOCKED bởi thiếu response.**
-- [Progress](../../templates/progress.md) · [Task board](../../templates/next-steps.md) · [Kế hoạch](../../templates/metrics-labels.md).
+- [Progress](../../templates/progress.md) · [Task board](../../templates/next-steps.md) · [Kế hoạch](../../templates/plans/metrics-labels.md).
 
 ## Việc thực chạy và thay đổi
 
@@ -53,7 +53,7 @@ V2 vẫn2.995rows,train/val/test2008/493/494. DatasetSHA`4fc89fd8af686239079451c
 
 ## Bàn giao và Git
 
-Cập nhật dashboard/progress/next-steps/metrics-labels/week02 sau57tests,readiness,469tests vàNotebook. Code metrics/labelprep DONE;actualinference/labels/EDA/baseline vẫn chưa đạt. Week02 PARTIAL code/offline;week01/modelsmoke1/3 không tựđổi thànhDONE. Gemini/pilot vẫn cầnmodelIDthật vàUSDcap theo [model-pilot](../../templates/model-pilot.md);hai aliascũ bịchặn,không tự đổi config.
+Cập nhật dashboard/progress/next-steps/metrics-labels/week02 sau57tests,readiness,469tests vàNotebook. Code metrics/labelprep DONE;actualinference/labels/EDA/baseline vẫn chưa đạt. Week02 PARTIAL code/offline;week01/modelsmoke1/3 không tựđổi thànhDONE. Gemini/pilot vẫn cầnmodelIDthật vàUSDcap theo [model-pilot](../../templates/plans/model-pilot.md);hai aliascũ bịchặn,không tự đổi config.
 
 File mới: `src/metrics.py`, `src/labeling.py`, `scripts/make_labels.py`, `tests/test_metrics.py`, `tests/test_labeling.py`, `notebooks/14_metrics_and_label_readiness.ipynb`, `docs/templates/metrics-labels.md`;tracking vàreport/index cậpnhật. Sourcecodeguard/clients vàcác thayđổi cósẵn không bị sửa. [Tracking trước final](../../../data/processed/audits/2026-12-02/163803-146287-metrics-labels-offline/tracking-before-final.json).
 

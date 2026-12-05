@@ -2,7 +2,7 @@
 
 - Ngày Việt Nam: **01/12/2026**, `Asia/Ho_Chi_Minh`; run-id tạo bằng `src.reporting.new_report_run`.
 - Task/tuần: **DATA-02-RECONCILE / tuần01**. Phạm vi72candidates **DONE disposition/preview**; DATA-02 và DATA-COMPLETION vẫn **PARTIAL**.
-- Theo dõi chung: [progress](../../templates/progress.md), [next-steps](../../templates/next-steps.md), [plan DATA](../../templates/data-completion.md).
+- Theo dõi chung: [progress](../../templates/progress.md), [next-steps](../../templates/next-steps.md), [plan DATA](../../templates/plans/data-completion.md).
 
 ## Input và phạm vi thực chạy
 

@@ -3,7 +3,7 @@
 - Ngày địa phương: 2026-12-02, `Asia/Ho_Chi_Minh`.
 - Run: `154927-811294-related-work-review`, sinh bằng `src.reporting.new_report_run("related-work-review")`.
 - Task: RESEARCH-01 DONE; MODEL-01/PILOT-01 PARTIAL — chuẩn bị offline; tuần 01/02 chưa đạt inference/labels.
-- Tracking: [progress](../../templates/progress.md), [next-steps](../../templates/next-steps.md), [kế hoạch model/pilot](../../templates/model-pilot.md).
+- Tracking: [progress](../../templates/progress.md), [next-steps](../../templates/next-steps.md), [kế hoạch model/pilot](../../templates/plans/model-pilot.md).
 
 ## Việc thực chạy
 
@@ -43,7 +43,7 @@ Một patch docs ban đầu không áp dụng do context dòng không khớp; đ
 
 Chỉ thay documentation và thêm artifact audit/selection. Không thay `.env`, config model, dataset, registry, source/test code hoặc notebook. Không cần pytest/Run All mới cho phần prose/metadata preparation; 379 test và Notebook12 PASS được giữ nguyên là bằng chứng đợt trước, không phải lượt chạy của report này.
 
-Đã cập nhật dashboard/progress/next-steps/DATA-completion và tuần 1/2, root/docs/day index; RESEARCH-01 TODO→DONE, MODEL-01/PILOT-01 TODO→PARTIAL (preflight/selection). Tuần 1 vẫn PARTIAL, tuần 2 chưa inference. Công việc kế tiếp cụ thể ở [model-pilot](../../templates/model-pilot.md), không duy trì backlog theo ngày.
+Đã cập nhật dashboard/progress/next-steps/DATA-completion và tuần 1/2, root/docs/day index; RESEARCH-01 TODO→DONE, MODEL-01/PILOT-01 TODO→PARTIAL (preflight/selection). Tuần 1 vẫn PARTIAL, tuần 2 chưa inference. Công việc kế tiếp cụ thể ở [model-pilot](../../templates/plans/model-pilot.md), không duy trì backlog theo ngày.
 
 File chính của đợt: `docs/templates/notes/related_work.md`, `docs/templates/model-pilot.md`, các tracking templates, `README.md`, `docs/README.md`, day index và report này. Audit files ở thư mục run ignored by Git. Không stage/commit/push/merge.
 

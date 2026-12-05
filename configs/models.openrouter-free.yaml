@@ -1,0 +1,68 @@
+# Opt in with NLP_MODELS_CONFIG=configs/models.openrouter-free.yaml
+# Pinned :free routes only; live zero pricing and provider max_price=0 enforced.
+# Daily allowance shared: check /api/v1/key before a new run.
+generation:
+  max_retries: 0
+  request_timeout_s: 45
+  temperature: 0.0
+migration:
+  status: opt_in_free_only_pending_dataset_pilot
+  checked_on: '2026-12-05'
+  automatic_model_fallback: false
+  account_credit_required: false
+  daily_quota_shared_across_free_models: true
+ollama:
+  host: http://localhost:11434
+tiers:
+  flash:
+    provider: openrouter_free
+    model: nvidia/nemotron-3.5-lightning:free
+    api_key_env: OPENROUTER_API_KEY
+    price_in: 0.0
+    price_out: 0.0
+    rpm: 2
+    max_workers: 1
+    max_output_tokens: 1024
+    supports_temperature: false
+  local:
+    max_output_tokens: 1024
+    max_workers: 1
+    model: qwen2.5:3b
+    price_in: 0.0
+    price_out: 0.0
+    provider: ollama
+    rpm: null
+  pro:
+    provider: openrouter_free
+    model: nvidia/nemotron-3-ultra-550b-a55b:free
+    api_key_env: OPENROUTER_API_KEY
+    price_in: 0.0
+    price_out: 0.0
+    rpm: 2
+    max_workers: 1
+    max_output_tokens: 2048
+    supports_temperature: false
+  reference:
+    api_key_env: OPENAI_COMPATIBLE_API_KEY
+    base_url_env: OPENAI_COMPATIBLE_BASE_URL
+    headers_env: OPENAI_COMPATIBLE_HEADERS_JSON
+    include_in_router: false
+    max_output_tokens: 2048
+    max_workers: 1
+    model: gpt-6.1-sol
+    model_env: OPENAI_COMPATIBLE_MODEL
+    price_in: null
+    price_out: null
+    provider: openai_compatible
+    rpm: 2
+    supports_temperature: false
+  translator:
+    provider: openrouter_free
+    model: nvidia/nemotron-3.5-lightning:free
+    api_key_env: OPENROUTER_API_KEY
+    price_in: 0.0
+    price_out: 0.0
+    rpm: 2
+    max_workers: 1
+    max_output_tokens: 1024
+    supports_temperature: false

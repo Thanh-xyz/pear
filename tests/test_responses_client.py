@@ -103,3 +103,23 @@ def test_summary_unknown_cost_is_not_printed_as_free(tmp_path, capsys):
                              "cost_usd": None, "latency_s": 1.0, "pred": "2"}) + "\n")
     summarize(p)
     assert "unknown" in capsys.readouterr().out
+
+
+def test_user_supplied_provider_headers_are_read_only_from_explicit_env(provider, monkeypatch):
+    provider['headers_env']='TEST_PROVIDER_HEADERS'
+    monkeypatch.setenv('TEST_PROVIDER_HEADERS',json.dumps({'x-openai-actor-authorization':'fake-user-supplied-header'}))
+    captured=mock_response(monkeypatch,reply())
+    assert not clients.ResponsesClient('reference').generate('probe').error
+    assert captured['headers']['x-openai-actor-authorization']=='fake-user-supplied-header'
+    assert captured['headers']['Authorization']=='Bearer test-token-not-real'
+
+
+@pytest.mark.parametrize('headers',[{'Authorization':'other'},{'Cookie':'other'},
+    {'Host':'other'},{'X-API-Key':'other'},{'x-test':'bad\\nvalue'},['not-an-object']])
+def test_provider_headers_cannot_override_security_headers(provider,monkeypatch,headers):
+    if isinstance(headers,dict) and headers.get('x-test'):
+        headers['x-test']='bad'+chr(10)+'value'
+    provider['headers_env']='TEST_PROVIDER_HEADERS'
+    monkeypatch.setenv('TEST_PROVIDER_HEADERS',json.dumps(headers))
+    monkeypatch.setattr(clients.requests,'post',lambda *a,**kw:pytest.fail('No network'))
+    assert clients.ResponsesClient('reference').generate('probe').error

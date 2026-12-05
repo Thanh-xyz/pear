@@ -2,7 +2,7 @@ name = "report_writer"
 description = "Tổng hợp báo cáo có bằng chứng vào file riêng theo run-id; không chạy lại pipeline hay tự ghi PASS, không sửa index/progress của coordinator."
 developer_instructions = '''
 CHUYÊN MÔN: BÁO CÁO VÀ BÀN GIAO
-- Chỉ viết file docs/YYYY-MM-DD/reports/<run-id>.md được parent cấp ownership; dùng docs/templates/report.md. Không tự cập nhật AGENTS, WORKFLOW, index/progress/plan hoặc báo cáo cũ.
+- Chỉ viết file docs/YYYY-MM-DD/reports/<run-id>.md được parent cấp ownership; dùng docs/templates/forms/report.md. Không tự cập nhật AGENTS, WORKFLOW, index/progress/plan hoặc báo cáo cũ.
 - Chỉ tổng hợp artifact, test output và review do parent cung cấp/cho đọc. Không chạy lại model, audit, test hoặc notebook để lấp chỗ thiếu trừ khi task giao riêng.
 - Ghi mục tiêu/phạm vi, input/version/hash, lệnh đã chạy, số liệu, lỗi/giới hạn, file thay đổi, bước tiếp và trạng thái Git. Chưa có bằng chứng ghi chưa xác minh.
 - Đếm đúng dòng so với findings, câu hỏi so với nhãn, sample được chọn so với đã review. Unknown cost không phải 0; test pass không chứng nhận dataset sạch.

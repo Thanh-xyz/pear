@@ -1,68 +1,75 @@
-# Cấu hình 3 tầng model cho router.
-# Giá: USD / 1 triệu token. CẬP NHẬT lại theo trang giá chính thức trước khi chạy thật:
-#   https://ai.google.dev/gemini-api/docs/pricing
-# Tên model: chạy `python -m scripts.check_setup --list-models` để xem tên model key của bạn dùng được.
-
+# Active profile after authenticated Groq Billing showed Free / $0 / Current Plan,
+# verified 2026-12-05. Free quotas are finite; no automatic paid/model fallback.
+# price_in/out are verified PUBLIC LIST rates, used as conservative USD reserves
+# and modeled cost, NOT account bills. Actual Groq bill stays unknown in API logs.
+# Reference evidence: docs/templates/free-model-integration.md
+# https://console.groq.com/docs/models
+# https://console.groq.com/docs/rate-limits
 tiers:
   local:
     provider: ollama
-    model: qwen2.5:3b            # thay thử: qwen2.5:1.5b (nhanh hơn), qwen3:4b (mạnh hơn, chậm hơn)
+    model: qwen2.5:3b
     price_in: 0.0
     price_out: 0.0
-    rpm: null                    # không giới hạn
-    max_workers: 1               # CPU: chạy tuần tự
+    rpm: null
+    max_workers: 1
     max_output_tokens: 1024
-
   flash:
-    provider: gemini
-    model: gemini-2.5-flash
-    price_in: 0.30
-    price_out: 2.50
-    rpm: 10                      # chỉnh theo quota thật của key
-    max_workers: 4
-    max_output_tokens: 2048
-    thinking_budget: 0           # tắt "thinking" để rẻ & nhanh (đúng vai trò tầng giữa)
-
+    provider: groq
+    model: openai/gpt-oss-20b
+    api_key_env: GROQ_API_KEY
+    price_in: 0.17
+    price_out: 0.36
+    rpm: 1
+    max_workers: 1
+    max_output_tokens: 3072
+    supports_temperature: false
+    input_reservation_strategy: verified_context_window_upper_bound
   pro:
-    provider: gemini
-    model: gemini-2.5-pro
-    price_in: 1.25
-    price_out: 10.00
-    rpm: 5
-    max_workers: 2
-    max_output_tokens: 8192      # với Gemini, giới hạn này tính cả thinking tokens
-    thinking_budget: 2048        # Pro không tắt được thinking; giới hạn để kiểm soát chi phí
-
-  # Model tham chiếu tùy chọn; không đổi nhãn routing 0/1/2 của 3 tầng chính.
+    provider: groq
+    model: openai/gpt-oss-120b
+    api_key_env: GROQ_API_KEY
+    price_in: 0.33
+    price_out: 0.71
+    rpm: 1
+    max_workers: 1
+    max_output_tokens: 6144
+    supports_temperature: false
+    input_reservation_strategy: verified_context_window_upper_bound
   reference:
     provider: openai_compatible
-    model: gpt-6.1-sol         # ID provider hiện công bố; env có thể ghi đè
+    model: gpt-6.1-sol
     model_env: OPENAI_COMPATIBLE_MODEL
     api_key_env: OPENAI_COMPATIBLE_API_KEY
     base_url_env: OPENAI_COMPATIBLE_BASE_URL
-    price_in: null            # chưa xác minh giá provider: cost phải là unknown, không phải 0
+    headers_env: OPENAI_COMPATIBLE_HEADERS_JSON
+    price_in: null
     price_out: null
     rpm: 2
     max_workers: 1
     max_output_tokens: 2048
     supports_temperature: false
     include_in_router: false
-
-  # Model dùng cho tiện ích (dịch dữ liệu, LLM-as-router...), không phải tầng trả lời
   translator:
-    provider: gemini
-    model: gemini-3.8-flash  # official docs + account catalog verified 2026-11-30; live smoke still gated
-    price_in: null         # account-effective price not verified
-    price_out: null
-    rpm: 10
-    max_workers: 4
-    max_output_tokens: 4096
-    thinking_level: low
-
+    provider: groq
+    model: openai/gpt-oss-20b
+    api_key_env: GROQ_API_KEY
+    price_in: 0.17
+    price_out: 0.36
+    rpm: 2
+    max_workers: 1
+    max_output_tokens: 2048
+    supports_temperature: false
+    input_reservation_strategy: verified_context_window_upper_bound
 generation:
   temperature: 0.0
-  request_timeout_s: 180
-  max_retries: 5
-
+  request_timeout_s: 45
+  max_retries: 0
 ollama:
   host: http://localhost:11434
+migration:
+  status: active_free_account_profile_pilot30_v2_complete_full_dataset_pending
+  checked_on: '2026-12-05'
+  account_plan: Groq Free (authenticated Billing verified)
+  cost_basis: public_list_price_estimate_not_billed
+  automatic_model_fallback: false

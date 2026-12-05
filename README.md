@@ -1,18 +1,22 @@
 # LLM Router & Prompt Chaining cho Gia sư Toán tiếng Việt
 
-Proxy độc lập phân luồng câu hỏi Toán tới model rẻ/nhanh (Qwen local, Gemini Flash) hoặc model mạnh (Gemini Pro + chuỗi prompt), nhằm giảm chi phí và độ trễ mà vẫn giữ chất lượng.
+Proxy độc lập phân luồng câu hỏi Toán tới model rẻ/nhanh (Qwen local, Groq GPT-OSS20B) hoặc model mạnh (Groq GPT-OSS120B + chuỗi prompt), nhằm giảm chi phí và độ trễ mà vẫn giữ chất lượng.
 
 - Quy chuẩn mọi phiên: [docs/WORKFLOW.md](docs/WORKFLOW.md)
 - Trung tâm kế hoạch: [templates/README.md](docs/templates/README.md) · [Tiến độ](docs/templates/progress.md) · [Nhiệm vụ](docs/templates/next-steps.md)
 - Kế hoạch tám tuần: [weeks/](docs/templates/weeks/) · [Tổng thể](docs/templates/project.md)
 - Báo cáo theo ngày: [docs/README.md](docs/README.md)
 - Hồ sơ thực thi ngày29/11: [chỉ mục báo cáo](docs/2026-11-29/README.md)
-- Kế hoạch dữ liệu: [data-pipeline.md](docs/templates/data-pipeline.md)
+- Kế hoạch dữ liệu: [data-pipeline.md](docs/templates/plans/data-pipeline.md)
 - Notebook kiểm dữ liệu: [00_data_quality.ipynb](notebooks/00_data_quality.ipynb)
 - Notebook snapshot nguồn: [00_source_snapshots.ipynb](notebooks/00_source_snapshots.ipynb)
 - Bộ 8 subagent, ownership và cách giao việc: [AGENT_TEAM.md](docs/AGENT_TEAM.md)
 
-**Checkpoint 2026-12-03:** đãthu6response thật trênQwenlocal/loopback/6requests/retry0 vàselfreview6 (3correct3incorrect); rawjoin4gradeable/30,labels0assigned/30unknown. KhôngAPItrảphí. Full652testsPASS,Notebook18 clean7cells/10bảng/1hình,visualQA PASS. [Notebook](notebooks/18_local_offline_microbatch.ipynb) · [Plan](docs/templates/local-offline-pilot.md) · [Report](docs/2026-12-03/reports/110517-348223-local-offline-microbatch.md).
+**Checkpoint 2026-12-03:** đãthu6response thật trênQwenlocal/loopback/6requests/retry0 vàselfreview6 (3correct3incorrect); rawjoin4gradeable/30,labels0assigned/30unknown. KhôngAPItrảphí. Full652testsPASS,Notebook18 clean7cells/10bảng/1hình,visualQA PASS. [Notebook](notebooks/18_local_offline_microbatch.ipynb) · [Plan](docs/templates/plans/local-offline-pilot.md) · [Report](docs/2026-12-03/reports/110517-348223-local-offline-microbatch.md).
+
+**Pilot V2 ngày 2026-12-05:** cùng30trainIDs đãđủvalid3tiers;Flash28/30đúng,Pro28/30đúng sauassistantselfreview. Defaultcaps3072/6144/1RPM,khôngfull2995hoặcheldoutbenchmark. [Notebook25](notebooks/25_groq_v2_qualification.ipynb) · [Report](docs/2026-12-05/reports/110654-731957-groq-v2-qualification27.md).
+
+**Model hiện hành05/12/2026:** GroqFree đã xác minh Billing; default20B/120B, OpenRouterfree dự phòngopt-in; GPTkeyriêngđúngnhưngvendorchặnscript. [Plan/caps](docs/templates/plans/free-model-integration.md) · [Notebook22](notebooks/22_free_provider_readiness.ipynb).
 
 ## Cài đặt
 
@@ -130,7 +134,7 @@ CLI chỉ ghi summary khi chỉ định `--summary-output` mới và từ chối
 .venv/bin/python -m scripts.audit_grader --cases tests/fixtures/grader_cases.jsonl
 ```
 
-CLI mặc định chỉ đọc; `--output-dir` phải là thư mục mới. Log cũ khác canonical pred/verdict mới cần regrade/review có trace trước labels; không overwrite raw logs hoặc tự gọi lại model để sửa parser. Runner báo denominator `graded` riêng và ghi grader version. [Checklist kiểm tay pilot](docs/templates/grader-pilot-checklist.md) mới được chuẩn bị, chưa thực hiện vì chưa có responses.
+CLI mặc định chỉ đọc; `--output-dir` phải là thư mục mới. Log cũ khác canonical pred/verdict mới cần regrade/review có trace trước labels; không overwrite raw logs hoặc tự gọi lại model để sửa parser. Runner báo denominator `graded` riêng và ghi grader version. [Checklist kiểm tay pilot](docs/templates/checklists/grader-pilot-checklist.md) đã được thực hiện trên pilot V2, effective90 valid response records; không chứng nhận human/independent review hoặc toàn dataset.
 
 ## Evidence thật từ local microbatch
 
@@ -144,7 +148,7 @@ Runner từnay ghi `initial_pending_ids` riêng và cập nhật `pending_ids` s
 
 ## Key và model tham chiếu
 
-Key thật nằm trong `.env` (Git ignore); `.env.example` chỉ có placeholder. Client nạp `GEMINI_API_KEY` hoặc `GOOGLE_API_KEY` từ môi trường, không nạp key thật trong template.
+Key thật nằm trong `.env` (Git ignore); `.env.example` chỉ có placeholder. Client hiện nạp `GROQ_API_KEY` cho cloud mặc định, `OPENROUTER_API_KEY` cho profilefree; Gemini dùng `GEMINI_API_KEY`/`GOOGLE_API_KEY` khi opt-in. Không nạp key thật từ template.
 
 Có thể cấu hình model `reference` qua provider tương thích Responses API bằng `OPENAI_COMPATIBLE_API_KEY`, `OPENAI_COMPATIBLE_BASE_URL` và `OPENAI_COMPATIBLE_MODEL`. Adapter dùng token của đúng provider, không đọc thông tin đăng nhập nội bộ Codex/ChatGPT. Ba tầng routing hiện tại vẫn là local/Flash/Pro.
 
@@ -156,7 +160,7 @@ Giá provider tham chiếu chưa được xác minh nên `cost_usd` là `null`/`
 configs/           models.yaml (tầng, giá, rate limit) · data.yaml (nguồn, số mẫu, split)
 src/
   config.py        đọc config + .env
-  llm_client.py    client thống nhất Ollama/Gemini: retry, rate limit, token, latency, cost
+  llm_client.py    client thống nhất Ollama/Groq/Gemini/OpenRouter: retry, rate limit, token, latency, cost
   answer_extract.py trích & chấm đáp án (A-D / số / LaTeX)
   prompts.py       prompt giải bài & dịch
   io_utils.py      JSONL có resume
@@ -167,7 +171,7 @@ scripts/
   check_setup.py   kiểm tra môi trường
   build_dataset.py snapshot -> staging/QA -> version ba nguồn tiếng Việt + grouped split
   fetch_data.py    tải/verify nguồn theo revision, không build dataset hoặc gọi model
-  translate_math.py chọn mẫu pinned offline; dịch MATH bằng Gemini Flash khi chạy thật
+  translate_math.py chọn mẫu pinned offline; dịch bằng tier translator của profile khi chạy thật
   run_models.py    chạy một tầng trên dataset, ghi log, thống kê
 notebooks/         00_data_quality.ipynb; 00_source_snapshots.ipynb; 01_snapshot_preparation.ipynb
 tests/             unit test
