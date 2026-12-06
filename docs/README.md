@@ -1,10 +1,27 @@
 # Tài liệu project
 
+**Publication đang thực hiện:** [GIT-05](2026-12-06/reports/215104-494415-git-admission-evidence-publish.md), user-authorized push/merge batch admission evidence; chưa merge.
+
+**Kết quả mới nhất:** [PROVIDER-EVIDENCE](2026-12-06/reports/205920-193858-provider-evidence-probe.md) — 2GET/2×200, catalog/digest đã pin; generation0. Không nhận rate/resetheaders, NEXT32 còn BLOCKED_EXTERNAL_EVIDENCE; Notebook35/QA đạt, billed/quota unknown.
+
+
+**Kết quả mới nhất:** [QUOTA-PROOF](2026-12-06/reports/200954-469378-quota-proof-evidence.md) — official120Blocalreference32input6855/28input5844;1094tests/Notebook34/QA/visualđạt. Consoleobservationskhôngchứngminhexactremaining/reset; realadmissionvẫnBLOCKED,0projectAPI/generation/claims,coverage70train.
+
+**Kết quả mới nhất:** [ADMISSION-FIX](2026-12-06/reports/194342-295174-next-admission-fix.md) — launcher/validator vàQA offline đạt;5legacy+5QA gapsđóng/138targetedPASS/Notebook33cleanvisualPASS. TasktổngPARTIAL, cònrealquotaproof;NEXT32 vẫnBLOCKED,0API/generation/claims,coverage70train.
+
+**Kết quả admission mới nhất:** [NEXT32](2026-12-06/reports/151710-062944-next32-live-admission.md) — BLOCKED trước dispatch; Free/limits/pricing/pins verified, quota input+output chưa chứng minh, launcher cũ5findings. Notebook32/visual/QA đạt;0projectAPI/generation, coverage70train. Task tiếp ADMISSION-FIX.
+
+**Bàn giao preparation trước admission:** [NEXT-REFRESH](2026-12-06/reports/133014-213053-next32-grader-v3-refresh.md) — DONE offline:packet-v4/train32/grader-v3/9originaldecisionpins;940tests/Notebook31/native/probe/reviews/visual/hashPASS. Task tiếp NEXT32 live-gated;chưamodel/API mới.
+
 ## Kế hoạch và tiến độ dùng chung
 
 Mở [docs/templates/README.md](templates/README.md) để xem kế hoạch, [tiến độ](templates/progress.md), [nhiệm vụ](templates/next-steps.md), [kế hoạch tổng thể](templates/project.md) và [tám tuần](templates/weeks/). **Mỗi khi có kết quả mới phải cập nhật templates ngay**, kể cả kết quả một phần/lỗi/bị chặn; không đợi cuối phiên.
 
-**Publication hiện hành:** [GIT-04](2026-12-06/reports/101509-795851-git-train40-publish-merge.md) — IN_PROGRESS; guard chưa triển khai.
+**Publication hiện hành:** [GIT-04](2026-12-06/reports/101509-795851-git-train40-publish-merge.md) — DONE, PR#6/merge`d10e350`; guard sau merge đã kiểm offline, còn local.
+
+**Bàn giao guard trước packet:** [FULL-RESPONSE-AUX-GUARD/PREP](2026-12-06/reports/101744-973699-auxiliary-http-guard-prep.md) DONEoffline;831tests/Notebook28/CLI3probes/hash833/visualPASS. Task tiếp `FULL-RESPONSE-BUDGET/NEXT`, chưa launch.
+
+**Checkpoint packet trước grader (packet-v2 nay superseded):** [FULL-RESPONSE-BUDGET/NEXT](2026-12-06/reports/104731-916406-next-response-budget-prep.md) — DONE preparation offline:packet-v2 train32/31groups,872tests/Notebook29/QAđạt;chưaliveadmitted. Grader follow-up đã có checkpoint mới phía trên; task tiếp là packetrefresh offline.
 
 ## Báo cáo những đợt đã chạy
 
@@ -25,6 +42,6 @@ Thư mục ngày chỉ giữ `reports/` và README liệt kê kết quả thực
 - [WORKFLOW v2](WORKFLOW.md) · [AGENTS](../AGENTS.md) · [Bộ subagent và ownership](AGENT_TEAM.md)
 - [Mẫu plan](templates/forms/plan.md) · [Mẫu report](templates/forms/report.md) · [Mẫu day index](templates/forms/day-index.md)
 
-**Kiểm tra trạng thái mới nhất (06/12/2026):** [PROGRESS-CHECK](2026-12-06/reports/100516-850331-progress-next-task-check.md) — 70 train IDs audit READY, còn 2.925 IDs; 373 lượt so hash/365 file không lệch, sửa 3 mục tracking lỗi thời. Ưu tiên `FULL-RESPONSE-AUX-GUARD/PREP` vẫn TODO, chưa chạy task mới.
+**Kiểm tra trạng thái đầu phiên (06/12/2026), trước task guard:** [PROGRESS-CHECK](2026-12-06/reports/100516-850331-progress-next-task-check.md) — 70 train IDs audit READY, còn 2.925 IDs; 373 lượt so hash/365 file không lệch, sửa 3 mục tracking lỗi thời. Ưu tiên `FULL-RESPONSE-AUX-GUARD/PREP` vẫn TODO, chưa chạy task mới.
 
 **Bàn giao execution mới nhất:** [FULL-RESPONSE-RUN — train40](2026-12-05/reports/150838-633639-full-response-train40.md):120completed/review120,new40/union70trainREADY;Notebook27/CLI/hash/visualđãkiểm. NativecapsPASS,auxiliary4/cap3FAIL1,total204/cap203HTTP. RAMmin8.65GiB/0stop;khôngproductionlabels/heldoutbaseline.

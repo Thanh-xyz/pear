@@ -1,5 +1,7 @@
 # Checklist kiểm tay grader khi có pilot
 
+**Checkpoint grader v3:** triage12/12train40gaprecords,5automatic/7explicitreview; current derived reviewed70READY/0unknown, originalledger/raw giữ nguyên. Đây là assistantreview, không human hoặc coverage toàn dataset. [Notebook30](../../../notebooks/30_train40_grader_followup.ipynb) · [Report](../../2026-12-06/reports/125942-833368-train40-grader-followup.md).
+
 **V2 hiện hành:** effective90/90 valid verdicts sau assistant context-aware self-review;cloud60completed/0unknown,reviewedjoin30READY. Khônghuman/independent;full2995vẫnTODO. [Notebook25](../../../notebooks/25_groq_v2_qualification.ipynb).
 
 **Mốc V1 trước qualification05/12: review tất cả90 raw pilot records đã thực hiện;80 accepted final verdicts/10 incomplete unknown.** Local30đượcselfreview16correct14wrong;Flash22correct1wrong7unknown;Pro27correct0wrong3unknown. CalibrationV2sixseparate:4correct2wrong,1Proparsergapmanual. Khônghuman/independent/blindreview. [Notebook24](../../../notebooks/24_groq_pilot_and_output_budget.ipynb) · [PlanGroq](../plans/groq-pilot.md).

@@ -1,9 +1,109 @@
 # Tuần 2 (30/11 – 06/12): Chạy 3 tầng → Tạo nhãn → Baseline
 
-**GIT-04 IN_PROGRESS:** publication train40/tracking trước task guard theo yêu cầu mới; checklist model/dữ liệu giữ nguyên. [Report](../../2026-12-06/reports/101509-795851-git-train40-publish-merge.md).
+<!-- GIT05-BEGIN -->
+**GIT-05 — IN_PROGRESS:** người dùng đã cho phép push+merge batch sauPR#6 rồi tiếp tục. Đã xác minh Thanh-xyz/ADMIN/origin Thanh-xyz/pear/defaultmain/0PRmở; đang kiểm QA/hash/index/secrets trước commit. Không inference mới; PROVIDER-ATTESTATION vẫn blocked. [Report](../../2026-12-06/reports/215104-494415-git-admission-evidence-publish.md) · [Plan](../plans/git-admission-evidence-publication.md).
+**QA publication NEEDS_FIX:** launcher tests phụ thuộc ignored packet-v4, checkout mới thiếu artifact. Đã giao writer sửa fixture tự chứa và optional real-evidence integration; khôngforce-add data. Sau sửa phải chạy targeted/fullsuite; chưa push/merge.
+**Continuation scope PARTIAL verified:** sau merge có thể làm `EDA-01-ROUTING/TRAIN70-DIAGNOSTIC` trên210rawresponses/70reviewedtrain; source×tier accuracy/latency vàsource×label/token-length còn chưa trình bày. Khôngđổi nhãn, khôngheldout/generalizationclaim; chờ scopeartifact trước triển khai. Fixture writer đang tạo synthetic dependencies từ production builders, khôngđổi runtime.
+**Publication QA snapshot:**61candidatefiles,0credentialpattern/0accidentalpath;8notebooks saved0errors.1HIGHfixturedependency đang sửa; khôngblockers khác trongreview scope. QAartifact đã giữ, publication vẫn unchecked.
+**Postmerge scope READY (chưa thực thi):**70train/69groups,source18/18/17/17,18raw+reviewpins/210physicalrecords cótelemetry; EDA diagnostic có thể tiến hành sau merge, khôngcanonicalexport/heldout/API. Scopeartifact đãpin; providerproof vẫnblocked.
+**Fixture targeted checkpoint PASS70/2,66s:**68tests+CLI không còn phụ thuộc packet-v4 local; realpacket integration optional. Dùng productionbuilders/validate_pins thật. Fixturefailđầu do review.jsonl bị xem orphanraw đãsửa vàgiữtrace; chờtemp export khôngdata + QA recheck/fullsuite.
+**Fixture fix DONE:** local70PASS/2,51s; export55files khôngdata69PASS/1optionalSKIP/2,53s; testSHA3ae0f32. Hai fixturefailđãgiữtrace/sửa khôngnớigate. Fulltestcommand đầu resolve symlink sang systemPython thiếupytest (chưa test); đã đổi đúng đường dẫn .venv, đang chạy fullsuite.
+**Fullsuite PASS1094/9,86s** sau fixturefix; khôngruntimecode/oldnotebookkernel rerun. Đang final QA/readiness trước branch/commit/push.
+**Readiness PASS:**61files/2853protected0drift,0secretpattern/forbiddenpath/missinglink,diffPASS. Coordinator exactfile+SHA recheck đóngfixturefinding saufull1094PASS/freshexport. Reviewer không có filesystem/exec trong lượt final, nên **không tuyên independent finalQA PASS**; initialQA và giới hạn được giữ. Branch codex/response-admission-evidence; chuẩn bị commit/push.
+**Push/PR DONE:** contentcommit`f7633ff` đãpush, [PR#7](https://github.com/Thanh-xyz/pear/pull/7) OPEN/base main; GitHub0checks khôngphảiCIPASS. Đọcđầu mergeabilityUNKNOWN, sẽđọc lại exacthead trướcmerge; chưamerge ởcheckpointnày.
+<!-- GIT05-END -->
+
+
+<!-- PROVIDER-EVIDENCE-BEGIN -->
+**PROVIDER-EVIDENCE — DONE trong phạm vi metadata; NEXT32 vẫn BLOCKED_EXTERNAL_EVIDENCE.** Run `205920-193858-provider-evidence-probe` thực chạy một lượt lúc 21:34:30 VN, 06/12: **2 GET / 2×200 / 0,406s; generation0, output0, questions0, claims0**. GPT-OSS20B và120B active, context131072/maxcompletion65536; Ollama qwen2.5:3b có digest đã pin. Cả19 rate/reset/retry fields trong allowlist đều vắng ở catalog response; remainingTPD/reset/framing vẫn null. Catalog không attest quota pool hoặc inference.
+
+**Kiểm chứng:** 19 scoped mock checks PASS sau sửa fixtureclose (trace FAIL giữ riêng); independent QA actual/receipt/11 primary snapshots PASS,0finding. Notebook35 clean Run All **5code/0errors/8tables/1,218s**, audit CLI parity dưới network deny, kernel shutdown; visual4Chrome panels/8tables PASS, tabs đã đóng; documentation17PASS/0,16s; final hash/link/diff PASS. Existing2822 protected và91code/config/test files không drift. Full1094PASS của đợt trước chỉ reuse theo hash, không rerun.
+
+**Research:** đã rà API reference và17SDKmethods, chưa thấy documented count-only/Freequotaquery trong phạm vi này. Metrics là Enterprise, không probe; requestheaders=RPD/tokenheaders=TPM. Raw SDK pin contentSHA/ETag/time; commitunknown do publicGitHub429. Không suy endpoint chưa công bố không tồn tại.
+
+**Task tiếp: `FULL-RESPONSE-NEXT/ADMISSION-FIX/PROVIDER-ATTESTATION` — BLOCKED_EXTERNAL_EVIDENCE.** Cần provider proof cho full native input/framing của đúng Responses payload trên cả2cloudmodels, current daily remaining/reset/pool và bounded concurrent organization usage. Không lặp GET/tokenizer/PREP/tests để thay bằng chứng này. Metadata snapshot cần refresh khi đủ proof theo contract tương lai. **2HTTP evidence đã spent, phải reconcile trước live; không grant164+extras hoặc reset/refund.** Packet32/70pins/roots/4claims giữ nguyên, coverage70train; train40 vẫn204/cap203HTTP FAIL1. Billed/hardware unknown.
+
+[Report](../../2026-12-06/reports/205920-193858-provider-evidence-probe.md) · [Notebook35](../../../notebooks/35_provider_metadata_evidence.ipynb) · [Audit](../../../data/processed/audits/2026-12-06/205920-193858-provider-evidence-probe/provider-evidence-audit.json) · [QA](../../../data/processed/audits/2026-12-06/205920-193858-provider-evidence-probe/agent-qa-final.json) · [Plan](../plans/provider-evidence-probe.md). Chỉ local, không stage/commit/push/merge.
+
+**Kiểm cuối PASS:**2822protected/91runtime-config-tests giữhash;183Markdown/38notebooks không thiếu local link,327file credential-pattern scan không finding;diffcheckPASS. Packet70pins/roots/4claims đúng, HEADd10e350/indextrống;chỉlocal. [Verification](../../../data/processed/audits/2026-12-06/205920-193858-provider-evidence-probe/verification.json).
+<!-- PROVIDER-EVIDENCE-END -->
+
+<!-- QUOTA-PROOF-BEGIN -->
+**FULL-RESPONSE-NEXT/ADMISSION-FIX/QUOTA-PROOF — PARTIAL: local-reference evidence DONE; provider evidence còn BLOCKED.** Run `200954-469378-quota-proof-evidence` đã tải4officialHFassets (27.900.469bytes, khôngweights) tại revision`b5c939de8f754692c1647ca79fbf85e8c1e70f8a`, lưulicense/hash;3tooldeps cài riêng/tmp, khôngđổi.venv/requirements.
+
+**120B local reference:** packet32 input6855 + outputreserve196608 =203463; proposal28 input5844 + output172032 =177876. Đây làLOCAL_REFERENCE_COUNTS_NOT_PROVIDER_ATTESTED: khôngsuyactualGroq32vượtquota, khôngadmit28, khôngreusecho20B. Cả32ID/messagehashes/31wholegroups và28/27groups khớp; khôngtạo28packetmới.
+
+**Kiểm chứng:** fullsuite **1094PASS/7,47s**, independentQA new16PASS/0,37s/0finding; sharedCLIexactparity dưới networkdeny. Notebook34 clean **6code/0errors/10tables/1PNG/2,708s**, visual4panelsPASS sau sửalegend đèbar; tracebeforefixgiữriêng. Kernelshutdown.
+
+ConsoleđãđọcFree$0CurrentPlan, org30RPM/1000RPD/8000TPM/200000TPD mỗiGPT-OSS, projectinherits; TPMhoverchỉ8000/khôngsplitbreakdown. Dec6UTCUI0request/input/output nhưnglag15phút, **khôngphải exactremaining/reset**. Browser tabsđãđóng. CònGroqframing/nativecount, currentremaining/reset/pool/concurrentusage vàfreshmodelmetadata; **NEXT32 vẫnBLOCKED**. ProjectHTTP0/generation0/newresponse0/claim0, coverage70train;unknownkhôngquythành0.
+
+[Report](../../2026-12-06/reports/200954-469378-quota-proof-evidence.md) · [Notebook34](../../../notebooks/34_quota_proof_evidence.ipynb) · [Audit](../../../data/processed/audits/2026-12-06/200954-469378-quota-proof-evidence/quota-evidence-audit.json) · [QA](../../../data/processed/audits/2026-12-06/200954-469378-quota-proof-evidence/agent-qa-token-final.json) · [Verification](../../../data/processed/audits/2026-12-06/200954-469378-quota-proof-evidence/verification.json) · [Plan](../plans/quota-proof-evidence.md). Task tiếp chỉbổsungprovider/account evidence; khônglặplocaltokenizer/oldPREP hoặccollectionđãđóng. Chỉlocal.
+
+**Kiểm cuối PASS:**2772protectedfiles và88runtime/config/testfiles cósẵn giữhash,91testedfiles đãpin; documentation17PASS/0,16s,181Markdown/37notebooks khôngthiếulocallink. Knowncredential-patternscan309files khôngfinding; tracked/newfilediffcheckPASS. Packet70pins/roots/4claimsvắng; HEADd10e350/indextrống/localonly. Khôngreruncode/kernel sau khi chỉ sửa prose.
+<!-- QUOTA-PROOF-END -->
+
+<!-- ADMISSION-FIX-BEGIN -->
+**FULL-RESPONSE-NEXT/ADMISSION-FIX — PARTIAL: implementation/QA offline DONE; real quota proof chưa đủ.** Run `194342-295174-next-admission-fix` đã tạo launcher packet-driven và validator quota; đóng **5legacyfindings +5integrationgaps**, independentQA **138targetedtestsPASS/0,97s**,0findingmở. Bind packet/caps/4claims/frozenproof, clockgốc/sharedauxjournal, watchdog/stopgate, terminate→kill→reap vàworkerartifact-only; kiểm receipt/raw/journal vàusage so proofbound.
+
+**Kiểm chứng:** fullsuite đầu **1077PASS/1FAIL/7,79s**; lỗi duy nhất là Notebook33 link tới report chưa tạo. Đã tạo report, recheck đúngnavigationtest **1PASS/0,13s**; giữtrace, khôngreruncode vìprose. Native3tiersdryrun/CLIverify/probemissingproofPASS. Notebook33 clean **6code/0errors/12tables/1,651s**, sharedCLIparity/visual4rendersPASS, đọc đủ32IDs. Không dùng testmock thaybằngchứngquota thật.
+
+Packet32/31wholegroups/8mỗi nguồn/70pinrows giữ nguyên; khôngpacket28mới. **NEXT32 vẫn BLOCKED_BEFORE_DISPATCH**: thiếu nativeinput/framing vàcurrentremaining/reset/pool/concurrentusage/exclusivity/freshmodelFreeproof. Probe từchối trướcclient/claims, runtime/response rootsvắng; **projectHTTP0/generation0/newresponses0/claims0**, coverage70train; bill/quota hiệnunknown/null. Train40giữ204/cap203HTTP FAIL1.
+
+[Report](../../2026-12-06/reports/194342-295174-next-admission-fix.md) · [Notebook33](../../../notebooks/33_next_admission_fix.ipynb) · [Audit](../../../data/processed/audits/2026-12-06/194342-295174-next-admission-fix/admission-fix-audit.json) · [QA](../../../data/processed/audits/2026-12-06/194342-295174-next-admission-fix/agent-qa-final.json) · [Verification](../../../data/processed/audits/2026-12-06/194342-295174-next-admission-fix/verification.json) · [Plan](../plans/next-admission-fix.md). Task tiếp chỉ hoànthiệnrealproof củaADMISSION-FIX, khônglặpPREP/tests/collectionđãđóng; localonly.
+
+**Kiểm cuối PASS:** 2.729 protected files và 82 file code/config/test có sẵn giữ nguyên hash; 88 file đã test không đổi. Documentation17PASS; 179Markdown/36notebooks không thiếu local link, known-credential-pattern scan303files không finding; tracked/new-file diffcheckPASS. HEAD`d10e350`, indextrống, chỉlocal. Trace fullsuite1077PASS/1linkFAIL và navigation recovery giữ riêng; không báo một lượtfullsuitegreen.
+
+**Handoff readback PASS:** đã đọc lại9file report/tracking/plan/index;4trackingviews trỏ đúng report hiện hành,0local link thiếu. Điều chỉnh scope của check tựđộng về đúngtrackingviews; traceở`final-readback.json`.
+<!-- ADMISSION-FIX-END -->
+
+<!-- NEXT32-LIVE-BEGIN -->
+**FULL-RESPONSE-RUN/NEXT32 — BLOCKED_BEFORE_DISPATCH.** Đã kiểm admission ngày06/12: tài khoản Free $0; project kế thừa **30RPM/1.000RPD/8.000TPM/200.000TPD** cho mỗi GPT-OSS. Public models/pricing khớp profile. Quota còn lại, reset window, exact input tokens và server framing chưa xác minh; usage UI có độ trễ tốiđa15phút. Authenticated catalog/local digest chưa probe.
+
+Pro32×6.144=**196.608output**, chỉ còn**3.392input** nếu200.000TPD chưa dùng. Prompt32 có12.399chars/16.177UTF8bytes; bytebound+output vượtquota **không chứng minh actual sẽ vượt**, nhưng chưa có bằng chứng đủ để admit. QA phát hiện5điểm cần sửa khi dùng launchertrain40 cho packet mới: schema/caps/claims, cleanup timeout, auxiliary/clocks, RAMwatchdog vàtracking.
+
+Đã kiểm70pins và32IDs/31wholegroups/8source; **projectHTTP0/generation0/newresponses0/claims0**, coverage vẫn70train. Proposal**28IDs/27groups/7source** có13.523contentbytes+172.032Prooutput=185.555, chỉconditional trước framing/priorusage; packet32 giữ nguyên. Ba subagent đã hoàn tất reviewcode/quota/input/Notebook32; QA cuối tái dựng audit khớp100%.
+
+**Notebook32 PASS:** clean6code/0errors/7bảng/1,403s; đã xem3Chrome renders, đọc đủ32IDs. Fullsuite940PASS thuộc đợt trước, không chạy lại runtime vì không đổi code. [Report](../../2026-12-06/reports/151710-062944-next32-live-admission.md) · [Notebook32](../../../notebooks/32_next32_live_admission.ipynb) · [Admission audit](../../../data/processed/audits/2026-12-06/151710-062944-next32-live-admission/admission-audit.json) · [Plan](../plans/next32-live-admission.md).
+
+**Trace kiểm link ban đầu đã đóng:** lượt đầu phát hiện1link tới chính verification.json trước khi file được ghi; sau khi tạo file, recheck đã PASS. Giữ bằng chứng trong `verification-first-link-order.json`; không chạy lại pytest/kernel/model.
+
+**Kiểm cuối PASS:**2.700protectedfiles/82testedcode-config-testfiles giữhash;177Markdown/35notebooks không link thiếu sau recheck,0credentialpattern trong phạm vi327files đã scan;diffcheckPASS. Trace link-order ban đầu giữriêng. HEADd10e350/indextrống; chỉlocal. Admission vẫnBLOCKED, task tiếp ADMISSION-FIX; khôngprojectAPI/generation.
+<!-- NEXT32-LIVE-END -->
+
+<!-- NEXT-REFRESH-BEGIN -->
+**FULL-RESPONSE-BUDGET/NEXT-REFRESH — DONE offline.** Packet-v4 pin grader `strict-output-v3`, 9 derived review ledgers và 9 file quyết định gốc: **70 pin rows / 61 paths** đã đối chiếu. Scope giữ **32 train IDs / 31 whole groups**, 8 câu mỗi nguồn, seed42; ID/group overlap với prior70 bằng0. Tất cả32 mẫu mới `not_reviewed`; coverage thực vẫn70 train.
+
+**Đề xuất:** 96 generations; native160 + auxiliary4 = **164 HTTP**; output reserve327680; modeled required2,27213312 USD / ceiling2,28 USD. Quota/bill/account usage hiện tại unknown/null. Giữ13receipts:270 physical generations/470 nativeHTTP khác210effectiveoutputs; original remainingHTTP0, legacy6pending córaw; train40 vẫn204/cap203 FAIL1.
+
+**Kiểm chứng:** **940 tests PASS / 7,05s**, 50 targeted PASS; native dry-run3tiers và factory probe4slots/chặn5 đạt. Notebook31 clean Run All **7 code / 0 errors / 10 bảng / 2,766s**, CLI/shared rebuild/whole groups/lineage/visual PASS. Hai reviewer code/evidence đạt; coordinator tích hợp, chạy fullsuite rồi kernel tuần tự. 2.661 file dữ liệu/notebook cũ giữ hash.
+
+**Chưa live-admitted:** v2/v3 giữ nguyên và bị guard từ chối; v4 validate PASS, response/runtime/claims vắng. Task tiếp `FULL-RESPONSE-RUN/NEXT32` cần metadata/model/Free/quota(input+output), admission, exclusive claims, deadline và RAM trước dispatch. [Report](../../2026-12-06/reports/133014-213053-next32-grader-v3-refresh.md) · [Notebook31](../../../notebooks/31_next_response_grader_v3_refresh.ipynb) · [Packet-v4](../../../data/processed/audits/2026-12-06/133014-213053-next32-grader-v3-refresh/packet-v4/packet.json) · [Verification](../../../data/processed/audits/2026-12-06/133014-213053-next32-grader-v3-refresh/verification.json).
+
+**Kiểm cuối PASS:** 2.661 protected files và82tested code/config/test files giữ hash;175Markdown/34notebooks không link thiếu;338file pattern scan không phát hiện credential pattern;diffcheckPASS. HEADd10e350/indextrống, chỉlocal.
+<!-- NEXT-REFRESH-END -->
+
+
+<!-- GRADER-FOLLOWUP-BEGIN -->
+**LABEL-01-GRADER-FOLLOWUP — DONE phạm vi triage/sửa hỗ trợ offline, 06/12/2026.** Đã xử lý đủ **12 grading-gap records / 11 IDs**: `strict-output-v3` tự chấm thêm **5** (3 MCQ đúng, 2 tuple sai); **7 giữ unknown/review_required**. Không nới `44.99 = 45`, không lấy box cuối của final mơ hồ. Semantic review bởi subagent assistant khớp 4 đúng / 8 sai; không human/blind, không sửa gold.
+
+Audit **210 responses / 70 train IDs**, tạo **9 derived ledgers**, 5 automatic snapshot changes; giữ original raw/decisions/provenance. Current shared CLI train40 **40 assigned / 0 unknown**, union70 **70 / 0**, nhãn **0:35 / 1:34 / 2:1**. Coverage vẫn70train, còn1.938train/493val/494test; chưa productionlabels hoặc heldoutmetrics.
+
+Notebook30 clean Run All **6 code / 0 errors / 9 bảng / 1 PNG / 3,091s**; CLI/shared parity và visual QA PASS. Đã kiểm 2,587 protected files, drift0; **fullsuite 936 tests PASS / 6,79s**. Ba subagent đã thực hiện parser, math và QA; parser agent tiếp tạo notebook, coordinator thực thi/tích hợp.
+
+**Packet-v2 train32 nay `SUPERSEDED_DO_NOT_LAUNCH`.** Guard bổ sung grader version và4 evaluation code pins; refresh offline đã đạt ở checkpoint mới phía trên; v4 còn cần live admission. Không model/API/generation mới, không reset budget; train40 vẫn204/cap203HTTP FAIL1. [Report](../../2026-12-06/reports/125942-833368-train40-grader-followup.md) · [Notebook30](../../../notebooks/30_train40_grader_followup.ipynb) · [Verification](../../../data/processed/audits/2026-12-06/125942-833368-train40-grader-followup/verification.json).
+
+**Kiểm cuối PASS:** 2.587 protected files và82tested code/config/test hashes khớp;173Markdown/33notebooks không link thiếu,365file patternscan không credentialpattern, diffcheckPASS. HEADd10e350/indextrống;chỉlocal.
+<!-- GRADER-FOLLOWUP-END -->
+
+
+**FULL-RESPONSE-BUDGET/NEXT PREP lịch sử; packet-v2 nay SUPERSEDED:** packet-v2 train32/31groups,8/source/overlap0;872tests,Notebook29,native3tiers,factoryprobe,2lightagentreviews/ownerfixes,visual vàhash848PASS. Chưa liveadmission/generation. [Report](../../2026-12-06/reports/104731-916406-next-response-budget-prep.md).
+
+**Guard hiện hành DONE offline:**831tests/Notebook28/CLI3probes/833protectedhashes/visualPASS. Packettrain32 đãchuẩnbị;task tiếp `FULL-RESPONSE-RUN/NEXT32` live-gated;tuần02vẫnPARTIAL,chưafullcoverage/productionlabels/heldoutbaseline. [Report](../../2026-12-06/reports/101744-973699-auxiliary-http-guard-prep.md).
+
+**GIT-04 DONE:** PR#6/merge`d10e350` đã xác minh; bắt đầu guard offline sau merge. [Report](../../2026-12-06/reports/101509-795851-git-train40-publish-merge.md).
 
 <!-- STATUS-CHECK-BEGIN -->
-**Đối soát 06/12/2026 — tuần02 vẫn PARTIAL:** pilot30 + batch40 = 70 train IDs có đủ ba tầng; audit 70 assigned / 0 unknown, chưa production labels. Còn 1.938 train / 493 val / 494 test. Đã sửa dòng task hiện hành từ RUN sang `FULL-RESPONSE-AUX-GUARD/PREP`; task guard vẫn TODO, budget train40 giữ FAIL1 HTTP. Kiểm read-only 373 SHA256/365 file không lệch; không inference, pytest hay notebook Run All mới. [Report](../../2026-12-06/reports/100516-850331-progress-next-task-check.md) · [Verification](../../../data/processed/audits/2026-12-06/100516-850331-progress-next-task-check/verification.json).
+**Đối soát đầu phiên 06/12/2026 — tuần02 vẫn PARTIAL:** pilot30 + batch40 = 70 train IDs có đủ ba tầng; audit 70 assigned / 0 unknown, chưa production labels. Còn 1.938 train / 493 val / 494 test. Đã sửa dòng task hiện hành từ RUN sang `FULL-RESPONSE-AUX-GUARD/PREP`; khi đó task guard còn TODO và nay đã đạt offline theo checkpoint phía trên. Budget train40 giữ FAIL1 HTTP. Kiểm read-only 373 SHA256/365 file không lệch; không inference, pytest hay notebook Run All mới. [Report](../../2026-12-06/reports/100516-850331-progress-next-task-check.md) · [Verification](../../../data/processed/audits/2026-12-06/100516-850331-progress-next-task-check/verification.json).
 <!-- STATUS-CHECK-END -->
 
 <!-- TRAIN40-HANDOFF-BEGIN -->
@@ -13,12 +113,12 @@ Collection/review/audit DONE40IDs/39groups,seed42:local19correct/21incorrect,fla
 
 Native120generations/200HTTP đúng cap;auxiliary4/cap3 **FAIL1**,total204/cap203 doOllamaCLI HEAD+GET. Không đánh dấu ngân sách tổng PASS. RAMmin8852.8MiB/0stop;Notebook27 clean7code/0error/8tables/2PNG/visualPASS,346protectedhasheskhớp;795testsPREPđược tái dùng vìcodekhôngđổi. Full2.995/productionlabels/heldoutbaseline vẫnTODO.
 
-[Report](../../2026-12-05/reports/150838-633639-full-response-train40.md) · [Notebook27](../../../notebooks/27_full_response_train40.ipynb) · [Verification](../../../data/processed/audits/2026-12-05/150838-633639-full-response-train40/verification.json). Ưu tiên kế tiếp: `FULL-RESPONSE-AUX-GUARD/PREP`.
+[Report](../../2026-12-05/reports/150838-633639-full-response-train40.md) · [Notebook27](../../../notebooks/27_full_response_train40.ipynb) · [Verification](../../../data/processed/audits/2026-12-05/150838-633639-full-response-train40/verification.json). Packettrain32 đãchuẩnbị;packet-v4 refresh đã đạt;execution còn live-gated.
 <!-- TRAIN40-HANDOFF-END -->
 
 **GIT-03 DONE:** PR [#5](https://github.com/Thanh-xyz/pear/pull/5) đã merge bằng Thanh-xyz vào `main` (`afc3412`) trước PREP. **FULL-RESPONSE-BUDGET/PREP DONE offline:** batch40 train IDs/39 nhóm,10 câu mỗi nguồn; native dry-run3/3, synthetic budget probes3/3, full795tests và Notebook26 PASS. Generation/API0; execution vẫn cần live gates. [Report](../../2026-12-05/reports/144727-716013-full-response-budget-prep.md).
 
-**Trạng thái hiện hành tuần02:** pilot30 + batch40 đã collection/review/audit, union70 train IDs READY; full response coverage, production labels, routing EDA và baseline val/test còn TODO. Task tiếp là `FULL-RESPONSE-AUX-GUARD/PREP` (offline), sau đó `FULL-RESPONSE-BUDGET/NEXT` theo [next-steps](../next-steps.md). Không restart packet train40 đã đóng.
+**Trạng thái hiện hành tuần02:** pilot30 + batch40 đã collection/review/audit, union70 train IDs READY; full response coverage, production labels, routing EDA và baseline val/test còn TODO. Guard `FULL-RESPONSE-AUX-GUARD/PREP` đã DONE offline; packettrain32 đãchuẩnbị,task tiếp là `FULL-RESPONSE-RUN/NEXT32` (live-gated) theo [next-steps](../next-steps.md). Không restart packet train40 đã đóng.
 
 <!-- GROQ-V2-RUN-BEGIN -->
 **PILOT-01-GROQ-V2-RUN DONE — train30 valid coverage**, `110654-731957-groq-v2-qualification27`.54newgeneration/retry0/error0; reuse3V2/tier, mỗi cloud30completed/0unknown. Flash28đúng/2sai;Pro28đúng/2sai. Localreuse16đúng14sai. Reviewed join30assigned/0unknown,labels{'0': 16, '1': 14};khôngproductionlabels/full2995/training. Defaultcaps3072/6144/1RPM đãápdụng,models/keys/tiergiữnguyên;fingerprintkhớpV2. 775 passed in 7.93s;Notebook25clean/visualPASS. Billedfeeunknown/null;modeledcost0.02270937USD. [Report](../../2026-12-05/reports/110654-731957-groq-v2-qualification27.md) · [Notebook25](../../../notebooks/25_groq_v2_qualification.ipynb).
@@ -105,7 +205,13 @@ V2-preparation initial harness FAIL đã recovery: giữ failure artifact; Flash
 - [x] Assistant grader review V2 pilot:54/54 cloud outputs; context-aware final-only, không human/independent review.
 - [x] `FULL-RESPONSE-BUDGET/PREP`: pin40 train IDs/39groups/10 mỗi nguồn, input/model hashes và cumulative caps;120 generations/200nativeHTTP+3preflightGET/reserve2.85USD modeled; native dry-run/probes/795tests/Notebook26PASS.
 - [x] `FULL-RESPONSE-RUN/TRAIN40` collection/review/audit:120completed;40mới+30cũ=70trainREADY,khôngphải full2.995.
-- [ ] `FULL-RESPONSE-AUX-GUARD/PREP`:nativecapsPASS nhưngauxiliary4/cap3FAIL1;đưaHEAD/metadata/CLI qua dispatchguard trước batch mới.
+- [x] `FULL-RESPONSE-AUX-GUARD/PREP` DONE offline:831tests/Notebook28/CLI3probes/hash833/visualPASS;HEAD+GETđếmriêng,capchặntrướcsend. Oldrunauxiliary4/cap3FAIL1giữnguyên;futurepacketphảiwireguard,khôngCLIẩn.
+- [x] `FULL-RESPONSE-BUDGET/NEXT` DONE offline:packet-v2 train32/31groups,872tests/Notebook29/native3/probe/visual/hash848;2reviewerfindingsđãsửa.
+- [x] `FULL-RESPONSE-NEXT/ADMISSION-FIX/LAUNCHER-OFFLINE`: launcher+quota validator/5legacy+5QA gaps đóng,138targetedPASS,Notebook33clean/visualPASS; khôngliveadmission.
+- [x] `FULL-RESPONSE-NEXT/ADMISSION-FIX/QUOTA-REFERENCE`: official120Btokenizer/localcounts/1094tests/Notebook34/visualQAđạt; không phảiGroqnativeproof.
+- [x] `FULL-RESPONSE-NEXT/ADMISSION-FIX/PROVIDER-EVIDENCE`: boundedmetadata2GET/2×200, catalog/digest/11primarysnapshots/19mockchecks/Notebook35/QA đạt; không quotaadmission.
+- [ ] `FULL-RESPONSE-NEXT/ADMISSION-FIX/PROVIDER-ATTESTATION`: native framing/count và currentdailyremaining/reset/pool/concurrentorgusage cònthiếu; BLOCKED_EXTERNAL_EVIDENCE.
+- [ ] `FULL-RESPONSE-RUN/NEXT32`: BLOCKED_BEFORE_DISPATCH; packetHTTP0/generation0/claims0, riêngmetadataevidence2HTTPđãspent phải reconcile; coverage70.
 
 ## Ngày 2 (T3 01/12): Bộ metric
 
@@ -215,3 +321,6 @@ Notebook21 PASS; evidence `data/processed/audits/2026-12-03/141236-106686-local-
 Questions-first checkpoint `142527-539819-local30-review-and-multisource`: derived/crosschecked12/24 trước displaygold/modeltext trong pha này,sourcegold/modelreview0/24;không blind/human/independent. Evidence `data/processed/audits/2026-12-03/142527-539819-local30-review-and-multisource/questions-first-solutions-part01.jsonl`. Không generation/API.
 
 Questions-first24/24 pinned `142527-539819-local30-review-and-multisource`; exact/symbolic proof + offline arithmetic checksPASS, gold/modeltext display0ởpha derive; chưa dispositionmodel. Evidence `data/processed/audits/2026-12-03/142527-539819-local30-review-and-multisource/questions-first-solutions24.jsonl`, `questions-first-checks.json`. Tiếp đối chiếu gold/model, không generation/API.
+
+- [x] `LABEL-01-GRADER-FOLLOWUP` offline:12records/11IDs đã triage,5automatic/7explicitreview;derived210/sharedjoin70/Notebook30/visualPASS.
+- [x] `FULL-RESPONSE-BUDGET/NEXT-REFRESH`: packet-v4 pin grader v3/4evaluationdeps/derived9ledgers/9originaldecisions;940tests/Notebook31/native/probe/reviews/visual/hashPASS, chưa live.

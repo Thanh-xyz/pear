@@ -17,7 +17,7 @@ from src.grader_audit import audit_cases, audit_figure, case_hash, load_cases
 from src.labeling import build_labels
 
 ROOT = Path(__file__).resolve().parents[1]
-CASES = ROOT / "tests/fixtures/grader_cases.jsonl"
+CASES = ROOT / "tests/fixtures/grader_cases_v3.jsonl"
 FIXTURE = load_cases(CASES).to_dict("records")
 
 

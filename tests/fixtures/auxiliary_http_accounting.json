@@ -1,0 +1,11 @@
+{
+  "purpose": "Synthetic regression of train40 auxiliary overspend",
+  "native_http_spent": 200,
+  "total_http_cap": 203,
+  "auxiliary_http_cap": 3,
+  "routes": ["groq_models", "ollama_tags", "ollama_heartbeat", "ollama_ps"],
+  "expected_methods_sent": ["GET", "GET", "HEAD"],
+  "expected_blocked_route": "ollama_ps",
+  "historical_actual_http": 204,
+  "historical_status": "FAIL_AUXILIARY_HTTP_CAP_BY_1"
+}

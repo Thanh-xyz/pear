@@ -106,7 +106,7 @@ def audit_figure(details):
     before = ax.barh([p+.18 for p in positions], table.before_verdict_mismatch, height=.33,
                      label="Prior grader snapshot", color="#b65c4b")
     after = ax.barh([p-.18 for p in positions], table.verdict_mismatch, height=.33,
-                    label="Current strict-output-v2", color="#31688e")
+                    label=f"Current {GRADER_VERSION}", color="#31688e")
     ax.bar_label(before, padding=4); ax.bar_label(after, padding=4)
     ax.set_yticks(positions, table.index)
     ax.set(xlim=(0, float(table.before_verdict_mismatch.max())+4),
