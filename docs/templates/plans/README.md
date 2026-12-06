@@ -26,3 +26,21 @@ Plan dùng chung có vị trí cố định trong thư mục này. Trạng thái
 | [math-gold-review](math-gold-review.md) | DATA-05 — rà gold nguồn MATH theo batch |
 | [metrics-labels](metrics-labels.md) | METRIC-01 / LABEL-01-PREP — triển khai offline |
 | [model-pilot](model-pilot.md) | MODEL-01 / PILOT-01 — trạng thái và hợp đồng chạy |
+
+- [auxiliary-http-guard.md](auxiliary-http-guard.md): FULL-RESPONSE-AUX-GUARD/PREP DONE offline sau PR#6; task tiếp packet mới.
+
+- [next-response-budget.md](next-response-budget.md): FULL-RESPONSE-BUDGET/NEXT DONE offline: packet-v2 train32 sau union70, chưa live-admitted.
+
+- [train40-grader-followup.md](train40-grader-followup.md): LABEL-01-GRADER-FOLLOWUP,12records/11IDs,5automatic/7review_required; report `125942-833368-train40-grader-followup`.
+
+- [next-response-refresh.md](next-response-refresh.md): NEXT-REFRESH DONE offline,packet-v4/grader-v3/direct+transitivepins,Notebook31;chưaliveadmitted.
+
+- [next32-live-admission.md](next32-live-admission.md): NEXT32 admission đã kiểm; BLOCKED trước dispatch vì quota proof và launcher, Notebook32/QA đạt.
+
+- [next-admission-fix.md](next-admission-fix.md): ADMISSION-FIX PARTIAL — launcher/validator/QA/Notebook33 offline đạt; realquotaproof cònBLOCKED.
+
+- [quota-proof-evidence.md](quota-proof-evidence.md): QUOTA-PROOF PARTIAL; official120Breference/Notebook34/QAđạt, provider/accountproofcònblocked.
+
+| [provider-evidence-probe](provider-evidence-probe.md) | PROVIDER-EVIDENCE — metadata DONE; real admission còn BLOCKED |
+
+| [git-admission-evidence-publication](git-admission-evidence-publication.md) | GIT-05 — user-authorized push/merge admission batch |

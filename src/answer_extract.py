@@ -111,6 +111,12 @@ def extract_choice(text: str) -> str | None:
         return choice(final) if final is not None else None
     matches = list(_CHOOSE_RE.finditer(text or ""))
     if not matches:
+        # A response consisting only of one choice is itself a final answer.
+        # Keep the fallback narrow: a paragraph beginning with a letter is not
+        # enough, and an empty/ambiguous explicit final above still takes priority.
+        bare = _clean(text or "")
+        if re.fullmatch(r"(?:\([A-D]\)|[A-D]|[A-D]\.\s*(?:đúng|sai|true|false))", bare, re.I):
+            return choice(bare)
         return None
     last = matches[-1]
     if re.search(r"\bkhông\s*$", text[:last.start()], re.I):
@@ -268,7 +274,7 @@ def exprs_equal(pred: str | None, gold: str | None) -> bool:
 # ----------------------------------------------------------------------------
 # 5. Strict model-output grading; legacy source parser above stays unchanged.
 # ----------------------------------------------------------------------------
-GRADER_VERSION = "strict-output-v2"
+GRADER_VERSION = "strict-output-v3"
 
 
 def _strict_number(value: str) -> tuple[Fraction | None, str]:
@@ -328,6 +334,22 @@ def _strict_number(value: str) -> tuple[Fraction | None, str]:
     return (values[0] if len(values) == 1 else values[0] / values[1]), "exact_numeric"
 
 
+def _rational_tuple(value: str) -> tuple[Fraction, ...] | None:
+    """A parenthesized ordered tuple of exact rational expressions only.
+
+    Commas separate coordinates here; unparenthesized lists, sets, intervals,
+    symbolic coordinates and equations require review rather than guesses.
+    """
+    value = normalize_expr(value)
+    if len(value) > 4096 or not value.startswith("(") or not value.endswith(")"):
+        return None
+    components = value[1:-1].split(",")
+    if not 2 <= len(components) <= 16:
+        return None
+    values = tuple(_expr_value(part) for part in components)
+    return values if all(item is not None for item in values) else None
+
+
 def grade_detailed(output_text: str, gold: str, answer_type: str) -> dict:
     """Nullable verified verdict with a retained candidate and explicit reason.
 
@@ -369,6 +391,9 @@ def grade_detailed(output_text: str, gold: str, answer_type: str) -> dict:
             result["status"] = "unit_context_required"
             return result
     a, b = normalize_expr(candidate), normalize_expr(gold)
+    tuple_a, tuple_b = _rational_tuple(candidate), _rational_tuple(str(gold))
+    if tuple_a is not None and tuple_b is not None:
+        return verified(candidate, tuple_a == tuple_b, "exact_rational_tuple")
     va, vb = _expr_value(a), _expr_value(b)
     if va is not None and vb is not None:
         return verified(candidate, va == vb, "exact_rational_expression")
