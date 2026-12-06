@@ -1,7 +1,7 @@
 # Nhiệm vụ hiện hành
 
 <!-- GIT04-BEGIN -->
-**GIT-04 IN_PROGRESS:** người dùng đã yêu cầu push/merge trước, rồi làm `FULL-RESPONSE-AUX-GUARD/PREP`. Đã fetch; base `afc3412`, remote Thanh-xyz/pear, branch `codex/train40-handoff`. GitHub CLI ban đầu là account chỉ đọc; đã chọn credential có sẵn của Thanh-xyz và xác minh quyền push. Readiness PASS:19files/373hash comparisons/262local links, secret scan0; code khớp795testsPREP. Đang commit/push/PR; guard chưa bắt đầu. [Report](../2026-12-06/reports/101509-795851-git-train40-publish-merge.md).
+**GIT-04 IN_PROGRESS:** người dùng đã yêu cầu push/merge trước, rồi làm `FULL-RESPONSE-AUX-GUARD/PREP`. Đã fetch; base `afc3412`, remote Thanh-xyz/pear, branch `codex/train40-handoff`. GitHub CLI ban đầu là account chỉ đọc; đã chọn credential có sẵn của Thanh-xyz và xác minh quyền push. Readiness PASS; contentcommit `8e1c3d0` đã push, PR [#6](https://github.com/Thanh-xyz/pear/pull/6) OPEN. GitHub báo0CI/statuschecks; không coi làCI PASS. Chưa merge; guard chưa bắt đầu. [Report](../2026-12-06/reports/101509-795851-git-train40-publish-merge.md).
 <!-- GIT04-END -->
 
 <!-- STATUS-CHECK-BEGIN -->
