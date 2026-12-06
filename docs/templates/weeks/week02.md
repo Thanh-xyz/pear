@@ -1,8 +1,24 @@
 # Tuần 2 (30/11 – 06/12): Chạy 3 tầng → Tạo nhãn → Baseline
 
-**GIT-03 IN_PROGRESS:** account Thanh-xyz đã chọn; hai lượt test đầu fail link/report/dashboard; traces giữ trong audit. Đã sửa link dashboard/index; full suite 775 PASS/6.61s, chuẩn bị PR. Sau merge mới tiếp tục `FULL-RESPONSE-BUDGET/PREP`. [Report](../../2026-12-05/reports/143913-952435-git-pr-merge.md).
+**GIT-04 IN_PROGRESS:** publication train40/tracking trước task guard theo yêu cầu mới; checklist model/dữ liệu giữ nguyên. [Report](../../2026-12-06/reports/101509-795851-git-train40-publish-merge.md).
 
-**Trạng thái hiện hành tuần02:** V2 pilot30 train IDs/tier đã đạt; full response coverage, production labels, routing EDA và baseline val/test còn TODO. Task tiếp là `FULL-RESPONSE-BUDGET/PREP` trong [next-steps](../next-steps.md).
+<!-- STATUS-CHECK-BEGIN -->
+**Đối soát 06/12/2026 — tuần02 vẫn PARTIAL:** pilot30 + batch40 = 70 train IDs có đủ ba tầng; audit 70 assigned / 0 unknown, chưa production labels. Còn 1.938 train / 493 val / 494 test. Đã sửa dòng task hiện hành từ RUN sang `FULL-RESPONSE-AUX-GUARD/PREP`; task guard vẫn TODO, budget train40 giữ FAIL1 HTTP. Kiểm read-only 373 SHA256/365 file không lệch; không inference, pytest hay notebook Run All mới. [Report](../../2026-12-06/reports/100516-850331-progress-next-task-check.md) · [Verification](../../../data/processed/audits/2026-12-06/100516-850331-progress-next-task-check/verification.json).
+<!-- STATUS-CHECK-END -->
+
+<!-- TRAIN40-HANDOFF-BEGIN -->
+## Checkpoint train40 hiện hành
+
+Collection/review/audit DONE40IDs/39groups,seed42:local19correct/21incorrect,flash39/1,pro40/0;unknown0.120completed/error0/retry0/pending0. Union70trainIDs READY,nhãn0:35/1:34/2:1;non-monotonic localđúng/Prosai2/70,không phải heldoutmetric.
+
+Native120generations/200HTTP đúng cap;auxiliary4/cap3 **FAIL1**,total204/cap203 doOllamaCLI HEAD+GET. Không đánh dấu ngân sách tổng PASS. RAMmin8852.8MiB/0stop;Notebook27 clean7code/0error/8tables/2PNG/visualPASS,346protectedhasheskhớp;795testsPREPđược tái dùng vìcodekhôngđổi. Full2.995/productionlabels/heldoutbaseline vẫnTODO.
+
+[Report](../../2026-12-05/reports/150838-633639-full-response-train40.md) · [Notebook27](../../../notebooks/27_full_response_train40.ipynb) · [Verification](../../../data/processed/audits/2026-12-05/150838-633639-full-response-train40/verification.json). Ưu tiên kế tiếp: `FULL-RESPONSE-AUX-GUARD/PREP`.
+<!-- TRAIN40-HANDOFF-END -->
+
+**GIT-03 DONE:** PR [#5](https://github.com/Thanh-xyz/pear/pull/5) đã merge bằng Thanh-xyz vào `main` (`afc3412`) trước PREP. **FULL-RESPONSE-BUDGET/PREP DONE offline:** batch40 train IDs/39 nhóm,10 câu mỗi nguồn; native dry-run3/3, synthetic budget probes3/3, full795tests và Notebook26 PASS. Generation/API0; execution vẫn cần live gates. [Report](../../2026-12-05/reports/144727-716013-full-response-budget-prep.md).
+
+**Trạng thái hiện hành tuần02:** pilot30 + batch40 đã collection/review/audit, union70 train IDs READY; full response coverage, production labels, routing EDA và baseline val/test còn TODO. Task tiếp là `FULL-RESPONSE-AUX-GUARD/PREP` (offline), sau đó `FULL-RESPONSE-BUDGET/NEXT` theo [next-steps](../next-steps.md). Không restart packet train40 đã đóng.
 
 <!-- GROQ-V2-RUN-BEGIN -->
 **PILOT-01-GROQ-V2-RUN DONE — train30 valid coverage**, `110654-731957-groq-v2-qualification27`.54newgeneration/retry0/error0; reuse3V2/tier, mỗi cloud30completed/0unknown. Flash28đúng/2sai;Pro28đúng/2sai. Localreuse16đúng14sai. Reviewed join30assigned/0unknown,labels{'0': 16, '1': 14};khôngproductionlabels/full2995/training. Defaultcaps3072/6144/1RPM đãápdụng,models/keys/tiergiữnguyên;fingerprintkhớpV2. 775 passed in 7.93s;Notebook25clean/visualPASS. Billedfeeunknown/null;modeledcost0.02270937USD. [Report](../../2026-12-05/reports/110654-731957-groq-v2-qualification27.md) · [Notebook25](../../../notebooks/25_groq_v2_qualification.ipynb).
@@ -53,17 +69,13 @@ V2-preparation initial harness FAIL đã recovery: giữ failure artifact; Flash
 
 > **PILOT-01-LOCAL-OFFLINE DONE — scope6** `110517-348223-local-offline-microbatch`:6localresponses thật/selfreview6 (3correct3incorrect),auto2unknown;rawjoin4valid/30,labels0assigned/30unknown. Notebook18 7cells/10tables/1hình/visualQA PASS;652testsPASS. Nhánhlocalriêng,full3-tiergatevẫnBLOCKED. [Report](../../2026-12-03/reports/110517-348223-local-offline-microbatch.md).
 
-
 > **LABEL-01-GRADER-PREP DONE — offline** `095045-696061-grader-offline-audit`: strict-output-v2,93/93syntheticcontracts,649tests PASS;Notebook17 7cells/8tables/1hình/guard/visualQA PASS. Readiness thật0assigned/30unknown/results0; manualgraderreview chưa làm. [Report](../../2026-12-03/reports/095045-696061-grader-offline-audit.md) · [Checklist kiểm tay](../checklists/grader-pilot-checklist.md).
 
-
 > **BASELINE-01-PREP DONE — offline** `092427-062762-baseline-offline-preparation`: shared B0–B3/twooracles,33tests mới/full537PASS;Notebook16 7cells/7tables/1hình synthetic,guard/visualQA PASS. Real30train readiness0assigned/30unknown/results0; chưa benchmarkmodel. [Report](../../2026-12-03/reports/092427-062762-baseline-offline-preparation.md) · [Plan](../plans/baseline-preparation.md).
-
 
 > **EDA-01-STRUCTURE DONE offline** `090305-319356-eda-structure-offline`: Notebook01 external clean kernel7code/0errors/8tables/3figures, 504tests PASS/4,15s, visualQA PASS. Người dùng chọn chỉoffline03/12; không gọi model, routing EDA/baseline thực vẫn BLOCKED. [Report](../../2026-12-03/reports/090305-319356-eda-structure-offline.md) · [Plan](../plans/eda-structure.md).
 
 > **MODEL-01-MIGRATE DONE preparation** `194328-259319-gemini-migration-preparation`: profile candidate, sửa countTokens/system instruction và bỏ temperature;487tests PASS;Notebook15 clean RunAll5cells/0errors. Metadata2/2/count2/2PASS,105input/model;generation0. Chờ chốt candidate +USDcap đềxuất2USD;smoke vẫn1/3,tuần vẫn PARTIAL. [Report](../../2026-12-02/reports/194328-259319-gemini-migration-preparation.md).
-
 
 > **Trạng thái lịch sử trước Groq (xem checkpoint CLOUD hiện hành):** PARTIAL cho code/offline; TODO/BLOCKED cho inference/nhãn/EDA/baseline thực; input local hiện hành là `150506-226498-data-registry-v2` (2.995/MATH900, native verify/Notebook12 PASS). Human review theo xác nhận người dùng; dry-run đã pin 30 train IDs cho ba tầng, smoke local đã PASS1/3;Gemini bị chặn do alias đổimodel từ2026-12-01,pilot dataset chưa chạy. Guards và410tests đạt;Notebook13 đãlưu output. [Report mới](../../2026-12-02/reports/160510-610925-model-run-guards.md). Xem [progress](../progress.md) và [task](../next-steps.md). Cập nhật templates ngay sau mỗi kết quả mới, kể cả partial/fail/blocked. Không khởi chạy dài chỉ vì đến ngày trong lịch.
 
@@ -91,7 +103,9 @@ V2-preparation initial harness FAIL đã recovery: giữ failure artifact; Flash
 
 - [x] PILOT-01-GROQ-V2: Flash/Pro đều có30/30 valid train outputs;54 generation mới +6 reuse;reviewed join30assigned/0unknown. Xem checkpoint V2 ở đầu checklist.
 - [x] Assistant grader review V2 pilot:54/54 cloud outputs; context-aware final-only, không human/independent review.
-- [ ] `FULL-RESPONSE-BUDGET/PREP`: trước batch kế, pin train IDs/hash, cumulative request/token/USD caps, deadline và resume rules; quota snapshot 05/12 cần kiểm lại trước launch. Không chạy full 2.995 unbounded.
+- [x] `FULL-RESPONSE-BUDGET/PREP`: pin40 train IDs/39groups/10 mỗi nguồn, input/model hashes và cumulative caps;120 generations/200nativeHTTP+3preflightGET/reserve2.85USD modeled; native dry-run/probes/795tests/Notebook26PASS.
+- [x] `FULL-RESPONSE-RUN/TRAIN40` collection/review/audit:120completed;40mới+30cũ=70trainREADY,khôngphải full2.995.
+- [ ] `FULL-RESPONSE-AUX-GUARD/PREP`:nativecapsPASS nhưngauxiliary4/cap3FAIL1;đưaHEAD/metadata/CLI qua dispatchguard trước batch mới.
 
 ## Ngày 2 (T3 01/12): Bộ metric
 
@@ -115,7 +129,7 @@ V2-preparation initial harness FAIL đã recovery: giữ failure artifact; Flash
   - Chỉ khi đủ response hợp lệ cho phạm vi ba tầng: `label` = tầng rẻ nhất đúng (0/1/2), `3` nếu không tầng nào đúng. Response lỗi/thiếu giữ unknown/chưa gán nhãn, không coi là sai.
   - Nhãn nhị phân phụ: `need_strong = label >= 2` (dùng cho router 2 tầng).
   - Chỉ ghi khi chỉ định`--output`,không overwrite;missingthì check-only hoặc`--allow-incomplete` tườngminh. Đợt này không tạo filelabels thực.
-- [ ] Kiểm tra tính hợp lý: câu local đúng mà Pro sai có nhiều không? (Hiện tượng này gọi là *non-monotonic*: model yếu đúng, model mạnh sai.) Ghi tỉ lệ lại, đây là một quan sát thú vị cho báo cáo.
+- [ ] Kiểm tra tính hợp lý: audittrain70 đã thấy2/70 localđúng/Prosai;fullscope/heldout còn chờ. Câu local đúng mà Pro sai có nhiều không? (Hiện tượng này gọi là *non-monotonic*: model yếu đúng, model mạnh sai.) Ghi tỉ lệ lại, đây là một quan sát thú vị cho báo cáo.
 
 ## Ngày 4 (T5 03/12): EDA
 

@@ -9,6 +9,7 @@ Plan dùng chung có vị trí cố định trong thư mục này. Trạng thái
 | [data-pipeline](data-pipeline.md) | Pipeline dữ liệu dùng chung |
 | [data-qa](data-qa.md) | Kế hoạch QA dữ liệu trước model |
 | [eda-structure](eda-structure.md) | EDA-01-STRUCTURE — EDA cấu trúc dữ liệu offline |
+| [full-response-budget](full-response-budget.md) | FULL-RESPONSE-BUDGET/PREP — scope/caps train40, chưa live |
 | [free-model-integration](free-model-integration.md) | MODEL-01-FREE-INTEGRATION — cấu hình đang dùng |
 | [gemini-migration](gemini-migration.md) | MODEL-01-MIGRATE — phương án thay Gemini 2.5 |
 | [git-publication](git-publication.md) | GIT-02 — push và merge main đã hoàn tất |

@@ -1,16 +1,68 @@
 # Tiến độ project
 
-Cập nhật theo bằng chứng; coordinator cập nhật ngay mỗi kết quả mới, gồm PARTIAL/FAIL/BLOCKED. [Task tiếp theo](next-steps.md) · [Kế hoạch tổng thể](project.md).
+<!-- GIT04-BEGIN -->
+**GIT-04 IN_PROGRESS:** người dùng đã yêu cầu push/merge trước, rồi làm `FULL-RESPONSE-AUX-GUARD/PREP`. Đã fetch; base `afc3412`, remote Thanh-xyz/pear, branch `codex/train40-handoff`. GitHub CLI ban đầu là account chỉ đọc; đã chọn credential có sẵn của Thanh-xyz và xác minh quyền push. Readiness PASS:19files/373hash comparisons/262local links, secret scan0; code khớp795testsPREP. Đang commit/push/PR; guard chưa bắt đầu. [Report](../2026-12-06/reports/101509-795851-git-train40-publish-merge.md).
+<!-- GIT04-END -->
 
-## Checkpoint tài liệu hiện hành — DOCS-04
+<!-- STATUS-CHECK-BEGIN -->
+## PROGRESS-CHECK — đối soát ngày 06/12/2026
 
-## GIT-03 — PR và merge đang tiến hành
+**DONE phạm vi kiểm tra trạng thái; tuần02 vẫn PARTIAL.** Đối chiếu dataset V2, 9 physical response sources, 9 review ledgers và 3 train40 receipts: 70/2.008 train IDs có đủ ba tầng (**3,49% train; 2,34% toàn dataset**), audit 70 assigned / 0 unknown, nhãn 0:35 / 1:34 / 2:1. Còn 2.925 IDs = 1.938 train + 493 val + 494 test. Đây là audit development do assistant rà final-only ở đợt trước, không phải production labels hoặc heldout metrics.
 
-Theo yêu cầu người dùng: tạo PR/merge bằng Thanh-xyz rồi tiếp tục `FULL-RESPONSE-BUDGET/PREP`. Branch hiện bắt đầu từ `main` ngang `origin/main`; workspace có các thay đổi local đang chờ. Đã chọn account Thanh-xyz; full suite lượt1 774/775 do report chưa tồn tại; lượt2 773/775 vì dashboard thiếu link mới và docs index còn literal `{run}`. Hai trace được giữ: [lượt1](../../data/processed/audits/2026-12-05/143913-952435-git-pr-merge/tests-first.json), [lượt2](../../data/processed/audits/2026-12-05/143913-952435-git-pr-merge/tests-second.json). Đã sửa các link; full suite hiện tại 775 PASS/6.61s. Đang chuẩn bị branch/PR dưới Thanh-xyz; chưa push/merge. [Run](../../data/processed/audits/2026-12-05/143913-952435-git-pr-merge/session.json) · [Report](../2026-12-05/reports/143913-952435-git-pr-merge.md).
+Kiểm SHA256 read-only **373 lượt so sánh / 365 file duy nhất, 0 drift / 0 missing**; gồm 346 protected inputs của train40. Sửa 3 mục trạng thái lỗi thời trong progress/week02: batch40 đã thu/rà, remaining sau union70 và task kế tiếp. Không gọi model, review mới, chạy lại pytest/notebook hay thay raw/gold. Test 795 PASS thuộc đợt PREP trước, không phải lượt chạy hôm nay. `FULL-RESPONSE-AUX-GUARD/PREP` vẫn TODO ưu tiên1; budget cũ giữ **204/cap203 HTTP, FAIL1**.
 
-**DONE**, run `140942-802874-templates-cleanup`: ngoài cùng còn4 file;27 tài liệu gom vào `plans/` (21), `forms/` (5), `checklists/` (1). Ba dashboard cũ được lưu trong [history](history/README.md); links trong reports/notebooks được rebased. Hash audit 2.485 inputs: 2.485 khớp sau move, 0 mất, 92 thay đổi chỉ trong docs/notebooks/instructions/layout test và 0 ngoài nhóm tài liệu. [Report](../2026-12-05/reports/140942-802874-templates-cleanup.md) · [Verification](../../data/processed/audits/2026-12-05/140942-802874-templates-cleanup/verification.json) · [Hash comparison](../../data/processed/audits/2026-12-05/140942-802874-templates-cleanup/hash-comparison.json).
+[Report kiểm tra](../2026-12-06/reports/100516-850331-progress-next-task-check.md) · [Verification](../../data/processed/audits/2026-12-06/100516-850331-progress-next-task-check/verification.json).
+<!-- STATUS-CHECK-END -->
 
-Kiểm cuối: 17 documentation layout tests PASS/0.14s;160 Markdown +28 notebooks,0 broken links; `git diff --check` PASS. Hai lượt đầu có lỗi đã lưu trong report/audit; check cuối PASS. Tuần 01/02 được đối soát nhưng không thay nghiệm thu dữ liệu/model. Task kế tiếp `FULL-RESPONSE-BUDGET/PREP` còn TODO, chưa pin batch hoặc gọi API.
+<!-- TRAIN40-HANDOFF-BEGIN -->
+## FULL-RESPONSE-RUN — train40 đã thu/rà; sai lệch budget phụ
+
+Run `150838-633639-full-response-train40`, tuần02. **Collection, review và audit DONE trong scope40; budget tổng PARTIAL vì auxiliary HTTP vượt cap1.** Không đánh dấu full2.995 hoặc production labels đã xong.
+
+| Tầng | Completed | Review đúng | Review sai | Unknown |
+|---|---:|---:|---:|---:|
+| Local Qwen2.5:3B |40|19|21|0|
+| Groq GPT-OSS20B |40|39|1|0|
+| Groq GPT-OSS120B |40|40|0|0|
+
+120/120 generations,200/200 nativeHTTP, error0/retry0/pending0. Auxiliary thực tế4/cap3: preflight2 + `ollama ps`2 (HEAD heartbeat và GET `/api/ps`); tổng **204/cap203**. Checkpoint trước đã đếm CLI invocation thành1HTTP; journal đính chính, không reset chi tiêu hoặc che bằng testPASS. [Sai lệch và bằng chứng](../../data/processed/audits/2026-12-05/150838-633639-full-response-train40/auxiliary-cap-deviation.json).
+
+New40 gồm39nhóm,10IDs/nguồn,seed42,không trùng ID/nhóm với pilot30. Raw29assigned/11unknown → reviewed40assigned/0unknown,nhãn0:19/1:20/2:1. Union9physical sources: **70trainIDs READY70/0**,nhãn0:35/1:34/2:1;local/flash/pro đúng35/67/68 trên70. Non-monotonic localđúng/Prosai2/70.34finding records/25IDs mới;12grading-gap records. Không sửa raw/gold;assistant context-aware final-only,không human/independent/blind.
+
+RAM available thấp nhất từ khi bật watchdog **8852.8MiB (~8.65GiB)**,ngưỡng3072MiB,2479samples/0stop;workers1/tuần tự. Notebook27 cleanRunAll7code/0error/8tables/2PNG/4.054s,peak kernel208.7MiB,visual/CLI parity/networkguardPASS.346protectedfiles/0drift/0missing;70code/config/testfiles không đổi,nên tái dùng795testsPASS từPREP,không chạy lại fullsuite. Actualoutput40636/409600reserved;public-list modeledUSD0.02328961/reserved2.8401664(ceiling2.85),billed/hardwareunknown.
+
+**Tiếp theo:** `FULL-RESPONSE-AUX-GUARD/PREP` rồi packet mới cho phần còn lại1938train/493val/494test. Không restart packet đã dùng hết120lượt hoặc tự mở thêm generation. Chưa productionlabels/heldoutbaseline/routertraining.
+
+[Report](../2026-12-05/reports/150838-633639-full-response-train40.md) · [Notebook27](../../notebooks/27_full_response_train40.ipynb) · [Reconciliation](../../data/processed/audits/2026-12-05/150838-633639-full-response-train40/collection-reconciliation.json) · [Readiness](../../data/processed/audits/2026-12-05/150838-633639-full-response-train40/readiness-execution.json) · [Verification](../../data/processed/audits/2026-12-05/150838-633639-full-response-train40/verification.json).
+<!-- TRAIN40-HANDOFF-END -->
+
+Cập nhật ngay sau mỗi kết quả mới, gồm PARTIAL/FAIL/BLOCKED. [Task tiếp](next-steps.md) · [Lộ trình](project.md).
+
+## FULL-RESPONSE-BUDGET/PREP — DONE phạm vi offline
+
+Run `144727-716013-full-response-budget-prep` sau khi PR #5 merge. Pin **40 train IDs /39 complete groups,10 mỗi nguồn** từ1978eligible ngoài pilot30; ID overlap0/group overlap0,seed42. Val493/test494 giữ ngoài scope. Tất cả40 mới `not_reviewed`; đây là scope dự kiến, **chưa có40responses mới**.
+
+| Tier | Generation cap | Native HTTP cap | Tổng output cap | Modeled USD reserve | Deadline s |
+|---|---:|---:|---:|---:|---:|
+| Local |40|40|40960|0.00|3600|
+| Flash20B |40|80|122880|0.94|3000|
+| Pro120B |40|80|245760|1.91|3000|
+
+Tổng120generation/200nativeHTTP +tốiđa3preflightGET,409600output tokens; modeled reserve2.85USD, billed/hardware unknown/null. Cloud tuần tự1RPM,65s nghỉ giữa tiers; giá/contextbound dùng bằng chứng cũ đãpin, phải kiểm lại quota/Free/model metadata trước launch. Input tokens chính xác chưa biết; context131072 chỉ là reservation bound.
+
+**Kiểm chứng:**795tests PASS/6.86s;targeted48PASS;native dry-run3/3 và syntheticbudgetprobes3/3PASS. Notebook26 clean .venv RunAll7code/0errors/10tables/1PNG/2.472s,networkguard/visualQA PASS.306pre-existing protected files giữhash,0drift/0mất; source/raw/ledger/config cũ không đổi. **Generation/API0**, response root vàclaimvắng;khônglabels/training. Các lỗi selector/fixture/Styler ban đầu cótrace vàđãrecovery,khôngnớiguard.
+
+[Report](../2026-12-05/reports/144727-716013-full-response-budget-prep.md) · [Notebook26](../../notebooks/26_full_response_budget_preparation.ipynb) · [Plan](plans/full-response-budget.md) · [Packet](../../data/processed/audits/2026-12-05/144727-716013-full-response-budget-prep/packet.json) · [Execution plan](../../data/processed/audits/2026-12-05/144727-716013-full-response-budget-prep/execution-plan.json) · [Cumulative budget](../../data/processed/audits/2026-12-05/144727-716013-full-response-budget-prep/cumulative-budget.json) · [Verification](../../data/processed/audits/2026-12-05/144727-716013-full-response-budget-prep/verification.json).
+
+**Chưa live-admitted.** Native RunLimits chỉ per invocation; chưa có auto-resume. Không chạy lại full caps hoặc đổi namespace để reset. Continuation cần receipt/hash reconciliation, trừ mọi spentattempt/reservation vàelapseddeadline trước packet mới. PREP bắtđầuspent0;10 datasetreceipts cũ150gen/270HTTP làhồsơ khácscope/accountquota,không đồngnghĩapilot90 hoặcremainingquota.
+
+## GIT-03 — PR và merge DONE
+
+PR [#5](https://github.com/Thanh-xyz/pear/pull/5) đã merge bằng Thanh-xyz; merge `afc341266862baff527ff2b51ccc24751d6981c9`, local main đãđồngbộ trướcPREP. Local suite775PASS trướcmerge;GitHub khôngbáoCIchecks,khôngsuybranchpolicytừđó. [Report](../2026-12-05/reports/143913-952435-git-pr-merge.md). PREP/handoff saumerge chỉlocal,chưacommit/push.
+
+## DOCS-04 — DONE
+
+Templates ngoài cùng4files,27tài liệuđãgom;historygiữviewcũ. [Report](../2026-12-05/reports/140942-802874-templates-cleanup.md).
 
 ## Model và pilot mới nhất đã xác minh
 
@@ -45,7 +97,7 @@ Default đã áp dụng output caps **3072/6144**, dispatch **1 RPM**, giữ mod
 | Tuần | Trạng thái | Phần còn thiếu |
 |---|---|---|
 | [01](weeks/week01.md) | PARTIAL — DATA V2/setup/pilot30 đạt | Hồ sơ review và DATA follow-up còn mở |
-| [02](weeks/week02.md) | PARTIAL — pilot V2 train30 DONE | Batch mở rộng, full responses/labels, routing EDA, baseline val/test |
+| [02](weeks/week02.md) | PARTIAL — pilot30 + batch40 collection/review/audit DONE; union70 train READY | Auxiliary guard còn TODO sau cap FAIL1; chưa full responses/production labels/routing EDA/heldout baseline |
 | [03](weeks/week03.md) | TODO — metrics/simulation prep đã có | Router cổ điển và đánh giá trên dữ liệu thật |
 | [04](weeks/week04.md) | TODO | Router nâng cao |
 | [05](weeks/week05.md) | TODO | Prompt chaining, cache |
@@ -53,7 +105,7 @@ Default đã áp dụng output caps **3072/6144**, dispatch **1 RPM**, giữ mod
 | [07](weeks/week07.md) | TODO | Phân tích lỗi, ablation, báo cáo |
 | [08](weeks/week08.md) | TODO | Buffer, hoàn thiện |
 
-EDA cấu trúc và code metrics/labels/baseline đã kiểm offline; chưa phải routing EDA hoặc model benchmark thật. Còn **2.965 IDs** ngoài pilot: **1.978 train + 493 val + 494 test** chưa có coverage ba tầng theo contract V2. Val/test đóng băng, không dùng để chỉnh prompt/model/caps.
+EDA cấu trúc và code metrics/labels/baseline đã kiểm offline; chưa phải routing EDA hoặc model benchmark thật. Còn **2.925 IDs** ngoài union70: **1.938 train + 493 val + 494 test** chưa có coverage ba tầng theo contract V2. Val/test đóng băng, không dùng để chỉnh prompt/model/caps.
 
 ## Lịch sử và giới hạn
 

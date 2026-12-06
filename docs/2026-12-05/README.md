@@ -17,4 +17,8 @@ Múi giờ Asia/Ho_Chi_Minh; kế hoạch/tiến độ ở [templates](../templa
 
 8. [140942-802874-templates-cleanup](reports/140942-802874-templates-cleanup.md): gom 27 tài liệu vào `plans/`, `forms/`, `checklists/`; ngoài cùng còn 4 file; xác định `FULL-RESPONSE-BUDGET/PREP` là task tiếp theo.
 
-9. [143913-952435-git-pr-merge](reports/143913-952435-git-pr-merge.md): PR/merge local batch đang tiến hành dưới account Thanh-xyz; hai lượt đầu link/report/dashboard FAIL đã lưu trace; full suite cuối 775 PASS, chuẩn bị PR.
+9. [143913-952435-git-pr-merge](reports/143913-952435-git-pr-merge.md): PR #5 merged vào main bằng Thanh-xyz (`afc3412`); full775PASS.
+
+10. [144727-716013-full-response-budget-prep](reports/144727-716013-full-response-budget-prep.md): PREP offline DONE;40 train IDs/39 nhóm/10 mỗi nguồn,795tests/Notebook26/dry-run/probes PASS; generation0.
+
+11. [150838-633639-full-response-train40](reports/150838-633639-full-response-train40.md):120completed/review120;new40 vàunion70train auditREADY;local/flash/pro đúng19/39/40 trên40. RAMmin8.65GiB/0stop;Notebook27/CLI/hashPASS. Auxiliary4/cap3FAIL1,total204/cap203HTTP;khôngfull2.995.
