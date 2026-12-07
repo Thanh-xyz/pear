@@ -3,6 +3,8 @@
 <!-- CONTINUOUS-BEGIN -->
 **OFFLINE CONTINUATION — PREP checkpoints DONE, 07/12/2026.** DATA reconciliation is complete in its scoped handoff; DATA overall remains PARTIAL. Simulator/interface and question features PREP are complete on train70. No model/API calls or training occurred. Provider attestation remains blocked; no fitted router or heldout baseline exists.
 
+**GIT-06 DONE:** [PR#8](https://github.com/Thanh-xyz/pear/pull/8) merged at `31e5c784f6a710f40f14d6ab34ac65168d8de38f`. Published 41 files; local `main` equals `origin/main`; no GitHub CI checks were reported. [Publication report](../2026-12-07/reports/102057-247763-git-pr-merge-closeout.md).
+
 [DATA reconciliation](../2026-12-07/reports/084327-005290-data-open-items-reconciliation.md) · [Simulator PREP](../2026-12-07/reports/084327-005618-router-simulator-preparation.md) · [Features PREP](../2026-12-07/reports/084327-005863-question-features-preparation.md) · [Plan](plans/offline-continuation.md).
 
 **Verified:** full suite 1,208 passed / 11.07s; targeted review 114 passed; documentation 17 passed; agent policy static check PASS. Notebook38: 6 cells / 0 errors / 9 tables; Notebook39: 7 cells / 0 errors / 7 tables. Independent QA and static render review PASS. Simulator AlwaysPro matches B2 on 70 train rows (68/70 correct; modeled mean cost $0.03028029; stored mean latency 57.528971s). Features audit covers 70 rows × 22 features (1,540 values). See task reports and ignored local audit artifacts for pins and detailed evidence.

@@ -3,6 +3,8 @@
 <!-- CONTINUOUS-BEGIN -->
 **OFFLINE CONTINUATION — scoped tasks DONE, 07/12/2026.** DATA reconciliation, ROUTER interface/simulator PREP, and question-features PREP have current reports. The router and feature tasks are complete only within their preparation scope. No router has been fit or tuned, and heldout benchmarking has not started. Provider attestation remains blocked.
 
+**GIT-06 DONE:** PR#8 merged as `31e5c784f6a710f40f14d6ab34ac65168d8de38f`; main is synchronized. No GitHub CI checks were reported. [Report](../2026-12-07/reports/102057-247763-git-pr-merge-closeout.md).
+
 [DATA reconciliation](../2026-12-07/reports/084327-005290-data-open-items-reconciliation.md) · [Simulator PREP](../2026-12-07/reports/084327-005618-router-simulator-preparation.md) · [Features PREP](../2026-12-07/reports/084327-005863-question-features-preparation.md) · [Plan](plans/offline-continuation.md).
 
 **Latest checks:** full suite 1,208 PASS; targeted QA 114 PASS; doc layout 17 PASS; static render review and agent config check PASS. Data coverage remains 70 train IDs; unresolved DATA inputs and provider evidence are recorded below. The next model task remains gated by appropriate data/labels and its protocol.
@@ -168,6 +170,7 @@ Cập nhật ngay sau mỗi kết quả mới, gồm PARTIAL/FAIL/BLOCKED. [Prog
 | Task ID | Tuần | Trạng thái | Bằng chứng / phần còn |
 |---|---|---|---|
 | GIT-05 |02|DONE — PR#7/merge2aee1fd|61files/1094PASS;main đồngbộ, continuationlocal |
+| GIT-06 |02/03|DONE — PR#8/merge31e5c78|41files/1208PASS;main=origin/main;GitHub không báo CI checks. [report](../2026-12-07/reports/102057-247763-git-pr-merge-closeout.md) |
 | GIT-04 |02|DONE — PR#6 / merge d10e350|Đã push/merge batch train40 và tracking; [report](../2026-12-06/reports/101509-795851-git-train40-publish-merge.md) |
 | PROGRESS-CHECK |02|DONE — 06/12/2026|Đối soát artifact/hash; sửa 3 mục trạng thái lỗi thời; [report](../2026-12-06/reports/100516-850331-progress-next-task-check.md) |
 | GIT-03 | Chung | DONE | PR#5merged bằngThanh-xyz,mainafc3412 |
@@ -201,4 +204,4 @@ Cập nhật ngay sau mỗi kết quả mới, gồm PARTIAL/FAIL/BLOCKED. [Prog
 
 [Plan model](plans/free-model-integration.md), [pilot](plans/groq-pilot.md), [grader checklist](checklists/grader-pilot-checklist.md). LocalQwen2.5:3B→Groq20B→Groq120B;OpenRouterfreeopt-inriêng,khôngsilentfallback. Billedfeeunknown/null,publicmodeledcostbáoriêng. Task/checkpointcũở[history](history/next-steps-before-layout-2026-12-05.md);khôngdùngTODOcũ làmhiệntrạng.
 
-PR#7 đã merge guard/grader/launcher/provider-evidence vào main2aee1fd; postmergecheckpoint vàcontinuation mới hiệnlocal. [Publication](../2026-12-06/reports/215104-494415-git-admission-evidence-publish.md).
+PR#8 đã merge simulator/features PREP và tiến độ train70 vào `main` tại `31e5c78`; working tree sạch tại thời điểm xác minh. [GIT-06 Publication](../2026-12-07/reports/102057-247763-git-pr-merge-closeout.md).

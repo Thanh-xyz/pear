@@ -1,6 +1,6 @@
 # Tài liệu project
 
-**Đang tiếp tục:** [offline continuation](templates/plans/offline-continuation.md), DATA reconciliation → router simulator → features PREP, chưahuấnluyện.
+**Tiến độ hiện hành:** DATA reconciliation, router simulator và question features đã hoàn tất trong phạm vi PREP; chưa huấn luyện router hoặc chạy heldout.
 
 
 **Bàn giao mới nhất:** [Train70 qualitative examples](2026-12-07/reports/082648-380944-train70-qualitative-examples.md) — DONE21ví dụ,Notebook37/1.139tests/QA/visual đạt; chưa đến huấn luyện router.
@@ -8,7 +8,7 @@
 
 **Bàn giao mới nhất:** [Train70 diagnostic — DONE có phạm vi](2026-12-07/reports/081736-971191-train70-routing-diagnostic-closeout.md);70train/69nhóm/210responses,Notebook36/QA/hash/visual đạt. EDA tổng thể PARTIAL; provider attestation vẫn BLOCKED_EXTERNAL_EVIDENCE.
 
-**Publication mới nhất:** [GIT-05](2026-12-06/reports/215104-494415-git-admission-evidence-publish.md), DONE PR#7/merge2aee1fd;61files,1094testsPASS.
+**Publication mới nhất:** [GIT-06](2026-12-07/reports/102057-247763-git-pr-merge-closeout.md), DONE PR#8/merge`31e5c78`; 41 files, 1.208 tests PASS; GitHub báo không có CI checks.
 
 **Kết quả mới nhất:** [PROVIDER-EVIDENCE](2026-12-06/reports/205920-193858-provider-evidence-probe.md) — 2GET/2×200, catalog/digest đã pin; generation0. Không nhận rate/resetheaders, NEXT32 còn BLOCKED_EXTERNAL_EVIDENCE; Notebook35/QA đạt, billed/quota unknown.
 
@@ -25,7 +25,7 @@
 
 Mở [docs/templates/README.md](templates/README.md) để xem kế hoạch, [tiến độ](templates/progress.md), [nhiệm vụ](templates/next-steps.md), [kế hoạch tổng thể](templates/project.md) và [tám tuần](templates/weeks/). **Mỗi khi có kết quả mới phải cập nhật templates ngay**, kể cả kết quả một phần/lỗi/bị chặn; không đợi cuối phiên.
 
-**Publication hiện hành:** [GIT-04](2026-12-06/reports/101509-795851-git-train40-publish-merge.md) — DONE, PR#6/merge`d10e350`; guard sau merge đã kiểm offline, còn local.
+**Publication hiện hành:** [GIT-06](2026-12-07/reports/102057-247763-git-pr-merge-closeout.md) — PR#8 đã merge vào `main`; local `main` đồng bộ `origin/main` ở `31e5c78`.
 
 **Bàn giao guard trước packet:** [FULL-RESPONSE-AUX-GUARD/PREP](2026-12-06/reports/101744-973699-auxiliary-http-guard-prep.md) DONEoffline;831tests/Notebook28/CLI3probes/hash833/visualPASS. Task tiếp `FULL-RESPONSE-BUDGET/NEXT`, chưa launch.
 

@@ -27,6 +27,8 @@
 <!-- GIT05-BEGIN -->
 **GIT-05 — DONE:** [PR#7](https://github.com/Thanh-xyz/pear/pull/7) MERGED bằngThanh-xyz lúc22:04:32VN, merge`2aee1fd14076b74faf5cda3ae6be4618407a26ed`. Published61files/contentf7633ff/head3f878f1; exactheadguard, khôngforce/adminbypass. GitHub0checks, khôngtuyênCIPASS. Localmain đãfastforward/sạch trướccontinuation,91testedcodehashes giữnguyên.
 
+**GIT-06 — DONE:** [PR#8](https://github.com/Thanh-xyz/pear/pull/8) MERGED 07/12/2026, merge `31e5c784f6a710f40f14d6ab34ac65168d8de38f`; 41 files. GitHub không báo CI checks. [Report](../../2026-12-07/reports/102057-247763-git-pr-merge-closeout.md).
+
 **Kiểm chứng:** full1094PASS/9,86s; fixturefresh-export69PASS/1optionalSKIP (local70PASS); QA findingHIGH đãđóng bằngcoordinatorcode/hash+testevidence, independentfinalreview unavailable đãghi rõ.2853protected0drift;secret/index/link/diffPASS; ignoreddata/.env khôngpublish. Providerattestation vẫnblocked, khônginference mới. Tiếp EDA-01-ROUTING/TRAIN70-DIAGNOSTIC offline. [Report](../../2026-12-06/reports/215104-494415-git-admission-evidence-publish.md) · [Plan](../plans/git-admission-evidence-publication.md).
 <!-- GIT05-END -->
 
