@@ -1,0 +1,15 @@
+# Tiếp tục liên tục: DATA reconciliation → simulator → features
+
+Tuần01/03; chỉlocal theo yêu cầu người dùng07/12. Không API/modelcalls/fit/heldoutanalysis hoặc Git ghi. Không lặp diagnostic70/qualitative21 đã đóng, không thay đổi nhãn/gold/dataset. Provider attestation vẫnblocked; không lặpmetadata đểthayproof.
+
+## Các task và ownership
+
+1. `DATA-OPEN-ITEMS/RECONCILE`, tuần01: data_engineer read-only rà latestV2/review/provenance/dispositions để xác định chính xác phần DATA-02-IR và DATA-05 còn mở. Chỉ ghi reconciliation.json trong artifact được giao. Không mở lại các ca quarantine thiếuevidence; không tự chọn8MATHIDs chưađịnhdanh. Root cập nhật tracking và trạng thái thật, không chứng nhận humanreviewscope chưapin.
+2. `ROUTER-01/INTERFACE-SIMULATOR-PREP`, tuần03: worker theo instructions model_engineer owns `src/routers/__init__.py`,`src/routers/base.py`,`eval/__init__.py`,`eval/simulate.py`,`tests/test_router_simulation.py`. Interface chuẩnweek03, P(correct) từngtier độc lập, khôngnormalize tổng1; cheapestP>=tau, fallbackPro. ConstantRouter dùngpolicyfixed vàkhôngsuytau0onehotlàalwaysPro. Simulator tra đúngID/tier trong reviewed widejoin, giữ fullscope/unknown/missingtelemetry; đo overhead thật từngcâu riêngpredict+dispatch bằngperf_counter (không gánbatchmean làmquantiles), tách loggedmodelreplay và measuredrouter overhead. Nooverhead chưađo phảiunknown; loglatencycollection khôngdeploymentlatency. Synthetictests meaningful và train70 AlwaysPro exact B2/replayparity, train70 chỉdevelopmentdiagnostic, khôngheldoutbaseline. No fitting router.
+3. `ROUTER-01/FEATURES-PREP`, tuần03: root owns `src/features.py`,`scripts/audit_question_features.py`,`tests/test_question_features.py`. Pandas features chỉtừquestiontext:Unicodechar/whitespaceunitcounts(khôngnative tokens), decimaldigits, LaTeXcommands/powers/keywordflags, actualline-startA–Doptions, sentencecount heuristic. No source/gold/labels fedtoextractor. Mọi keyword/rule làspec chưađược tune từval/test. Dùng70traintext đểaudit/reproduce, không mở rộngoutputheldout.
+
+Notebook analyst owns `notebooks/38_router_simulator_preparation.ipynb` và `notebooks/39_question_features_preparation.ipynb`, chỉauthor sauAPIchốt; root execute clean kernels tuần tự vàvisualQA. QA reviewer read-only kiểm source/syntheticfixtures/actualaudit/savedoutputs saufreeze; mỗifilemộtwriter, khôngsubagenttầngcon. Mọiagent đọcAGENTS/WORKFLOW/AGENT_TEAM/templates/week đượcgiao và formsagenttask/result, trảtemplates_delta ngay. Root làwriterduynhất tracking/report/index.
+
+## Trình tự và nghiệm thu
+
+Rà DATA song song với code độc lập. Mỗi kết quả cập nhật templates ngay. Sourcefreeze→targeted/fullsuite phù hợp→actualguardedCLI→Notebook cleanRunAll/savedoutputs→independentQA/visual/hash/link/diff/readback. Report mỗi task qua src.reporting.new_report_run. Đóng PREP chỉkhi chứngcứ đạt; code/testpass không thay heldoutbenchmark hoặc huấnluyệnrouter. Còn thiếuevidence/ID phảiđánhBLOCKED rõ, tiếp taskkhác khảthi. Khôngchạy daemon; khônghứa tiếp tục khi runtime kếtthúc.

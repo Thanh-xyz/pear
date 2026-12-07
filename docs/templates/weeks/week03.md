@@ -1,6 +1,13 @@
 # Tuần 3 (07/12 – 13/12): Khung đánh giá offline + Router cổ điển (R1–R3)
 
-> **Trạng thái:** TODO — đây là kế hoạch mục tiêu, chưa có bằng chứng thực thi mốc tuần này. Sau mỗi kết quả mới phải cập nhật [progress](../progress.md), [task](../next-steps.md) và checklist liên quan ngay; subagent trả templates_delta. Lịch đã qua không đồng nghĩa hoàn thành.
+<!-- CONTINUOUS-BEGIN -->
+**ROUTER-01 interface/simulator PREP và FEATURES-PREP — DONE trong phạm vi, 07/12/2026.** Đã kiểm trên 70 train IDs / 69 groups; Notebook38 clean 6/0/9 tables, Notebook39 7/0/7 tables; full suite 1.208 PASS; targeted QA 114 PASS; doc layout 17 PASS. Static render review đạt. Không fit/tune router, không đọc val/test, không có heldout metrics. Coverage giữ 70/2.008 train; provider attestation BLOCKED_EXTERNAL_EVIDENCE.
+
+[Simulator report](../../2026-12-07/reports/084327-005618-router-simulator-preparation.md) · [Features report](../../2026-12-07/reports/084327-005863-question-features-preparation.md) · [Plan](../plans/offline-continuation.md).
+<!-- CONTINUOUS-END -->
+
+
+> **Trạng thái:** IN_PROGRESS cho tuần03. Hai checkpoint PREP đã đạt trong phạm vi interface/simulator và question features; R1/R2/R3, Pareto và heldout còn TODO. Xem [progress](../progress.md), [task](../next-steps.md) và hai report ở khối đầu.
 
 **Mục tiêu:** một bộ mô phỏng (simulator) đánh giá router bất kỳ chỉ từ log; 3 router đầu tiên; đồ thị Pareto v1.
 
@@ -21,7 +28,7 @@ eval/plots.py              # Pareto, latency
 
 ## Ngày 1 (T2 07/12): Interface + simulator
 
-- [ ] `src/routers/base.py`:
+- [x] `src/routers/base.py`: interface/P(correct) per tier và policy route có tests.
   ```python
   class Router:
       def fit(self, train_rows): ...
@@ -29,13 +36,13 @@ eval/plots.py              # Pareto, latency
       def route(self, questions, threshold) -> list[int]  # tầng được chọn
   ```
   Quy ước route mặc định: chọn **tầng rẻ nhất** có P(đúng) ≥ τ, không có thì chọn Pro.
-- [ ] `eval/simulate.py`: nhận router + danh sách τ, rồi với mỗi τ tra log để lấy `correct/cost/latency` của tầng được chọn. Latency cộng thêm thời gian chạy router (đo thật).
+- [x] `eval/simulate.py`: replay chọn tier, completeness và per-question measured overhead đã có; khớp B2 trên train70.
   Output: DataFrame (τ, acc, cost, p50, p95, %tier0/1/2).
-- [ ] Kiểm tra simulator: router "luôn Pro" phải cho đúng số liệu B2 của tuần 2.
+- [x] Kiểm tra simulator: policy ConstantPro khớp B2 tại τ=0/0,5/1 trên train70; đây là development replay.
 
 ## Ngày 2 (T3 08/12): R1 Rule-based
 
-- [ ] `src/features.py`: độ dài (ký tự, token), số chữ số, số ký hiệu LaTeX (`\frac`, `^`, `\sqrt`, `\int`...), có phương án A–D không, từ khóa ("chứng minh", "cực trị", "tích phân", "logarit", "xác suất", "tổ hợp", "số phức", "hình chóp"...), số câu.
+- [x] `src/features.py`: 22 fixed question-text fields đã trích và QA trên train70; char/whitespace counts không phải native token count.
 - [ ] R1: luật if-else viết tay dựa trên EDA tuần 2, tinh chỉnh trên **train** (không nhìn val/test).
 - [ ] Thêm R1-tree: Decision Tree depth ≤ 4 trên các feature trên. Luật dễ giải thích, hữu ích cho báo cáo.
 

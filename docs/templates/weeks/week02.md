@@ -1,16 +1,33 @@
 # Tuần 2 (30/11 – 06/12): Chạy 3 tầng → Tạo nhãn → Baseline
 
+<!-- QUALITATIVE-BEGIN -->
+**EDA-01-ROUTING/QUALITATIVE — DONE trong phạm vi 21 ví dụ, 07/12/2026.** Seed42 chọn tối đa10/nhãn từ70train: 10 nhãn0 / 10 nhãn1 / 1 nhãn2; nhãn3 chưa quan sát. Nguồn MATH6 / ViGSM5 / ViMath4 / VNHSGE6. Packet ban đầu21not_reviewed; ledger riêng ghi21assistant_observed sau khi đọc thực toàn văn, cóID/casehash/questionhash/excerpt/notes. Không có quyết định chấm đáp án mới hoặc đổi gold/nhãn.
+
+**Kiểm chứng:** fullsuite **1.139 PASS / 11,15s**, gồm20tests mới; shared/CLI audit +4CSV khớp dưới network deny. Notebook37 clean Run All **7code / 0errors / 5bảng / 21cards / 1,699s**, kernel đã shutdown. QA độc lập tái dựng selection và kiểm21notes,30upstreampins+3codepins,5savedtables/21cards;0finding. Đã xem11Chrome renders, đủ21cards/5bảng/49tagrows; 2.905protectedfiles +84existingPythonfiles và3newcodefiles không lệch hash. Driver notebook ban đầu trỏ sai basename trước khi mở kernel, đã sửa/chạy đạt và giữ trace; không lặp tests/kernel sau prose.
+
+**Giới hạn:** chỉ quan sát đặc trưng câu hỏi trên mẫu train có sẵn; tag có thể chồng lặp, không chứng nhận feature dự đoán nhãn hoặc accuracy toàn bộ. Coverage vẫn70train, còn1.938train/493val/494test; EDA tổng thể PARTIAL, baseline heldout chưa có, provider attestation **BLOCKED_EXTERNAL_EVIDENCE**. Qwen2.5:3B là tầng suy luận local; chưa huấn luyện hoặc có trọng số mới.0API/generation/training mới; chỉ local, chưa stage/commit/push/merge.
+
+[Report](../../2026-12-07/reports/082648-380944-train70-qualitative-examples.md) · [Notebook37](../../../notebooks/37_train70_qualitative_examples.ipynb) · [Audit](../../../data/processed/audits/2026-12-07/082648-380944-train70-qualitative-examples/analysis/audit.json) · [QA](../../../data/processed/audits/2026-12-07/082648-380944-train70-qualitative-examples/agent-qa-final.json) · [Verification](../../../data/processed/audits/2026-12-07/082648-380944-train70-qualitative-examples/verification.json) · [Plan](../plans/train70-qualitative.md).
+
+**Kiểm cuối PASS:** 191 Markdown / 40 notebooks không thiếu local link; tracked/new-file diff check đạt. Đã đọc lại9file bàn giao/tracking/index;20file kiểm prefix credential đã biết không finding. Hash code/notebook/packet/ledger giữ nguyên; không rerun tests/kernel sau prose.
+<!-- QUALITATIVE-END -->
+
+
+<!-- TRAIN70-EDA-BEGIN -->
+**EDA-01-ROUTING/TRAIN70-DIAGNOSTIC — DONE trong phạm vi train70, nghiệm thu 07/12/2026.** Audit + 11 CSV và Notebook36 đã chốt: 70 train IDs / 69 nhóm / 210 responses; nguồn 18/18/17/17, nhãn 0:35 / 1:34 / 2:1. Local/Flash/Pro đúng 35/67/68 trên 70; có 2/70 câu local đúng nhưng Pro sai. Giữ riêng 21 response findings / 17 IDs kế thừa với 0 finding QA mới.
+
+**Kiểm chứng:** tái sử dụng bằng chứng đã pin: 25 targeted tests PASS, Notebook36 clean Run All 7 code / 0 lỗi / 12 bảng / 4 hình. Phiên này QA độc lập kiểm 50 hash, 12 bảng và 4 PNG khớp; đã xem 7 Chrome renders phủ đủ bảng và 48 dòng token summary. Fullsuite **1.118 PASS / 1 FAIL** do thiếu README ngày mới; đã sửa mục lục và recheck **17tests tài liệu PASS / 0,16s**, giữ trace, không báo một lượt fullsuite green. 2.873 protected files + 91 code/config/test cũ + 3 file EDA mới và audit/11 CSV không lệch hash. Kiểm 189 Markdown / 39 notebooks không thiếu local link; diff và đọc lại bàn giao PASS. Source/tests/Notebook36 không đổi trong phiên; không rerun kernel/collection.
+
+**Phần còn:** EDA tổng thể PARTIAL; coverage 70/2.008 train (3,49%), còn 1.938 train / 493 val / 494 test. Baseline heldout và production labels chưa có; provider attestation vẫn **BLOCKED_EXTERNAL_EVIDENCE**. Cloud cost chỉ là ước tính trong log, billed/hardware unknown; latency gồm limiter/counting/retries. Bước tiếp ở next-steps; không lặp diagnostic đã chốt. Chỉ local, 0 API/generation mới, chưa stage/commit/push/merge.
+
+[Report](../../2026-12-07/reports/081736-971191-train70-routing-diagnostic-closeout.md) · [Notebook36](../../../notebooks/36_train70_routing_diagnostic.ipynb) · [Audit](../../../data/processed/audits/2026-12-06/220547-652230-train70-routing-diagnostic/analysis/audit.json) · [QA](../../../data/processed/audits/2026-12-06/220547-652230-train70-routing-diagnostic/agent-qa-resume-final.json) · [Verification](../../../data/processed/audits/2026-12-07/081736-971191-train70-routing-diagnostic-closeout/verification.json) · [Plan](../plans/train70-routing-diagnostic.md).
+<!-- TRAIN70-EDA-END -->
+
+
 <!-- GIT05-BEGIN -->
-**GIT-05 — IN_PROGRESS:** người dùng đã cho phép push+merge batch sauPR#6 rồi tiếp tục. Đã xác minh Thanh-xyz/ADMIN/origin Thanh-xyz/pear/defaultmain/0PRmở; đang kiểm QA/hash/index/secrets trước commit. Không inference mới; PROVIDER-ATTESTATION vẫn blocked. [Report](../../2026-12-06/reports/215104-494415-git-admission-evidence-publish.md) · [Plan](../plans/git-admission-evidence-publication.md).
-**QA publication NEEDS_FIX:** launcher tests phụ thuộc ignored packet-v4, checkout mới thiếu artifact. Đã giao writer sửa fixture tự chứa và optional real-evidence integration; khôngforce-add data. Sau sửa phải chạy targeted/fullsuite; chưa push/merge.
-**Continuation scope PARTIAL verified:** sau merge có thể làm `EDA-01-ROUTING/TRAIN70-DIAGNOSTIC` trên210rawresponses/70reviewedtrain; source×tier accuracy/latency vàsource×label/token-length còn chưa trình bày. Khôngđổi nhãn, khôngheldout/generalizationclaim; chờ scopeartifact trước triển khai. Fixture writer đang tạo synthetic dependencies từ production builders, khôngđổi runtime.
-**Publication QA snapshot:**61candidatefiles,0credentialpattern/0accidentalpath;8notebooks saved0errors.1HIGHfixturedependency đang sửa; khôngblockers khác trongreview scope. QAartifact đã giữ, publication vẫn unchecked.
-**Postmerge scope READY (chưa thực thi):**70train/69groups,source18/18/17/17,18raw+reviewpins/210physicalrecords cótelemetry; EDA diagnostic có thể tiến hành sau merge, khôngcanonicalexport/heldout/API. Scopeartifact đãpin; providerproof vẫnblocked.
-**Fixture targeted checkpoint PASS70/2,66s:**68tests+CLI không còn phụ thuộc packet-v4 local; realpacket integration optional. Dùng productionbuilders/validate_pins thật. Fixturefailđầu do review.jsonl bị xem orphanraw đãsửa vàgiữtrace; chờtemp export khôngdata + QA recheck/fullsuite.
-**Fixture fix DONE:** local70PASS/2,51s; export55files khôngdata69PASS/1optionalSKIP/2,53s; testSHA3ae0f32. Hai fixturefailđãgiữtrace/sửa khôngnớigate. Fulltestcommand đầu resolve symlink sang systemPython thiếupytest (chưa test); đã đổi đúng đường dẫn .venv, đang chạy fullsuite.
-**Fullsuite PASS1094/9,86s** sau fixturefix; khôngruntimecode/oldnotebookkernel rerun. Đang final QA/readiness trước branch/commit/push.
-**Readiness PASS:**61files/2853protected0drift,0secretpattern/forbiddenpath/missinglink,diffPASS. Coordinator exactfile+SHA recheck đóngfixturefinding saufull1094PASS/freshexport. Reviewer không có filesystem/exec trong lượt final, nên **không tuyên independent finalQA PASS**; initialQA và giới hạn được giữ. Branch codex/response-admission-evidence; chuẩn bị commit/push.
-**Push/PR DONE:** contentcommit`f7633ff` đãpush, [PR#7](https://github.com/Thanh-xyz/pear/pull/7) OPEN/base main; GitHub0checks khôngphảiCIPASS. Đọcđầu mergeabilityUNKNOWN, sẽđọc lại exacthead trướcmerge; chưamerge ởcheckpointnày.
+**GIT-05 — DONE:** [PR#7](https://github.com/Thanh-xyz/pear/pull/7) MERGED bằngThanh-xyz lúc22:04:32VN, merge`2aee1fd14076b74faf5cda3ae6be4618407a26ed`. Published61files/contentf7633ff/head3f878f1; exactheadguard, khôngforce/adminbypass. GitHub0checks, khôngtuyênCIPASS. Localmain đãfastforward/sạch trướccontinuation,91testedcodehashes giữnguyên.
+
+**Kiểm chứng:** full1094PASS/9,86s; fixturefresh-export69PASS/1optionalSKIP (local70PASS); QA findingHIGH đãđóng bằngcoordinatorcode/hash+testevidence, independentfinalreview unavailable đãghi rõ.2853protected0drift;secret/index/link/diffPASS; ignoreddata/.env khôngpublish. Providerattestation vẫnblocked, khônginference mới. Tiếp EDA-01-ROUTING/TRAIN70-DIAGNOSTIC offline. [Report](../../2026-12-06/reports/215104-494415-git-admission-evidence-publish.md) · [Plan](../plans/git-admission-evidence-publication.md).
 <!-- GIT05-END -->
 
 
@@ -241,11 +258,13 @@ V2-preparation initial harness FAIL đã recovery: giữ failure artifact; Flash
 
 `notebooks/01_eda.ipynb`:
 - [x] EDA-01-STRUCTURE: nguồn/split/answer-type/MATH-level, độ dài train, group integrity; 8 bảng/3 hình từ dữ liệu thật, external clean RunAll/visual QA/504tests PASS. Đây chỉ là EDA cấu trúc, không thay năm tiêu chí EDA routing bên dưới.
+- [x] `EDA-01-ROUTING/TRAIN70-DIAGNOSTIC`: scope70train/69groups/210responses; audit+11CSV/12savedtables/4figures, QA/hash/visual và documentation recovery đạt. [Bàn giao](../../2026-12-07/reports/081736-971191-train70-routing-diagnostic-closeout.md). Đây là diagnostic có phạm vi, không thay các tiêu chí fullcoverage bên dưới.
+- [x] `EDA-01-ROUTING/QUALITATIVE`: đã đọc21ví dụ train (10/10/1; nhãn3n0), ghi question-only observations cóID/hash/excerpt; Notebook37/1.139tests/QA/visual đạt. [Report](../../2026-12-07/reports/082648-380944-train70-qualitative-examples.md); không thay tiêu chí10mỗi nhãn trênfullcoverage.
 - [ ] Accuracy, chi phí và latency trung bình của từng tầng theo từng nguồn (bảng + bar chart).
 - [ ] Phân bố nhãn 0/1/2/3 theo nguồn (stacked bar). Kỳ vọng: ViMathQA chủ yếu nhãn 0, MATH L5 chủ yếu nhãn 2–3.
 - [ ] Quan hệ độ dài câu hỏi với nhãn; quan hệ MATH level với nhãn.
 - [ ] Phân bố số output token theo tầng (Pro có thinking nên tốn hơn nhiều?).
-- [ ] Xem tay 10 câu mỗi nhãn để hiểu cảm tính "câu khó" trông như thế nào. Ý tưởng feature cho R1.
+- [ ] Xem tay 10 câu mỗi nhãn để hiểu cảm tính "câu khó" trông như thế nào. Ý tưởng feature cho R1. Scopedtrain70 đã đọc10/10/1/0 tại Notebook37; thiếu nhãn2/3 để đạt đủ10mỗi nhãn, không tạo mẫu giả.
 
 ## Ngày 5 (T6 04/12): Baseline + Oracle
 

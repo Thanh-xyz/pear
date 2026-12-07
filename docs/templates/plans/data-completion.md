@@ -1,5 +1,7 @@
 # Hoàn tất các task DATA còn mở
 
+**Đối soát hiện hành 07/12/2026:** V2 kỹ thuật đã đóng. `math-intermediate_algebra-1026` và `math-precalculus-627` thực tế thuộc `excluded.jsonl`, vắng dataset/quarantine; release handling DONE, source ambiguity chưa có evidence mới. Scope8MATHIDs còn thiếu, hồ sơ human review scope/ID/hash chưa pin; không yêu cầu rà lại toàn bộ và không lặp queue/replacement đã đóng. Các checkpoint modelpilot0/VNremaining phía dưới là lịch sử đã bị các bàn giao sau supersede. [Đối soát](../../2026-12-07/reports/084327-005290-data-open-items-reconciliation.md).
+
 <!-- CURRENT-ADJUDICATION-BEGIN -->
 **MODEL-01-GUARDS DONE phạm vi local — `160510-610925-model-run-guards`:** giới hạn request/retry/output-token/USD reservation và admission deadline, latency end-to-end, SDK retry=1 attempt, resume pin model/prompt/config đã triển khai. **410 tests PASS/3,36s**. **MODEL-01 PARTIAL:** smoke local PASS với đáp án39,128input/77output tokens,11,70s,1attempt; mới1/3tầng. Gemini paid smoke/pilot **BLOCKED chờ model thật + ngân sách USD**: Google đổi đích alias từ2026-12-01; không tự thay config. Pilot dataset0,labels0. [Notebook13](../../../notebooks/13_model_preflight_and_smoke.ipynb) clean-process IPython RunAll4code/0errors/0,927s,visualQA PASS;RunAll không gọi model. [Report](../../2026-12-02/reports/160510-610925-model-run-guards.md) · [Kế hoạch](model-pilot.md).
 
@@ -18,8 +20,8 @@ DATA-02/03/04/05-FOLLOWUP và DATA-COMPLETION,tuần1. Đây làview sống;V1 l
 | Registry /regroup /dedup /splitV2 | DONE |1.439uniqueIDs;101vào/102ra;497commonsplitchanges;leakage0 |
 | MATH quota/self-review | DONE |900selected,225/level;không phải human/independent certification |
 | Notebook12 /nativeverify /tests /visual | DONE |CleanIPythonKernel5/5cells,0errors;379testsPASS;visualQA PASS |
-|8targetedMATH | PENDING |Chưa cóIDlist,không tự chọn thay |
-| DATA-03/MATH1026/627 vàcaveat/quarantine | PARTIAL |Chờevidence mới;không ép gold hoặc giải bằng suy đoán |
+|8targetedMATH | BLOCKED_MISSING_IDS |8requested/0identified/0reviewed; không tự chọn thay |
+| DATA-03/MATH1026/627 | Release handling DONE; source ambiguity UNRESOLVED |V2 excluded, không thuộc selected/quarantine; chỉ mở lại khi có evidence mới |
 | DATA-COMPLETION tổng thể | PARTIAL — hồ sơ/case mở |Kỹ thuật V2 đã đóng;human review được người dùng xác nhận;scope chưa pin,8MATHID vàunresolved cases giữriêng.Không yêu cầu review lại toàn bộ |
 
 [Final report](../../2026-12-02/reports/151441-900989-data-registry-v2-handoff.md) · [Build](../../../data/processed/audits/2026-12-02/150506-226498-data-registry-v2/release-summary.json) · [Notebook12](../../../notebooks/12_data_registry_v2_release.ipynb) · [Tests](../../../data/processed/audits/2026-12-02/151129-489084-data-registry-v2-notebook-qa-recovery/tests-full.json) · [Next work](../next-steps.md).

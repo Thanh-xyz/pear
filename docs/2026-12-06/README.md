@@ -24,4 +24,8 @@ Kế hoạch và tiến độ nằm tại [templates](../templates/README.md), [
 
 - [205920-193858-provider-evidence-probe](reports/205920-193858-provider-evidence-probe.md):2GET/2×200metadata,0generation; catalog/digest verified,19rate/resetfieldsabsent,11primarysnapshots/QA/Notebook35; NEXT32BLOCKED_EXTERNAL_EVIDENCE.
 
-- [215104-494415-git-admission-evidence-publish](reports/215104-494415-git-admission-evidence-publish.md): GIT-05 publication đang thực hiện theo yêu cầu người dùng.
+- [215104-494415-git-admission-evidence-publish](reports/215104-494415-git-admission-evidence-publish.md): GIT-05 DONE PR#7/merge2aee1fd,61files/1094PASS; tiếp EDAoffline.
+
+- [220547-652230-train70-routing-diagnostic](reports/220547-652230-train70-routing-diagnostic.md): EDAtrain70diagnostic IN_PROGRESS offline sau merge.
+
+Bàn giao tiếp tục của train70 diagnostic được ghi ngày07/12 tại [report nghiệm thu](../2026-12-07/reports/081736-971191-train70-routing-diagnostic-closeout.md); không ghi đè checkpoint ngày06/12.

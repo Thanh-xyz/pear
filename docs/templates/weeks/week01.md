@@ -1,5 +1,12 @@
 # Tuần 1 (23/11 – 29/11): Hạ tầng & Dữ liệu
 
+<!-- CONTINUOUS-BEGIN -->
+**DATA-OPEN-ITEMS/RECONCILE — DONE có phạm vi, 07/12/2026.** Đã kiểm 18 evidence pins / 4 manifests; 2.995 rows / 2.932 groups; split 2.008/493/494, group cross-split 0. Hai MATH cases đã excluded trong release; 8 IDs còn thiếu, hồ sơ human scope/ID/hash chưa pin và source ambiguity vẫn unresolved. DATA overall PARTIAL. [Report](../../2026-12-07/reports/084327-005290-data-open-items-reconciliation.md) · [Plan](../plans/offline-continuation.md).
+
+Bước tiếp theo cho DATA chỉ mở khi có ID/evidence mới; không lặp queue/review đã đóng.
+<!-- CONTINUOUS-END -->
+
+
 <!-- FREE-INTEGRATION-BEGIN -->
 *Checkpointintegrationlịchsửtrướcpilot;trạngtháiGroq hiện hànhxem [tuần02](week02.md) và [progress](../progress.md).*
 **MODEL-01-FREE-INTEGRATION DONE — technical/config/setup scope**, `094318-106472-free-model-plan-integration` (05/12/2026). **Default: local Qwen2.5:3B → Groq GPT-OSS20B → Groq GPT-OSS120B**, Groq Billing Free/$0/CurrentPlan đã xác minh. Hai cloud native setup PASS39; reuse local evidence với fingerprintkhớp, không rerun. OpenRouterfree Lightning/Ultra nativePASS39, còn46/50lượtngày/balance0USD; profile opt-in riêng, không autođổi model. GPT key được userxácnhậngiữnguyên; credit2032.1078353USD của provider, nhưng403`client_not_allowed` chặnscript/SDK. **759testsPASS/6.06s;Notebook22 clean6code/0errors/6tables/visualPASS;dryrun30IDs/tier,labels0**, chưa datasetpilot. Public-list modeled cost tách billedfeeunknown; giữcácguard. Tuần01/02 vẫnPARTIAL, review24/multisource còn dở. [Plan](../plans/free-model-integration.md) · [Report](../../2026-12-05/reports/094318-106472-free-model-plan-integration.md).
@@ -160,7 +167,7 @@ Bàn giao DATA-01/04:322 test pass/2,24 giây;126 protected hash không đổi; 
 - [x] Kiểm bàn giao QA:331 test pass/2,09 giây,143 baseline hash giữ nguyên/5 thay đổi có chủ đích;link/hash/version/Git PASS.
 - [x] DATA-05 census input900ID:84 trước+816 mới đủ900 quyết định;899retained reviewed/0pending,3goldfix,1newquarantine;review độc lập/human chưa có.
 - [x] DATA-04 quota:release `153245-747204-data-task-completion` đạt MATH900/900,225 mỗi level;replacement đã giải/dịch/review riêng trước khi build.
-- [x] DATA-05-FOLLOWUP disposition:1026/627 tiếp tục quarantine cùng caveat;không tính gold đã xác nhận,không mở lại khi chưa có evidence mới.
+- [x] DATA-05-FOLLOWUP release disposition:1026/627 đã excluded khỏi V2, không thuộc selected/quarantine; source ambiguity chưa giải quyết, chỉ mở lại khi có evidence mới.
 - [x] DATA-05 batch28:7/level,4/topic,split10/9/9;28 gold khớp,3 NOTE/3 ID,0 sửa gold/content;registry163,version riêng verifyPASS,347 test vàNotebook06 cleanRunAll/visualQA PASS.
 - [ ] Review assistant độc lập DATA-02 chưa chốt;DATA-02/03 vẫn PARTIAL,không suy chất lượng toàn nguồn từ release/tests.
 

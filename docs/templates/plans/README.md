@@ -44,3 +44,9 @@ Plan dùng chung có vị trí cố định trong thư mục này. Trạng thái
 | [provider-evidence-probe](provider-evidence-probe.md) | PROVIDER-EVIDENCE — metadata DONE; real admission còn BLOCKED |
 
 | [git-admission-evidence-publication](git-admission-evidence-publication.md) | GIT-05 — user-authorized push/merge admission batch |
+
+| [train70-routing-diagnostic](train70-routing-diagnostic.md) | EDA observed train70, no heldout/productionlabels |
+
+| [train70-qualitative](train70-qualitative.md) | EDA-01-ROUTING/QUALITATIVE — DONE,21ví dụ có quan sát trên70train |
+
+| [offline-continuation](offline-continuation.md) | DATA reconciliation + router simulator/features PREP — IN_PROGRESS |

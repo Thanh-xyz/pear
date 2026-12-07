@@ -1,6 +1,14 @@
 # Tài liệu project
 
-**Publication đang thực hiện:** [GIT-05](2026-12-06/reports/215104-494415-git-admission-evidence-publish.md), user-authorized push/merge batch admission evidence; chưa merge.
+**Đang tiếp tục:** [offline continuation](templates/plans/offline-continuation.md), DATA reconciliation → router simulator → features PREP, chưahuấnluyện.
+
+
+**Bàn giao mới nhất:** [Train70 qualitative examples](2026-12-07/reports/082648-380944-train70-qualitative-examples.md) — DONE21ví dụ,Notebook37/1.139tests/QA/visual đạt; chưa đến huấn luyện router.
+
+
+**Bàn giao mới nhất:** [Train70 diagnostic — DONE có phạm vi](2026-12-07/reports/081736-971191-train70-routing-diagnostic-closeout.md);70train/69nhóm/210responses,Notebook36/QA/hash/visual đạt. EDA tổng thể PARTIAL; provider attestation vẫn BLOCKED_EXTERNAL_EVIDENCE.
+
+**Publication mới nhất:** [GIT-05](2026-12-06/reports/215104-494415-git-admission-evidence-publish.md), DONE PR#7/merge2aee1fd;61files,1094testsPASS.
 
 **Kết quả mới nhất:** [PROVIDER-EVIDENCE](2026-12-06/reports/205920-193858-provider-evidence-probe.md) — 2GET/2×200, catalog/digest đã pin; generation0. Không nhận rate/resetheaders, NEXT32 còn BLOCKED_EXTERNAL_EVIDENCE; Notebook35/QA đạt, billed/quota unknown.
 
@@ -27,6 +35,7 @@ Mở [docs/templates/README.md](templates/README.md) để xem kế hoạch, [ti
 
 | Ngày | Chỉ mục báo cáo |
 |---|---|
+| [2026-12-07](2026-12-07/README.md) | Nghiệm thu train70 routing diagnostic và đối soát tiến độ; không model/API mới |
 | [2026-11-29](2026-11-29/README.md) | Audit, snapshot, agent config và normalization đã thực hiện |
 | [2026-11-30](2026-11-30/README.md) | Review gold, QA dữ liệu, DATA release2.996/MATH900 và checkpoint đối soát review độc lập |
 | [2026-12-01](2026-12-01/README.md) | DATA-02: VNHSGE, adjudication và review questions-first ViMathQA; VN coverage complete |
