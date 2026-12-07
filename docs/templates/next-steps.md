@@ -1,16 +1,42 @@
 # Nhiệm vụ hiện hành
 
+<!-- CONTINUOUS-BEGIN -->
+**OFFLINE CONTINUATION — scoped tasks DONE, 07/12/2026.** DATA reconciliation, ROUTER interface/simulator PREP, and question-features PREP have current reports. The router and feature tasks are complete only within their preparation scope. No router has been fit or tuned, and heldout benchmarking has not started. Provider attestation remains blocked.
+
+[DATA reconciliation](../2026-12-07/reports/084327-005290-data-open-items-reconciliation.md) · [Simulator PREP](../2026-12-07/reports/084327-005618-router-simulator-preparation.md) · [Features PREP](../2026-12-07/reports/084327-005863-question-features-preparation.md) · [Plan](plans/offline-continuation.md).
+
+**Latest checks:** full suite 1,208 PASS; targeted QA 114 PASS; doc layout 17 PASS; static render review and agent config check PASS. Data coverage remains 70 train IDs; unresolved DATA inputs and provider evidence are recorded below. The next model task remains gated by appropriate data/labels and its protocol.
+<!-- CONTINUOUS-END -->
+
+
+<!-- QUALITATIVE-BEGIN -->
+**EDA-01-ROUTING/QUALITATIVE — DONE trong phạm vi 21 ví dụ, 07/12/2026.** Seed42 chọn tối đa10/nhãn từ70train: 10 nhãn0 / 10 nhãn1 / 1 nhãn2; nhãn3 chưa quan sát. Nguồn MATH6 / ViGSM5 / ViMath4 / VNHSGE6. Packet ban đầu21not_reviewed; ledger riêng ghi21assistant_observed sau khi đọc thực toàn văn, cóID/casehash/questionhash/excerpt/notes. Không có quyết định chấm đáp án mới hoặc đổi gold/nhãn.
+
+**Kiểm chứng:** fullsuite **1.139 PASS / 11,15s**, gồm20tests mới; shared/CLI audit +4CSV khớp dưới network deny. Notebook37 clean Run All **7code / 0errors / 5bảng / 21cards / 1,699s**, kernel đã shutdown. QA độc lập tái dựng selection và kiểm21notes,30upstreampins+3codepins,5savedtables/21cards;0finding. Đã xem11Chrome renders, đủ21cards/5bảng/49tagrows; 2.905protectedfiles +84existingPythonfiles và3newcodefiles không lệch hash. Driver notebook ban đầu trỏ sai basename trước khi mở kernel, đã sửa/chạy đạt và giữ trace; không lặp tests/kernel sau prose.
+
+**Giới hạn:** chỉ quan sát đặc trưng câu hỏi trên mẫu train có sẵn; tag có thể chồng lặp, không chứng nhận feature dự đoán nhãn hoặc accuracy toàn bộ. Coverage vẫn70train, còn1.938train/493val/494test; EDA tổng thể PARTIAL, baseline heldout chưa có, provider attestation **BLOCKED_EXTERNAL_EVIDENCE**. Qwen2.5:3B là tầng suy luận local; chưa huấn luyện hoặc có trọng số mới.0API/generation/training mới; chỉ local, chưa stage/commit/push/merge.
+
+[Report](../2026-12-07/reports/082648-380944-train70-qualitative-examples.md) · [Notebook37](../../notebooks/37_train70_qualitative_examples.ipynb) · [Audit](../../data/processed/audits/2026-12-07/082648-380944-train70-qualitative-examples/analysis/audit.json) · [QA](../../data/processed/audits/2026-12-07/082648-380944-train70-qualitative-examples/agent-qa-final.json) · [Verification](../../data/processed/audits/2026-12-07/082648-380944-train70-qualitative-examples/verification.json) · [Plan](plans/train70-qualitative.md).
+
+**Kiểm cuối PASS:** 191 Markdown / 40 notebooks không thiếu local link; tracked/new-file diff check đạt. Đã đọc lại9file bàn giao/tracking/index;20file kiểm prefix credential đã biết không finding. Hash code/notebook/packet/ledger giữ nguyên; không rerun tests/kernel sau prose.
+<!-- QUALITATIVE-END -->
+
+
+<!-- TRAIN70-EDA-BEGIN -->
+**EDA-01-ROUTING/TRAIN70-DIAGNOSTIC — DONE trong phạm vi train70, nghiệm thu 07/12/2026.** Audit + 11 CSV và Notebook36 đã chốt: 70 train IDs / 69 nhóm / 210 responses; nguồn 18/18/17/17, nhãn 0:35 / 1:34 / 2:1. Local/Flash/Pro đúng 35/67/68 trên 70; có 2/70 câu local đúng nhưng Pro sai. Giữ riêng 21 response findings / 17 IDs kế thừa với 0 finding QA mới.
+
+**Kiểm chứng:** tái sử dụng bằng chứng đã pin: 25 targeted tests PASS, Notebook36 clean Run All 7 code / 0 lỗi / 12 bảng / 4 hình. Phiên này QA độc lập kiểm 50 hash, 12 bảng và 4 PNG khớp; đã xem 7 Chrome renders phủ đủ bảng và 48 dòng token summary. Fullsuite **1.118 PASS / 1 FAIL** do thiếu README ngày mới; đã sửa mục lục và recheck **17tests tài liệu PASS / 0,16s**, giữ trace, không báo một lượt fullsuite green. 2.873 protected files + 91 code/config/test cũ + 3 file EDA mới và audit/11 CSV không lệch hash. Kiểm 189 Markdown / 39 notebooks không thiếu local link; diff và đọc lại bàn giao PASS. Source/tests/Notebook36 không đổi trong phiên; không rerun kernel/collection.
+
+**Phần còn:** EDA tổng thể PARTIAL; coverage 70/2.008 train (3,49%), còn 1.938 train / 493 val / 494 test. Baseline heldout và production labels chưa có; provider attestation vẫn **BLOCKED_EXTERNAL_EVIDENCE**. Cloud cost chỉ là ước tính trong log, billed/hardware unknown; latency gồm limiter/counting/retries. Bước tiếp ở next-steps; không lặp diagnostic đã chốt. Chỉ local, 0 API/generation mới, chưa stage/commit/push/merge.
+
+[Report](../2026-12-07/reports/081736-971191-train70-routing-diagnostic-closeout.md) · [Notebook36](../../notebooks/36_train70_routing_diagnostic.ipynb) · [Audit](../../data/processed/audits/2026-12-06/220547-652230-train70-routing-diagnostic/analysis/audit.json) · [QA](../../data/processed/audits/2026-12-06/220547-652230-train70-routing-diagnostic/agent-qa-resume-final.json) · [Verification](../../data/processed/audits/2026-12-07/081736-971191-train70-routing-diagnostic-closeout/verification.json) · [Plan](plans/train70-routing-diagnostic.md).
+<!-- TRAIN70-EDA-END -->
+
+
 <!-- GIT05-BEGIN -->
-**GIT-05 — IN_PROGRESS:** người dùng đã cho phép push+merge batch sauPR#6 rồi tiếp tục. Đã xác minh Thanh-xyz/ADMIN/origin Thanh-xyz/pear/defaultmain/0PRmở; đang kiểm QA/hash/index/secrets trước commit. Không inference mới; PROVIDER-ATTESTATION vẫn blocked. [Report](../2026-12-06/reports/215104-494415-git-admission-evidence-publish.md) · [Plan](plans/git-admission-evidence-publication.md).
-**QA publication NEEDS_FIX:** launcher tests phụ thuộc ignored packet-v4, checkout mới thiếu artifact. Đã giao writer sửa fixture tự chứa và optional real-evidence integration; khôngforce-add data. Sau sửa phải chạy targeted/fullsuite; chưa push/merge.
-**Continuation scope PARTIAL verified:** sau merge có thể làm `EDA-01-ROUTING/TRAIN70-DIAGNOSTIC` trên210rawresponses/70reviewedtrain; source×tier accuracy/latency vàsource×label/token-length còn chưa trình bày. Khôngđổi nhãn, khôngheldout/generalizationclaim; chờ scopeartifact trước triển khai. Fixture writer đang tạo synthetic dependencies từ production builders, khôngđổi runtime.
-**Publication QA snapshot:**61candidatefiles,0credentialpattern/0accidentalpath;8notebooks saved0errors.1HIGHfixturedependency đang sửa; khôngblockers khác trongreview scope. QAartifact đã giữ, publication vẫn unchecked.
-**Postmerge scope READY (chưa thực thi):**70train/69groups,source18/18/17/17,18raw+reviewpins/210physicalrecords cótelemetry; EDA diagnostic có thể tiến hành sau merge, khôngcanonicalexport/heldout/API. Scopeartifact đãpin; providerproof vẫnblocked.
-**Fixture targeted checkpoint PASS70/2,66s:**68tests+CLI không còn phụ thuộc packet-v4 local; realpacket integration optional. Dùng productionbuilders/validate_pins thật. Fixturefailđầu do review.jsonl bị xem orphanraw đãsửa vàgiữtrace; chờtemp export khôngdata + QA recheck/fullsuite.
-**Fixture fix DONE:** local70PASS/2,51s; export55files khôngdata69PASS/1optionalSKIP/2,53s; testSHA3ae0f32. Hai fixturefailđãgiữtrace/sửa khôngnớigate. Fulltestcommand đầu resolve symlink sang systemPython thiếupytest (chưa test); đã đổi đúng đường dẫn .venv, đang chạy fullsuite.
-**Fullsuite PASS1094/9,86s** sau fixturefix; khôngruntimecode/oldnotebookkernel rerun. Đang final QA/readiness trước branch/commit/push.
-**Readiness PASS:**61files/2853protected0drift,0secretpattern/forbiddenpath/missinglink,diffPASS. Coordinator exactfile+SHA recheck đóngfixturefinding saufull1094PASS/freshexport. Reviewer không có filesystem/exec trong lượt final, nên **không tuyên independent finalQA PASS**; initialQA và giới hạn được giữ. Branch codex/response-admission-evidence; chuẩn bị commit/push.
-**Push/PR DONE:** contentcommit`f7633ff` đãpush, [PR#7](https://github.com/Thanh-xyz/pear/pull/7) OPEN/base main; GitHub0checks khôngphảiCIPASS. Đọcđầu mergeabilityUNKNOWN, sẽđọc lại exacthead trướcmerge; chưamerge ởcheckpointnày.
+**GIT-05 — DONE:** [PR#7](https://github.com/Thanh-xyz/pear/pull/7) MERGED bằngThanh-xyz lúc22:04:32VN, merge`2aee1fd14076b74faf5cda3ae6be4618407a26ed`. Published61files/contentf7633ff/head3f878f1; exactheadguard, khôngforce/adminbypass. GitHub0checks, khôngtuyênCIPASS. Localmain đãfastforward/sạch trướccontinuation,91testedcodehashes giữnguyên.
+
+**Kiểm chứng:** full1094PASS/9,86s; fixturefresh-export69PASS/1optionalSKIP (local70PASS); QA findingHIGH đãđóng bằngcoordinatorcode/hash+testevidence, independentfinalreview unavailable đãghi rõ.2853protected0drift;secret/index/link/diffPASS; ignoreddata/.env khôngpublish. Providerattestation vẫnblocked, khônginference mới. Tiếp EDA-01-ROUTING/TRAIN70-DIAGNOSTIC offline. [Report](../2026-12-06/reports/215104-494415-git-admission-evidence-publish.md) · [Plan](plans/git-admission-evidence-publication.md).
 <!-- GIT05-END -->
 
 
@@ -134,13 +160,14 @@ Cập nhật ngay sau mỗi kết quả mới, gồm PARTIAL/FAIL/BLOCKED. [Prog
 
 1. **`FULL-RESPONSE-NEXT/ADMISSION-FIX/PROVIDER-ATTESTATION` — BLOCKED_EXTERNAL_EVIDENCE, ưu tiên1.** Metadata đã thu2GET/2×200, QA/Notebook35/19mockchecks đạt. Cần provider proof cho full native input/framing của đúng Responses payload trên cả2cloudmodels, exact current daily remaining/reset/pool và bounded concurrent org usage. Không lặp metadata/tokenizer/PREP để thay chứng cứ này; không coi UI usage trễ hoặc HF reference là Groq native proof. Reconcile2metadataHTTP đãspent trước futureadmission; không grant164+extras/reset. Metadata phải refresh theo contract mới khi proof đủ. [Report](../2026-12-06/reports/205920-193858-provider-evidence-probe.md).
 
-2. **`LABEL-01 → EDA-01-ROUTING → BASELINE-01`.** Current derived reviewed70READY giữ nhãn0:35/1:34/2:1; còn1938train/493val/494test, chưa productionlabels/fullcoverage/heldoutmetrics. Bảy parser cases unsupported cóID/hash/reason và semanticreview gốc; không ép unknown thành sai/nhãn3. Val/test không dùng chỉnh prompt/model/caps.
+2. **`LABEL-01 → EDA-01-ROUTING → BASELINE-01` — PARTIAL.** Train70 diagnostic và qualitative21 đã DONE; không chạy lại Notebook36/37 hoặc collection đã đóng. Khi có responses/labels mới được admission và review, mới mở rộng EDA theo coverage/source/split; không bù đủ10mẫu cho nhãn2/3 bằng mẫu giả hoặc heldout. Coverage vẫn70/2008train; còn1938train/493val/494test, chưa productionlabels/fullcoverage/heldoutmetrics. Bảy parser cases unsupported giữID/hash/reason và review gốc; không ép unknown thành sai/nhãn3. Val/test không dùng chỉnh prompt/model/caps.
 3. **DATA follow-up và router.** DATA-02-IR/DATA-05-FOLLOWUP giữ scope/ID/hash riêng, không lặp queue72/replacement review đã đóng. RouterR1/R2/R3 sau dữ liệu/nhãn/baseline phù hợp.
 
 ## Trạng thái task
 
 | Task ID | Tuần | Trạng thái | Bằng chứng / phần còn |
 |---|---|---|---|
+| GIT-05 |02|DONE — PR#7/merge2aee1fd|61files/1094PASS;main đồngbộ, continuationlocal |
 | GIT-04 |02|DONE — PR#6 / merge d10e350|Đã push/merge batch train40 và tracking; [report](../2026-12-06/reports/101509-795851-git-train40-publish-merge.md) |
 | PROGRESS-CHECK |02|DONE — 06/12/2026|Đối soát artifact/hash; sửa 3 mục trạng thái lỗi thời; [report](../2026-12-06/reports/100516-850331-progress-next-task-check.md) |
 | GIT-03 | Chung | DONE | PR#5merged bằngThanh-xyz,mainafc3412 |
@@ -158,13 +185,20 @@ Cập nhật ngay sau mỗi kết quả mới, gồm PARTIAL/FAIL/BLOCKED. [Prog
 | FULL-RESPONSE-RUN/NEXT32 |02|BLOCKED_BEFORE_DISPATCH|Launcherđãsửaoffline; chưarealquota admission,0API/claims; giữpacket32 |
 | LABEL-01-GRADER-FOLLOWUP |02|DONE — offline, 7unsupported giữ review|12records triaged:5automatic/7review_required;derived210/sharedjoin70/Notebook30PASS |
 | LABEL-01 |02|PARTIAL|Reviewed train70auditREADY;productionlabels/heldout chưa xuất |
-| EDA-01-ROUTING |02|TODO|Cần nhãnđủcoverage/source/split |
+| EDA-01-ROUTING |02|PARTIAL|Diagnostic train70 + qualitative21 DONE; nhãn đủ coverage/source/split còn thiếu |
+| EDA-01-ROUTING/TRAIN70-DIAGNOSTIC |02|DONE — offline train70|70IDs/69groups/210responses,audit+11CSV,Notebook36/QA/hash/visual đạt; [report](../2026-12-07/reports/081736-971191-train70-routing-diagnostic-closeout.md) |
+| EDA-01-ROUTING/QUALITATIVE |02|DONE — 21 ví dụ train|10/10/1/0;21question-onlyobservations,Notebook37/1.139tests/QA/visual/hash đạt; [report](../2026-12-07/reports/082648-380944-train70-qualitative-examples.md) |
+| DATA-OPEN-ITEMS/RECONCILE |01|DONE — scoped, QA PASS|18pins/2excludedcases/8IDs missing; hồsơhuman scopehashchưapin |
+| ROUTER-01/INTERFACE-SIMULATOR-PREP |03|DONE — scoped PREP|Notebook38 6/0/9 tables; B2 replay parity on 70 train; independent QA/static render PASS. No fitted router/heldout. [report](../2026-12-07/reports/084327-005618-router-simulator-preparation.md) |
+| ROUTER-01/FEATURES-PREP |03|DONE — scoped PREP|22 fixed text-only features; Notebook39 7/0/7 tables; 1,540-value independent QA/static render PASS. No predictive claim. [report](../2026-12-07/reports/084327-005863-question-features-preparation.md) |
 | BASELINE-01 |02|TODO|Cầnresponses/labelsheldout,theoprotocol |
 | ROUTER-01 |03+|TODO|R1/R2/R3,baseline vàlabels phù hợp |
-| DATA-02-IR / DATA-05-FOLLOWUP |01|PARTIAL — riêng|Hồsơscope/ID/hash vàMATHcases cònmở |
+| DATA-02-IR / DATA-05-FOLLOWUP |01|PARTIAL — input/evidence blocked|Thiếu8IDs/humanscopehash;2MATHcases đãexcluded,sourceambiguity giữ unresolved |
+
+**Yêu cầu Kaggle ghi nhận 07/12:** khi đến task huấn luyện, ưu tiên notebook `.ipynb` chạy Kaggle và export checkpoint để nạp local. Kế hoạch hiện dùng Qwen2.5:3B cho inference; phần train router R4/PhoBERT ở tuần04 chưa thực hiện. Không tạo weights hoặc chuyển sang fine-tune Qwen trong đợt EDA này.
 
 ## Quy tắc tiếp tục
 
 [Plan model](plans/free-model-integration.md), [pilot](plans/groq-pilot.md), [grader checklist](checklists/grader-pilot-checklist.md). LocalQwen2.5:3B→Groq20B→Groq120B;OpenRouterfreeopt-inriêng,khôngsilentfallback. Billedfeeunknown/null,publicmodeledcostbáoriêng. Task/checkpointcũở[history](history/next-steps-before-layout-2026-12-05.md);khôngdùngTODOcũ làmhiệntrạng.
 
-PR#6 đã merge PREP/RUN/tracking vào main. Guard và bàn giao sau PR#6 hiện chỉ local, chưa stage/commit/push. [Report hiện hành](../2026-12-06/reports/200954-469378-quota-proof-evidence.md).
+PR#7 đã merge guard/grader/launcher/provider-evidence vào main2aee1fd; postmergecheckpoint vàcontinuation mới hiệnlocal. [Publication](../2026-12-06/reports/215104-494415-git-admission-evidence-publish.md).
