@@ -993,7 +993,7 @@ class TaskContract:
     context_files: list[str] = field(default_factory=list)
     allow_check_commands: bool = False
     max_turns: int = 8
-    timeout_seconds: int = 120
+    timeout_seconds: int = 300
     model_override: str | None = None
     backend_override: str | None = None
     output_dir: str | None = None
@@ -1011,7 +1011,7 @@ def render_codex_config_toml(cfg: WorkerConfig, *, model: str) -> str:
         f"model = {_toml_quote(model)}",
         f"review_model = {_toml_quote(cfg.review_model or model)}",
         'approval_policy = "never"',
-        f'model_reasoning_effort = {_toml_quote(os.environ.get("WORKER_REASONING_EFFORT", "low"))}',
+        f'model_reasoning_effort = {_toml_quote(os.environ.get("WORKER_REASONING_EFFORT", "xhigh"))}',
         "",
         "[features]",
         "code_mode = false",

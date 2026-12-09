@@ -73,7 +73,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Allow the worker to run allowlisted verification commands (pytest, unittest, git status).",
     )
     parser.add_argument("--max-turns", type=int, default=8, help="Maximum tool-calling turns.")
-    parser.add_argument("--timeout", type=int, default=120, help="HTTP request timeout in seconds.")
+    parser.add_argument("--timeout", type=int, default=300, help="HTTP/CLI worker timeout in seconds.")
     parser.add_argument("--model", type=str, default=None, help="Optional model override.")
     parser.add_argument(
         "--backend",

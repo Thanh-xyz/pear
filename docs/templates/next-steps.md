@@ -1,7 +1,7 @@
 # Nhiệm vụ hiện hành
 
 <!-- AGY-WORKER-COORD-BEGIN -->
-**INFRA/AGY-WORKER-COORDINATION — READY (`codex_exec` verified live), 09/12/2026.** (1) Chạy `gh auth login` (đã có `gh 2.106.1` trong `$HOME/local/bin`) hoặc push từ host để đẩy & merge nhánh `codex/antigravity-worker-and-label-handoff` vào `main`. (2) Tiếp tục `LABEL-01/FULL-DATASET` (hiện `226/2.995` nhãn: `0:116 / 1:107 / 2:2 / 3:1 / unknown:2.769`, `48 findings / 41 IDs`): ưu tiên dùng `math_reviewer` rà 3 mẫu nhãn 2/3 + 48 findings và dùng `qa_reviewer` rà từng file nhỏ trước khi chạy chunk 19+. [Report](../2026-12-09/reports/100418-935219-codex-exec-worker-live-verification.md).
+**GIT-08 & `LABEL01-COLLECTOR-FIX` — code/tests ready (PR #10), 09/12/2026.** Trước khi thu tiếp `LABEL-01/FULL-DATASET` chunk 19+: (1) chạy `pytest tests/test_collection_extended_supervise.py tests/test_collection_local_recovery.py` trong `.venv` máy host (có `pandas`); (2) tạo `operational_proof` mới khớp `extension_pins()` sau khi sửa `src/collection_extended.py`; (3) tiếp tục rà `48 findings / 41 IDs` của `reviewed-018` và chạy thu nhãn chunk 19+. [Report](../2026-12-09/reports/100418-935219-codex-exec-worker-live-verification.md).
 <!-- AGY-WORKER-COORD-END -->
 
 <!-- CONTINUOUS-FULL-BEGIN -->
