@@ -72,6 +72,7 @@ def supervise(job, free, free_sha, proof, proof_sha, max_ids, deadline):
             "--proof-sha256", proof_sha, "--max-ids", str(max_ids), "--deadline-seconds", str(deadline),
             "--session-ticket", str(ticket)]
     start, reason = time.monotonic(), None
+    worker_reaped = False
     with (directory / "worker.log").open("x") as output:
         process = subprocess.Popen(argv, cwd=ROOT, stdout=output, stderr=subprocess.STDOUT)
         try:
@@ -81,14 +82,22 @@ def supervise(job, free, free_sha, proof, proof_sha, max_ids, deadline):
                     break
                 time.sleep(.25)
         finally:
-            if process.poll() is None:
+            try:
+                still_running = process.poll() is None
+            except Exception:
+                still_running = True
+            if still_running:
                 terminate_and_reap(process)
             else:
                 process.wait()
+            try:
+                worker_reaped = process.poll() is not None
+            except Exception:
+                worker_reaped = False
     with Ledger(job) as ledger:
         counters = ledger.snapshot()
     result = {"session": directory.name, "returncode": process.returncode, "stop_reason": reason,
-              "elapsed_s": time.monotonic()-start, "worker_reaped": True,
+              "elapsed_s": time.monotonic()-start, "worker_reaped": worker_reaped,
               "automatic_restart": False, "counters": counters, "operational_proof_sha256": proof_sha}
     write_new(directory / "supervisor.json", result)
     return result

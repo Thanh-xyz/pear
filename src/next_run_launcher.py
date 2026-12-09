@@ -175,7 +175,11 @@ class MemoryWatchdog:
 
 def terminate_and_reap(process, *, grace_seconds=5):
     """Never stop monitoring while a timed-out worker is still alive."""
-    if process.poll() is None:
+    try:
+        still_running = process.poll() is None
+    except Exception:
+        still_running = True
+    if still_running:
         process.terminate()
         try:
             process.wait(timeout=grace_seconds)
