@@ -1,7 +1,7 @@
 # Nhiệm vụ hiện hành
 
 <!-- AGY-WORKER-COORD-BEGIN -->
-**INFRA/AGY-WORKER-COORDINATION — DONE offline, 09/12/2026.** Hệ thống điều phối Antigravity CLI Coordinator + External Codex-API Workers đã sẵn sàng offline (`src/worker_orchestrator.py`, `scripts/run_worker.py`, `.agents/skills/codex-worker-dispatch/SKILL.md`, `AGENTS.md`, 8/8 unittest PASS). Tùy chọn tiếp theo: chạy 1 smoke-test kết nối live API tối giản cho worker khi người dùng yêu cầu; ưu tiên chính của dự án vẫn là `LABEL-01/FULL-DATASET` bên dưới. [Report](../2026-12-09/reports/093739-752646-antigravity-worker-coordination.md).
+**INFRA/AGY-WORKER-COORDINATION — READY (`codex_exec` verified live), 09/12/2026.** (1) Chạy `gh auth login` (đã có `gh 2.106.1` trong `$HOME/local/bin`) hoặc push từ host để đẩy & merge nhánh `codex/antigravity-worker-and-label-handoff` vào `main`. (2) Tiếp tục `LABEL-01/FULL-DATASET` (hiện `226/2.995` nhãn: `0:116 / 1:107 / 2:2 / 3:1 / unknown:2.769`, `48 findings / 41 IDs`): ưu tiên dùng `math_reviewer` rà 3 mẫu nhãn 2/3 + 48 findings và dùng `qa_reviewer` rà từng file nhỏ trước khi chạy chunk 19+. [Report](../2026-12-09/reports/100418-935219-codex-exec-worker-live-verification.md).
 <!-- AGY-WORKER-COORD-END -->
 
 <!-- CONTINUOUS-FULL-BEGIN -->

@@ -12,7 +12,9 @@ import os
 from pathlib import Path
 import re
 import shlex
+import shutil
 import subprocess
+import tempfile
 import time
 import tomllib
 from typing import Any, Callable
@@ -94,6 +96,8 @@ class WorkerConfig:
     review_model: str
     wire_api: str
     headers: dict[str, str] = field(default_factory=dict)
+    backend: str = "auto"
+    codex_bin: str = ""
 
     @classmethod
     def load(
@@ -124,6 +128,10 @@ class WorkerConfig:
         wire_api = get_var("WORKER_WIRE_API", "responses").strip().lower() or "responses"
         if wire_api not in {"responses", "chat_completions"}:
             raise ValueError(f"Unsupported WORKER_WIRE_API: {wire_api}")
+        backend = get_var("WORKER_BACKEND", "auto").strip().lower() or "auto"
+        if backend not in {"auto", "codex_exec", "http"}:
+            raise ValueError(f"Unsupported WORKER_BACKEND: {backend}")
+        codex_bin = get_var("WORKER_CODEX_BIN", "") or (shutil.which("codex") or "")
 
         return cls(
             provider_name=get_var("WORKER_PROVIDER_NAME", "OpenAI"),
@@ -134,7 +142,17 @@ class WorkerConfig:
             review_model=review_model,
             wire_api=wire_api,
             headers=headers,
+            backend=backend,
+            codex_bin=codex_bin,
         )
+
+    def resolved_backend(self, override: str | None = None) -> str:
+        choice = (override or self.backend or "auto").strip().lower()
+        if choice == "auto":
+            return "codex_exec" if self.codex_bin else "http"
+        if choice not in {"codex_exec", "http"}:
+            raise ValueError(f"Unsupported backend: {choice}")
+        return choice
 
     def model_for_role(self, role: str, override: str | None = None) -> str:
         if override:
@@ -156,6 +174,9 @@ class WorkerConfig:
             "model": self.model,
             "review_model": self.review_model,
             "wire_api": self.wire_api,
+            "backend": self.backend,
+            "resolved_backend": self.resolved_backend(),
+            "codex_bin": self.codex_bin or None,
             "headers": safe_headers,
         }
 
@@ -974,7 +995,203 @@ class TaskContract:
     max_turns: int = 8
     timeout_seconds: int = 120
     model_override: str | None = None
+    backend_override: str | None = None
     output_dir: str | None = None
+
+
+def _toml_quote(value: str) -> str:
+    return json.dumps(value, ensure_ascii=False)
+
+
+def render_codex_config_toml(cfg: WorkerConfig, *, model: str) -> str:
+    """Render an ephemeral CODEX_HOME/config.toml from WorkerConfig (never written to repo)."""
+    provider_id = re.sub(r"[^A-Za-z0-9_-]", "_", cfg.provider_name or "OpenAI")
+    lines = [
+        f"model_provider = {_toml_quote(provider_id)}",
+        f"model = {_toml_quote(model)}",
+        f"review_model = {_toml_quote(cfg.review_model or model)}",
+        'approval_policy = "never"',
+        'model_reasoning_effort = "medium"',
+        "",
+        "[features]",
+        "code_mode = false",
+        "",
+        "[sandbox_workspace_write]",
+        "network_access = false",
+        "",
+        f"[model_providers.{provider_id}]",
+        f"name = {_toml_quote(cfg.provider_name or provider_id)}",
+        f"base_url = {_toml_quote(cfg.base_url)}",
+    ]
+    if cfg.model_catalog_url:
+        lines.append(f"model_catalog_url = {_toml_quote(cfg.model_catalog_url)}")
+    lines.extend(
+        [
+            f"wire_api = {_toml_quote(cfg.wire_api)}",
+            "requires_openai_auth = false",
+            f"experimental_bearer_token = {_toml_quote(cfg.api_key)}",
+        ]
+    )
+    if cfg.headers:
+        pairs = ", ".join(
+            f"{_toml_quote(k)} = {_toml_quote(v)}" for k, v in cfg.headers.items()
+        )
+        lines.append(f"http_headers = {{ {pairs} }}")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _parse_codex_jsonl_events(stdout: str) -> tuple[str, dict[str, int | None], list[str]]:
+    """Extract assistant text, usage totals, and errors from `codex exec --json` JSONL."""
+    usages: list[dict[str, int | None]] = []
+    texts: list[str] = []
+    errors: list[str] = []
+
+    for raw in stdout.splitlines():
+        line = raw.strip()
+        if not line or not line.startswith("{"):
+            continue
+        try:
+            ev = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(ev, dict):
+            continue
+        ev_type = str(ev.get("type", ""))
+        if isinstance(ev.get("usage"), dict):
+            usages.append(_extract_usage(ev))
+        elif isinstance(ev.get("token_usage"), dict):
+            usages.append(_extract_usage({"usage": ev["token_usage"]}))
+        if ev_type == "error" or ev.get("error"):
+            err_obj = ev.get("error") or ev.get("message") or ev
+            errors.append(str(err_obj))
+        item = ev.get("item")
+        if isinstance(item, dict) and item.get("type") in {"agent_message", "message"}:
+            txt = item.get("text")
+            if isinstance(txt, str) and txt.strip():
+                texts.append(txt.strip())
+
+    final_text = texts[-1] if texts else ""
+    return final_text, _sum_usage(usages), errors
+
+
+SubprocessRunnerFn = Callable[..., subprocess.CompletedProcess[str]]
+
+
+def _run_via_codex_exec(
+    *,
+    contract: TaskContract,
+    role_spec: RoleSpec,
+    guard: PathGuard,
+    cfg: WorkerConfig,
+    model: str,
+    root_path: Path,
+    user_prompt: str,
+    runner: SubprocessRunnerFn = subprocess.run,
+) -> dict[str, Any]:
+    codex_bin = cfg.codex_bin or (shutil.which("codex") or "")
+    if not codex_bin:
+        raise FileNotFoundError(
+            "codex CLI binary not found in PATH or WORKER_CODEX_BIN"
+        )
+
+    sandbox_mode = "read-only" if guard.read_only else "workspace-write"
+    combined_prompt = (
+        f"ROLE INSTRUCTIONS ({role_spec.name}):\n{role_spec.instructions.strip()}\n\n"
+        f"{user_prompt}\n\n"
+        "IMPORTANT: Do NOT read .env or .secrets. Do NOT edit files outside Allowed write paths. "
+        "Do NOT modify coordinator-owned files (AGENTS.md, .codex/**, docs/templates/{README,progress,next-steps}.md, docs/templates/weeks/**)."
+    )
+
+    started = time.monotonic()
+    status = "completed"
+    error_message: str | None = None
+    final_text = ""
+    usage: dict[str, int | None] = {
+        "input_tokens": None,
+        "output_tokens": None,
+        "reasoning_tokens": None,
+        "total_tokens": None,
+    }
+
+    with tempfile.TemporaryDirectory(prefix="codex-worker-") as tmp_dir:
+        tmp_path = Path(tmp_dir)
+        tmp_path.chmod(0o700)
+        cfg_file = tmp_path / "config.toml"
+        cfg_file.write_text(render_codex_config_toml(cfg, model=model), encoding="utf-8")
+        cfg_file.chmod(0o600)
+        last_msg_path = tmp_path / "last_message.md"
+
+        cmd = [
+            codex_bin,
+            "exec",
+            "--disable",
+            "code_mode",
+            "--model",
+            model,
+            "--sandbox",
+            sandbox_mode,
+            "-C",
+            str(root_path),
+            "--ephemeral",
+            "--json",
+            "-o",
+            str(last_msg_path),
+            "-",
+        ]
+        env = dict(os.environ)
+        env["CODEX_HOME"] = str(tmp_path)
+
+        try:
+            proc = runner(
+                cmd,
+                input=combined_prompt,
+                capture_output=True,
+                text=True,
+                timeout=contract.timeout_seconds,
+                env=env,
+                check=False,
+            )
+            parsed_text, usage, json_errors = _parse_codex_jsonl_events(proc.stdout or "")
+            if last_msg_path.is_file():
+                file_text = last_msg_path.read_text(encoding="utf-8", errors="replace").strip()
+                final_text = file_text or parsed_text
+            else:
+                final_text = parsed_text
+
+            if proc.returncode != 0:
+                status = "failed"
+                err_tail = (proc.stderr or "").strip() or "; ".join(json_errors) or (proc.stdout or "")[-500:]
+                error_message = redact_secrets(f"codex exec exited {proc.returncode}: {err_tail[:800]}")
+        except subprocess.TimeoutExpired as exc:
+            status = "failed"
+            out_tail = (exc.stdout.decode("utf-8", errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or ""))[-600:]
+            err_tail = (exc.stderr.decode("utf-8", errors="replace") if isinstance(exc.stderr, bytes) else (exc.stderr or ""))[-600:]
+            error_message = redact_secrets(
+                f"TimeoutExpired after {contract.timeout_seconds}s | stdout_tail={out_tail!r} | stderr_tail={err_tail!r}"
+            )
+        except Exception as exc:  # noqa: BLE001
+            status = "failed"
+            error_message = redact_secrets(f"{type(exc).__name__}: {exc}")
+
+    elapsed = round(time.monotonic() - started, 3)
+    return {
+        "task_id": contract.task_id,
+        "role": contract.role,
+        "mode": "read_only" if guard.read_only else "writer",
+        "backend": "codex_exec",
+        "status": status,
+        "model": model,
+        "wire_api": cfg.wire_api,
+        "turns_used": 1,
+        "elapsed_seconds": elapsed,
+        "usage": usage,
+        "files_written": [],
+        "tool_calls": [],
+        "error": error_message,
+        "final_text": redact_secrets(final_text),
+        "config_redacted": cfg.redacted_dict(),
+    }
 
 
 def _build_initial_user_prompt(contract: TaskContract, guard: PathGuard) -> str:
@@ -1008,6 +1225,7 @@ def run_worker_task(
     root: Path = ROOT,
     config: WorkerConfig | None = None,
     transport: TransportFn = default_http_transport,
+    subprocess_runner: SubprocessRunnerFn = subprocess.run,
 ) -> dict[str, Any]:
     """Execute one bounded worker task and persist redacted audit artifacts."""
     root_path = Path(root).resolve()
@@ -1035,153 +1253,174 @@ def run_worker_task(
         read_only=read_only,
         allowed_write_paths=contract.allowed_write_paths,
     )
-    toolbox = WorkerToolbox(
-        guard=guard,
-        allow_check_commands=contract.allow_check_commands,
-        command_timeout=min(60, contract.timeout_seconds),
-    )
-
     model = cfg.model_for_role(contract.role, override=contract.model_override)
     if not model:
         raise ValueError("Missing WORKER_MODEL in environment/.env")
 
-    headers = {
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer {cfg.api_key}",
-        **cfg.headers,
-    }
-    tools = _build_tool_definitions(
-        read_only=read_only,
-        allow_check_commands=contract.allow_check_commands,
-    )
     user_prompt = _build_initial_user_prompt(contract, guard)
+    backend = cfg.resolved_backend(override=contract.backend_override)
 
-    started = time.monotonic()
-    usages: list[dict[str, int | None]] = []
-    final_text = ""
-    status = "completed"
-    error_message: str | None = None
-    turns_used = 0
+    if backend == "codex_exec":
+        result = _run_via_codex_exec(
+            contract=contract,
+            role_spec=role_spec,
+            guard=guard,
+            cfg=cfg,
+            model=model,
+            root_path=root_path,
+            user_prompt=user_prompt,
+            runner=subprocess_runner,
+        )
+    else:
+        toolbox = WorkerToolbox(
+            guard=guard,
+            allow_check_commands=contract.allow_check_commands,
+            command_timeout=min(60, contract.timeout_seconds),
+        )
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {cfg.api_key}",
+            **cfg.headers,
+        }
+        tools = _build_tool_definitions(
+            read_only=read_only,
+            allow_check_commands=contract.allow_check_commands,
+        )
 
-    try:
-        if cfg.wire_api == "responses":
-            url = f"{cfg.base_url}/responses"
-            prev_response_id: str | None = None
-            next_input: Any = [{"role": "user", "content": user_prompt}]
+        started = time.monotonic()
+        usages: list[dict[str, int | None]] = []
+        final_text = ""
+        status = "completed"
+        error_message: str | None = None
+        turns_used = 0
 
-            for turn in range(1, contract.max_turns + 1):
-                turns_used = turn
-                payload: dict[str, Any] = {
-                    "model": model,
-                    "instructions": role_spec.instructions,
-                    "input": next_input,
-                    "tools": tools,
-                }
-                if prev_response_id:
-                    payload["previous_response_id"] = prev_response_id
+        try:
+            if cfg.wire_api == "responses":
+                url = f"{cfg.base_url}/responses"
+                prev_response_id: str | None = None
+                next_input: Any = [{"role": "user", "content": user_prompt}]
 
-                resp = transport(url, headers, payload, contract.timeout_seconds)
-                usages.append(_extract_usage(resp))
-                prev_response_id = resp.get("id")
-                text, calls = _parse_responses_output(resp)
-                if not calls:
-                    final_text = text
-                    break
-
-                tool_outputs = []
-                for call in calls:
-                    out = toolbox.execute(call["name"], call["arguments"])
-                    tool_outputs.append(
-                        {
-                            "type": "function_call_output",
-                            "call_id": call["call_id"],
-                            "output": out,
-                        }
-                    )
-                next_input = tool_outputs
-            else:
-                status = "blocked"
-                error_message = f"Reached max_turns={contract.max_turns} without final text"
-        else:
-            url = f"{cfg.base_url}/chat/completions"
-            chat_tools = [
-                {
-                    "type": "function",
-                    "function": {
-                        "name": t["name"],
-                        "description": t["description"],
-                        "parameters": t["parameters"],
-                    },
-                }
-                for t in tools
-            ]
-            messages: list[dict[str, Any]] = [
-                {"role": "system", "content": role_spec.instructions},
-                {"role": "user", "content": user_prompt},
-            ]
-            for turn in range(1, contract.max_turns + 1):
-                turns_used = turn
-                payload = {
-                    "model": model,
-                    "messages": messages,
-                    "tools": chat_tools,
-                }
-                resp = transport(url, headers, payload, contract.timeout_seconds)
-                usages.append(_extract_usage(resp))
-                text, calls = _parse_chat_output(resp)
-                if not calls:
-                    final_text = text
-                    break
-                messages.append(
-                    {
-                        "role": "assistant",
-                        "content": text or None,
-                        "tool_calls": [
-                            {
-                                "id": c["call_id"],
-                                "type": "function",
-                                "function": {
-                                    "name": c["name"],
-                                    "arguments": json.dumps(c["arguments"]),
-                                },
-                            }
-                            for c in calls
-                        ],
+                for turn in range(1, contract.max_turns + 1):
+                    turns_used = turn
+                    payload: dict[str, Any] = {
+                        "model": model,
+                        "instructions": role_spec.instructions,
+                        "input": next_input,
+                        "tools": tools,
                     }
-                )
-                for call in calls:
-                    out = toolbox.execute(call["name"], call["arguments"])
+                    if prev_response_id:
+                        payload["previous_response_id"] = prev_response_id
+
+                    resp = transport(url, headers, payload, contract.timeout_seconds)
+                    usages.append(_extract_usage(resp))
+                    prev_response_id = resp.get("id")
+                    text, calls = _parse_responses_output(resp)
+                    if not calls:
+                        final_text = text
+                        break
+
+                    tool_outputs = []
+                    for call in calls:
+                        out = toolbox.execute(call["name"], call["arguments"])
+                        tool_outputs.append(
+                            {
+                                "type": "function_call_output",
+                                "call_id": call["call_id"],
+                                "output": out,
+                            }
+                        )
+                    next_input = tool_outputs
+                else:
+                    status = "blocked"
+                    error_message = f"Reached max_turns={contract.max_turns} without final text"
+            else:
+                url = f"{cfg.base_url}/chat/completions"
+                chat_tools = [
+                    {
+                        "type": "function",
+                        "function": {
+                            "name": t["name"],
+                            "description": t["description"],
+                            "parameters": t["parameters"],
+                        },
+                    }
+                    for t in tools
+                ]
+                messages: list[dict[str, Any]] = [
+                    {"role": "system", "content": role_spec.instructions},
+                    {"role": "user", "content": user_prompt},
+                ]
+                for turn in range(1, contract.max_turns + 1):
+                    turns_used = turn
+                    payload = {
+                        "model": model,
+                        "messages": messages,
+                        "tools": chat_tools,
+                    }
+                    resp = transport(url, headers, payload, contract.timeout_seconds)
+                    usages.append(_extract_usage(resp))
+                    text, calls = _parse_chat_output(resp)
+                    if not calls:
+                        final_text = text
+                        break
                     messages.append(
                         {
-                            "role": "tool",
-                            "tool_call_id": call["call_id"],
-                            "content": out,
+                            "role": "assistant",
+                            "content": text or None,
+                            "tool_calls": [
+                                {
+                                    "id": c["call_id"],
+                                    "type": "function",
+                                    "function": {
+                                        "name": c["name"],
+                                        "arguments": json.dumps(c["arguments"]),
+                                    },
+                                }
+                                for c in calls
+                            ],
                         }
                     )
-            else:
-                status = "blocked"
-                error_message = f"Reached max_turns={contract.max_turns} without final text"
-    except Exception as exc:  # noqa: BLE001
-        status = "failed"
-        error_message = redact_secrets(f"{type(exc).__name__}: {exc}")
+                    for call in calls:
+                        out = toolbox.execute(call["name"], call["arguments"])
+                        messages.append(
+                            {
+                                "role": "tool",
+                                "tool_call_id": call["call_id"],
+                                "content": out,
+                            }
+                        )
+                else:
+                    status = "blocked"
+                    error_message = f"Reached max_turns={contract.max_turns} without final text"
+        except subprocess.TimeoutExpired as exc:
+            status = "failed"
+            out_tail = (exc.stdout.decode("utf-8", errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or ""))[-600:]
+            err_tail = (exc.stderr.decode("utf-8", errors="replace") if isinstance(exc.stderr, bytes) else (exc.stderr or ""))[-600:]
+            error_message = redact_secrets(
+                f"TimeoutExpired after {contract.timeout_seconds}s | stdout_tail={out_tail!r} | stderr_tail={err_tail!r}"
+            )
+        except Exception as exc:  # noqa: BLE001
+            status = "failed"
+            error_message = redact_secrets(f"{type(exc).__name__}: {exc}")
 
-    elapsed = round(time.monotonic() - started, 3)
-    result = {
-        "task_id": contract.task_id,
-        "role": contract.role,
-        "mode": "read_only" if read_only else "writer",
-        "status": status,
-        "model": model,
-        "wire_api": cfg.wire_api,
-        "turns_used": turns_used,
-        "elapsed_seconds": elapsed,
-        "usage": _sum_usage(usages),
-        "files_written": toolbox.files_written,
-        "tool_calls": toolbox.tool_log,
-        "error": error_message,
-        "final_text": redact_secrets(final_text),
-        "config_redacted": cfg.redacted_dict(),
-    }
+        elapsed = round(time.monotonic() - started, 3)
+        result = {
+            "task_id": contract.task_id,
+            "role": contract.role,
+            "mode": "read_only" if read_only else "writer",
+            "backend": "http",
+            "status": status,
+            "model": model,
+            "wire_api": cfg.wire_api,
+            "turns_used": turns_used,
+            "elapsed_seconds": elapsed,
+            "usage": _sum_usage(usages),
+            "files_written": toolbox.files_written,
+            "tool_calls": toolbox.tool_log,
+            "error": error_message,
+            "final_text": redact_secrets(final_text),
+            "config_redacted": cfg.redacted_dict(),
+        }
 
     if contract.output_dir:
         out_dir = Path(contract.output_dir)
@@ -1211,7 +1450,8 @@ def run_worker_task(
             encoding="utf-8",
         )
         (out_dir / "result.md").write_text(
-            result["final_text"] or f"# Worker {status}\n\n{error_message or ''}\n",
+            result["final_text"]
+            or f"# Worker {result['status']}\n\n{result['error'] or ''}\n",
             encoding="utf-8",
         )
         result["artifact_dir"] = str(out_dir)

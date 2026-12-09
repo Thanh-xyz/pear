@@ -50,6 +50,15 @@ Always announce briefly (1–2 lines) which skill(s) and worker role(s) you sele
 
 - Worker credentials live **only** in `.env` (`WORKER_API_KEY`, `WORKER_BASE_URL`,
   `WORKER_MODEL`, `WORKER_REVIEW_MODEL`, `WORKER_WIRE_API`, `WORKER_HEADERS_JSON`).
+- **Execution backend (`--backend auto`):** Automatically prefers the official `codex` CLI
+  (`codex exec` with an ephemeral `0600` `CODEX_HOME/config.toml` that is deleted on exit)
+  whenever `codex` is on `PATH` (e.g., `$HOME/local/bin/codex`), and falls back to the
+  direct HTTP backend only if `codex` is unavailable. Many providers (such as
+  `api.xingchiapi.com`) require an official coding client and reject raw HTTP scripts with
+  `403 client_not_allowed`.
+- **Operational tuning:** Keep each `codex_exec` worker prompt focused (1–2 target files
+  per task, `--timeout 180` to `300`), and reduce concurrency to 1–2 if the external
+  provider reports `Too many pending requests`.
 - Verify config presence safely (redacted, zero live calls):
   ```bash
   python3 scripts/run_worker.py --check-config

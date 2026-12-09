@@ -76,6 +76,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--timeout", type=int, default=120, help="HTTP request timeout in seconds.")
     parser.add_argument("--model", type=str, default=None, help="Optional model override.")
     parser.add_argument(
+        "--backend",
+        type=str,
+        choices=["auto", "codex_exec", "http"],
+        default=None,
+        help="Execution backend: auto (prefers codex exec if installed), codex_exec, or http.",
+    )
+    parser.add_argument(
         "--output-dir",
         type=str,
         default=None,
@@ -126,6 +133,7 @@ def main(argv: list[str] | None = None) -> int:
         max_turns=args.max_turns,
         timeout_seconds=args.timeout,
         model_override=args.model,
+        backend_override=args.backend,
         output_dir=args.output_dir,
     )
     result = run_worker_task(contract, root=ROOT)

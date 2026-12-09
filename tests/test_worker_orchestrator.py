@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
@@ -16,6 +17,7 @@ from src.worker_orchestrator import (
     discover_skills,
     is_allowed_check_command,
     redact_secrets,
+    render_codex_config_toml,
     route_request,
     run_worker_task,
 )
@@ -171,6 +173,7 @@ class TestWorkerOrchestrator(unittest.TestCase):
                 review_model="gpt-mock-review",
                 wire_api="responses",
                 headers={"x-test-header": "yes"},
+                backend="http",
             )
 
             calls_seen: list[dict] = []
@@ -248,6 +251,7 @@ class TestWorkerOrchestrator(unittest.TestCase):
                 review_model="gpt-mock-review",
                 wire_api="responses",
                 headers={},
+                backend="http",
             )
 
             def fake_transport(url, headers, payload, timeout):
@@ -278,6 +282,60 @@ class TestWorkerOrchestrator(unittest.TestCase):
         self.assertGreaterEqual(len(catalog["roles"]), 8)
         if "codex-worker-dispatch" in skills:
             self.assertIn("codex-worker-dispatch", [s["name"] for s in catalog["skills"]])
+
+    def test_codex_exec_backend_renders_ephemeral_config_and_parses_jsonl(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".codex" / "agents").mkdir(parents=True)
+            (root / ".codex" / "config.toml").write_text(
+                '[agents.qa_reviewer]\nconfig_file = "agents/qa_reviewer.toml"\n',
+                encoding="utf-8",
+            )
+            (root / ".codex" / "agents" / "qa_reviewer.toml").write_text(
+                'name = "qa_reviewer"\ndescription = "QA"\ndeveloper_instructions = "Review only."\n',
+                encoding="utf-8",
+            )
+            cfg = WorkerConfig(
+                provider_name="OpenAI",
+                api_key="sk-mock-secret-key-9999999999",
+                base_url="https://mock.invalid/v1",
+                model_catalog_url="https://mock.invalid/v1/models",
+                model="gpt-mock",
+                review_model="gpt-mock-review",
+                wire_api="responses",
+                headers={"x-openai-actor-authorization": "local-image-extension"},
+                backend="codex_exec",
+                codex_bin="/fake/bin/codex",
+            )
+            toml_text = render_codex_config_toml(cfg, model="gpt-mock-review")
+            self.assertIn('wire_api = "responses"', toml_text)
+            self.assertIn('requires_openai_auth = false', toml_text)
+
+            seen = {}
+
+            def fake_runner(cmd, **kwargs):
+                seen["cmd"] = cmd
+                codex_home = Path(kwargs["env"]["CODEX_HOME"])
+                self.assertTrue((codex_home / "config.toml").is_file())
+                out_idx = cmd.index("-o") + 1
+                Path(cmd[out_idx]).write_text("PASS: codex exec review complete.", encoding="utf-8")
+                jsonl = json.dumps({"type": "turn.completed", "usage": {"input_tokens": 42, "output_tokens": 18, "total_tokens": 60}})
+                return subprocess.CompletedProcess(cmd, 0, stdout=jsonl + "\n", stderr="")
+
+            contract = TaskContract(
+                task_id="TEST-CODEX-EXEC",
+                role="qa_reviewer",
+                objective="Audit state.json",
+                output_dir="artifacts/codex1",
+            )
+            res = run_worker_task(contract, root=root, config=cfg, subprocess_runner=fake_runner)
+            self.assertEqual(res["backend"], "codex_exec")
+            self.assertEqual(res["status"], "completed")
+            self.assertEqual(res["usage"]["input_tokens"], 42)
+            self.assertEqual(res["usage"]["output_tokens"], 18)
+            self.assertIn("PASS: codex exec review complete.", res["final_text"])
+            self.assertIn("read-only", seen["cmd"])
+            self.assertNotIn("sk-mock-secret", (root / "artifacts" / "codex1" / "result.json").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
