@@ -49,4 +49,9 @@ Plan dùng chung có vị trí cố định trong thư mục này. Trạng thái
 
 | [train70-qualitative](train70-qualitative.md) | EDA-01-ROUTING/QUALITATIVE — DONE,21ví dụ có quan sát trên70train |
 
-| [offline-continuation](offline-continuation.md) | DATA reconciliation + router simulator/features PREP — IN_PROGRESS |
+| [offline-continuation](offline-continuation.md) | DATA reconciliation + router simulator/features PREP — DONE scoped |
+
+| [r1-rule-development](r1-rule-development.md) | ROUTER-01/R1-DEVELOPMENT — train70 fixed heuristic policy |
+| [r1-tree-development](r1-tree-development.md) | ROUTER-01/R1-TREE-DEVELOPMENT — depth≤4 per-tier trees on train70 |
+
+- [Resumable label collection](resumable-label-collection.md): DONE implementation/live acceptance;27responses mới/79labels, còn full collection.

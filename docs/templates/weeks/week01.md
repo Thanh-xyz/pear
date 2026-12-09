@@ -1,5 +1,7 @@
 # Tuần 1 (23/11 – 29/11): Hạ tầng & Dữ liệu
 
+**Đối soát task 07/12:** [report](../../2026-12-07/reports/140503-319987-partial-task-closeout.md). DATA follow-up BLOCKED_INPUT_EVIDENCE: thiếu8ID/scopehash; không có queue local đã biết còn chưa review. Không chứng nhận hoàn tất DATA tổng thể.
+
 <!-- CONTINUOUS-BEGIN -->
 **DATA-OPEN-ITEMS/RECONCILE — DONE có phạm vi, 07/12/2026.** Đã kiểm 18 evidence pins / 4 manifests; 2.995 rows / 2.932 groups; split 2.008/493/494, group cross-split 0. Hai MATH cases đã excluded trong release; 8 IDs còn thiếu, hồ sơ human scope/ID/hash chưa pin và source ambiguity vẫn unresolved. DATA overall PARTIAL. [Report](../../2026-12-07/reports/084327-005290-data-open-items-reconciliation.md) · [Plan](../plans/offline-continuation.md).
 

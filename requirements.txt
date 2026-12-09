@@ -12,4 +12,5 @@ tomli; python_version < "3.11"  # đọc cấu hình agent TOML trên Python 3.1
 # math-verify        # (tuỳ chọn) so khớp đáp án LaTeX chặt chẽ hơn cho MATH
 
 # Tuần 3+ (cài khi cần):
-# scikit-learn matplotlib sentence-transformers fastapi uvicorn gradio
+scikit-learn>=1.4,<2
+# matplotlib sentence-transformers fastapi uvicorn gradio

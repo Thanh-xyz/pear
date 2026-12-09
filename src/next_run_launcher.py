@@ -104,8 +104,9 @@ def _validate_admission(packet, packet_sha256, proof, now):
     return require_admission(packet, packet_sha256, proof, now)
 
 
-def check_stop(packet, session, *, clock=time.monotonic, memory=memory_available_mib):
+def check_stop(packet, session, *, clock=None, memory=memory_available_mib):
     """Fail closed before every tier/request and while waiting for workers."""
+    clock = time.monotonic if clock is None else clock
     runtime = Path(packet["runtime_root"])
     if any((runtime / name).exists() for name in ("stop-request.json", "memory-stop-request.json")):
         raise RunLimitExceeded("stop_requested")
@@ -329,7 +330,17 @@ def verify_tier_artifacts(packet, tier, proof=None):
                 receipt_sha256=digest(receipts[0]), raw_sha256=digest(raw), journal_sha256=digest(journal))
 
 
-def launch_packet(packet_path, expected_sha256, admission_path, *,
+def launch_packet(packet_path, expected_sha256, admission_path, **kwargs):
+    """Coordinate legacy packets with the new cumulative collection registry."""
+    from src.collection_ledger import active_collection, registry_gate
+    with registry_gate():
+        packet = verify_packet(packet_path, expected_sha256)
+        if active_collection(packet["dataset_sha256"]):
+            raise RunLimitExceeded("dataset_owned_by_resumable_collection")
+        return _launch_legacy_packet(packet_path, expected_sha256, admission_path, **kwargs)
+
+
+def _launch_legacy_packet(packet_path, expected_sha256, admission_path, *,
                   admission_validator=_validate_admission, preflight=_preflight,
                   popen=subprocess.Popen, memory=memory_available_mib):
     """Execute only with a fresh hash-bound proof; never called by default CLI."""
