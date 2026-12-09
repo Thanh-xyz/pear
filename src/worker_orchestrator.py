@@ -1011,7 +1011,7 @@ def render_codex_config_toml(cfg: WorkerConfig, *, model: str) -> str:
         f"model = {_toml_quote(model)}",
         f"review_model = {_toml_quote(cfg.review_model or model)}",
         'approval_policy = "never"',
-        'model_reasoning_effort = "medium"',
+        f'model_reasoning_effort = {_toml_quote(os.environ.get("WORKER_REASONING_EFFORT", "low"))}',
         "",
         "[features]",
         "code_mode = false",
