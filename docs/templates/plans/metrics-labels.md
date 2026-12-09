@@ -34,3 +34,19 @@ DONE phạm vi code/offline:469tests PASS/3,99s;Notebook14 clean-process IPython
 Đã chạy lần check-only trong run hiện hành,exit2=INCOMPLETE;không cần chạy lại chỉ vì prose. Summary ở [label-readiness.json](../../../data/processed/audits/2026-12-02/163803-146287-metrics-labels-offline/label-readiness.json). Khi cólogs thực cần`--contract`JSON với ba field dataset identity,tier_order local/flash/pro,vàtiers→model/generation_config_sha256 từcấu hình đãchốt. Contract giá/model không được tự lấy từ log chưa tin cậy. Outputcomplete cầnchỉđịnhpath mới;không overwrite.
 
 [Notebook14](../../../notebooks/14_metrics_and_label_readiness.ipynb) hiển thịreadiness thật vàví dụ tính tay synthetic. Không dùngví dụ đó làmAPGR/CPT/CI của model.
+
+## Tiếp tục đóng đầu ra ngày07/12/2026
+
+Run `140503-319987-partial-task-closeout`. Coordinator dùng CLI export hiện có, không sửa runtime logic: pin input từ diagnostic audit; xuất nhãn70train vào run folder mới, giữ attribution/21findings vàkhông ghi canonicalfull labels; đối chiếu toàn bộ210targets/70labels với response_observations độc lập, stringID/gold và provenance. Notebook42 đọc/parity/RunAll/visual; hash/link/diff/readback. Đồng thời sửa trạng thái task kỹ thuật đã xong và ghi blocker chính xác; không tăng coverage hoặc đổi giới hạn API.
+
+Kết quả continuation: export70READY/0unknown,210targets/70labels khớp;Notebook42clean4code/0errors/4tables/1,889s vàvisualPASS. [Report](../../2026-12-07/reports/140503-319987-partial-task-closeout.md).
+
+## LABEL toàn bộ được ưu tiên trước router
+
+Run `141759-054742-full-dataset-labels`. User: “gắn label cho toàn bộ trước đi”. Target2.995rows/train2008/val493/test494; giữ model/prompt/config/gold/split, không tune heldout. NativeCLI export toàn bộ với allow-incomplete tường minh, rồi kiểm70labels có sẵn giữ nguyên/2925null; ghi missing-ID/tier queue và source/splitstats. Notebook43 dùng CLI/sharedlogic, cleanRunAll/visual/hash. Status tổng thể chỉ DONE khi2995labels thực; full-row export chưa thay nghiệm thu đó. Không gọi generation khi quota gate chưa đạt, không reset spent caps.
+
+Kết quả fullscope: export2995rows chỉ70assigned/2925null;queue8775slots. Notebook43clean4code/0errors/4tables/2,243s, parity/visualPASS. Goal all-labels vẫnPARTIAL/BLOCKED theo provider proof; không phát sinhmodel/API hoặc thay caps.
+
+## Chẩn đoán blocker ngày07/12
+
+[Report](../../2026-12-07/reports/143733-169579-labeling-blocker-diagnosis.md):điều kiệnexactremaining/nativeframing/exclusivity làguardtrongrunner, chưaphảiproviderdeny mới. Cần hướngrunnerchunks/checkpoint/resume/stop429/cumulativecaps rõ trước fullcollection; khônglặpmetadatađểthayproof, khôngbypassguardhiệnhành. Chẩnđoánkhôngđồngnghĩađãsửacode/launch.

@@ -1,5 +1,25 @@
 # Tuần 3 (07/12 – 13/12): Khung đánh giá offline + Router cổ điển (R1–R3)
 
+**Ưu tiên hiện hành 08/12/2026:** LABEL trước R2/R3; R1 rules/tree DONE scoped train70. Hiện **113/2.995 nhãn, 2.882 unknown**; đợt mới thu 24 responses / 8 train IDs, không block/cooldown. Giữ 3 incomplete cũ + 1 vector output unknown. [Checkpoint](../../2026-12-08/reports/133752-495347-label-collection-continuation.md) · [tuần02](week02.md). Các số 70/79/99/106 trong report cũ là snapshot lịch sử.
+
+**Đối soát task 07/12:** [report](../../2026-12-07/reports/140503-319987-partial-task-closeout.md). Ưu tiên khép output LABEL train70 trước R2 đã thực hiện; R1 rules/tree DONE scoped, full router/heldout còn chờ labels phù hợp.
+
+<!-- R1-DEV-BEGIN -->
+**ROUTER-01/R1-DEVELOPMENT — DONE scoped, 07/12/2026.** Fixed heuristic v1 was frozen before replay; no fitted probabilities, project model/API, tuning or heldout. [Plan](../plans/r1-rule-development.md) · [Report](../../2026-12-07/reports/105225-838134-r1-rule-development.md).
+Independent actual QA PASS within 70 train IDs/69 groups: R1 61/70 (Local11/Flash48/Pro11), B0 35/70, B1 67/70, B2 68/70. R1 modeled total/mean cost $0.01649515/$0.000235645 per question; B1 $0.01571869/$0.0002245527. QA verified 11/35/11/13 rule counts, 210 response slots, source/rule summaries, 70 overhead samples, 8 CSVs and source pin integrity. R1 is worse than B1 on observed accuracy and modeled total cost; keep v1 frozen. Notebook40 clean Run All/root saved-output and visual QA PASS: 7 code/0 errors/9 tables/1 figure; render 1600×7000 checked. Fullsuite final 1,264 tests PASS/11.42s; final source freeze 111/0 drift; final doc/navigation checks 17 PASS/0. Cost is modeled, billing/hardware unknown; train replay is not generalization evidence. [Actual QA](../../../data/processed/audits/2026-12-07/105225-838134-r1-rule-development/agent-qa-actual.json) · [Notebook review](../../../data/processed/audits/2026-12-07/105225-838134-r1-rule-development/notebook-output-review.json) · [Fullsuite](../../../data/processed/audits/2026-12-07/105225-838134-r1-rule-development/pytest-full-final2.json).
+<!-- R1-DEV-END -->
+
+<!-- R1-TREE-BEGIN -->
+**ROUTER-01/R1-TREE-DEVELOPMENT — DONE scoped train70, 07/12/2026.** Ba cây độc lập depth4/seed42, 22 question-text features, 70 train IDs /69 nhóm /210 targets. Dispatch τ=0,5: in-sample **63/70**, GroupKFold OOF **50/70** (Local46/Flash23/Pro1), B1 Flash **67/70**, B2 Pro **68/70**. OOF modeled total **$0.00630466**, B1 **$0.01571869**; giảm chi phí đi kèm giảm độ chính xác. Nhãn vẫn diagnostic/noncanonical; Pro chỉ có hai negative, billing/hardware unknown. Chưa tune hoặc đánh giá heldout.
+
+**Kiểm chứng:** independent actual QA khớp 420 scores, tám bảng, năm fold không giao nhóm và model roundtrip; saved-output QA khớp chín bảng/một PNG. Fullsuite **1.287 PASS /14,01s**; Notebook41 final clean **7 code /0 errors /9 bảng /1 chart /2,384s**, exact shared/saved/CLI parity dưới network deny, kernel shutdown đạt. Coordinator xem ba render panels. Snapshot 3.210 paths: 3.206 giữ hash, bốn thay đổi đúng scope, không missing/unexpected; 105 source freeze pins không drift. Initial test/presentation traces giữ riêng; các findings đã đóng. Documentation/navigation **17 PASS /0,20s**; final link/diff/readback ghi trong verification.
+
+[Plan](../plans/r1-tree-development.md) · [Report](../../2026-12-07/reports/134616-563024-r1-tree-development-closeout.md) · [Notebook41](../../../notebooks/41_r1_tree_development.ipynb) · [Audit](../../../data/processed/audits/2026-12-07/134616-563024-r1-tree-development-closeout/analysis/audit.json) · [Actual QA](../../../data/processed/audits/2026-12-07/134616-563024-r1-tree-development-closeout/qa-actual.json) · [Notebook QA](../../../data/processed/audits/2026-12-07/134616-563024-r1-tree-development-closeout/qa-notebook.json) · [Verification](../../../data/processed/audits/2026-12-07/134616-563024-r1-tree-development-closeout/verification.json).
+
+**Còn lại:** coverage 70/2.008 train; còn 1.938 train /493 val /494 test. Provider attestation BLOCKED_EXTERNAL_EVIDENCE. Bước offline tiếp là R2 TF-IDF development với protocol đóng băng trước fit; heldout/tuning chờ dữ liệu/nhãn phù hợp. Project API/generation mới bằng 0; chỉ local, bảo toàn thay đổi trước phiên; chưa stage/commit/push/merge.
+**Final-check checkpoint:** link/hash đạt; driver ban đầu gán nhầm `git diff --no-index --check` exit1 là lỗi dù diagnostic rỗng. Đã sửa diễn giải exit code và kiểm lại đạt, giữ trace trong verification-initial-driver.json. Git thực tế là `5010090` (docs commit sau PR#8), đồng bộ origin/main; không có Git mutation trong phiên.
+<!-- R1-TREE-END -->
+
 <!-- CONTINUOUS-BEGIN -->
 **ROUTER-01 interface/simulator PREP và FEATURES-PREP — DONE trong phạm vi, 07/12/2026.** Đã kiểm trên 70 train IDs / 69 groups; Notebook38 clean 6/0/9 tables, Notebook39 7/0/7 tables; full suite 1.208 PASS; targeted QA 114 PASS; doc layout 17 PASS. Static render review đạt. Không fit/tune router, không đọc val/test, không có heldout metrics. Coverage giữ 70/2.008 train; provider attestation BLOCKED_EXTERNAL_EVIDENCE.
 
@@ -7,7 +27,7 @@
 <!-- CONTINUOUS-END -->
 
 
-> **Trạng thái:** IN_PROGRESS cho tuần03. Hai checkpoint PREP đã đạt trong phạm vi interface/simulator và question features; R1/R2/R3, Pareto và heldout còn TODO. Xem [progress](../progress.md), [task](../next-steps.md) và hai report ở khối đầu.
+> **Trạng thái:** IN_PROGRESS cho tuần03. Hai checkpoint PREP đã đạt trong phạm vi interface/simulator và question features; R1 rules/tree đã đạt scoped train70; R2/R3, Pareto và heldout còn TODO. Xem [progress](../progress.md), [task](../next-steps.md) và hai report ở khối đầu.
 
 **Mục tiêu:** một bộ mô phỏng (simulator) đánh giá router bất kỳ chỉ từ log; 3 router đầu tiên; đồ thị Pareto v1.
 
@@ -43,8 +63,8 @@ eval/plots.py              # Pareto, latency
 ## Ngày 2 (T3 08/12): R1 Rule-based
 
 - [x] `src/features.py`: 22 fixed question-text fields đã trích và QA trên train70; char/whitespace counts không phải native token count.
-- [ ] R1: luật if-else viết tay dựa trên EDA tuần 2, tinh chỉnh trên **train** (không nhìn val/test).
-- [ ] Thêm R1-tree: Decision Tree depth ≤ 4 trên các feature trên. Luật dễ giải thích, hữu ích cho báo cáo.
+- [x] R1 fixed rules: freeze trước replay; kết quả 61/70, dưới B1 67/70; không retune. [Report](../../2026-12-07/reports/105225-838134-r1-rule-development.md).
+- [x] R1-tree development DONE scoped (63/70 in-sample;50/70 GroupOOF;Notebook41/QA đạt): 3 cây độc lập per-tier, depth ≤ 4 trên 22 question-text features; train70 diagnostic targets only. Không tune/heldout. [Plan](../plans/r1-tree-development.md).
 
 ## Ngày 3 (T4 09/12): R2 TF-IDF
 

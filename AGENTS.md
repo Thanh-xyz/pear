@@ -45,3 +45,6 @@
 - Sau mỗi kết quả, subagent gửi `templates_delta` gồm task_id/tuần, trạng thái trước-sau, việc đạt/chưa đạt, số liệu/phạm vi và bằng chứng/hash. Coordinator kiểm rồi cập nhật templates ngay; các file tracking chung mặc định chỉ coordinator ghi, reviewer vẫn read-only.
 - Chỉ delegate khi người dùng yêu cầu hoặc plan/instructions áp dụng yêu cầu. Coordinator giữ ownership, tích hợp và kết luận; tối đa 3 subagent ngoài parent, không tự spawn thêm tầng con.
 - Mỗi file có một writer; reviewer chỉ đọc và trả bằng chứng. Quyền thực tế kế thừa parent, không coi instructions là sandbox riêng.
+- **Điều phối tự động bằng Antigravity CLI (`agy`):** Phiên Antigravity CLI tại repo này đóng vai trò Coordinator. Khi người dùng gửi yêu cầu bằng ngôn ngữ tự nhiên, Coordinator tự động phân loại:
+  - Tác vụ nhẹ 1–2 bước / hỏi đáp / cập nhật `docs/templates/` → Coordinator làm trực tiếp.
+  - Tác vụ chuyên môn, đa bước hoặc cần review độc lập → tự động kích hoạt skill `.agents/skills/codex-worker-dispatch/SKILL.md` (và các skill liên quan như `agy-customizations` khi cần), tra cứu định tuyến bằng `python3 scripts/run_worker.py --route "<yêu cầu>"` / `--catalog`, thông báo ngắn role/skill đã chọn rồi chạy tối đa 3 worker song song qua `scripts/run_worker.py` (đọc cấu hình `WORKER_*` từ `.env`, tách biệt hoàn toàn với 3 tầng model của bài toán NLP).
