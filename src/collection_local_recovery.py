@@ -58,7 +58,7 @@ def validate_cancel(rows, created_at, *, reason="client_or_transport_error"):
     if len(posts) != 1 or len(launches) != 1 or len(cancels) != 1:
         raise LedgerBlocked("cancel_journal_not_unique")
     post, launch, cancel = posts[0], launches[0], cancels[0]
-    if reason == "crash_after_generation_intent":
+    if reason in ("crash_after_generation_intent", "http_500"):
         if not re.search(r'\|\s*500\s*\|\s*[^|]+\|\s*127\.0\.0\.1\s*\|\s*POST\s+"/api/chat"', messages[post]):
             raise LedgerBlocked("cancel_requires_local_crash_500")
         elapsed_ok = 0 < times[post] - start <= 185
@@ -90,15 +90,16 @@ def _evidence(ledger, attempt_id, journal, start, end, reader):
         raise LedgerBlocked("cancel_attempt_in_flight")
     attempt = ledger.db.execute("SELECT * FROM attempts WHERE attempt_id=?", (attempt_id,)).fetchone()
     if (attempt is None or attempt["state"] != "uncertain" or attempt["tier"] != "local"
-            or attempt["reason"] not in ("client_or_transport_error", "crash_after_generation_intent")
+            or attempt["reason"] not in ("client_or_transport_error", "crash_after_generation_intent", "http_500")
             or attempt["response"] is not None
             or attempt["response_sha256"] is not None):
         raise LedgerBlocked("cancel_requires_local_uncertain_transport")
     slot = ledger.db.execute("SELECT * FROM slots WHERE slot_key=?", (attempt["slot_key"],)).fetchone()
     history = ledger.db.execute("SELECT * FROM attempts WHERE slot_key=?", (attempt["slot_key"],)).fetchall()
     http = [dict(r) for r in ledger.db.execute("SELECT * FROM http WHERE attempt_id=?", (attempt_id,))]
+    expected_status = (500,) if attempt["reason"] == "http_500" else (None,)
     if (len(history) != 1 or slot["status"] != "uncertain" or slot["reason"] != attempt["reason"]
-            or len(http) != 1 or http[0]["kind"] != "generation" or http[0]["status_code"] is not None
+            or len(http) != 1 or http[0]["kind"] != "generation" or http[0]["status_code"] not in expected_status
             or http[0]["headers"] not in (None, "{}") or http[0]["output_tokens"] != 1024
             or float(http[0]["cost_usd"]) != 0
             or (ledger.job_dir / "transport" / (str(http[0]["http_id"]) + ".json")).exists()):
