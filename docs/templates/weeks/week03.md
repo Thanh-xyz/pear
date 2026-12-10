@@ -1,6 +1,8 @@
 # Tuần 3 (07/12 – 13/12): Khung đánh giá offline + Router cổ điển (R1–R3)
 
 <!-- R2-TFIDF-BEGIN -->
+**ROUTER-03/R3-EMBED-PREP & EVAL-01/PARETO-PLOTS-V1 — DONE scoped (136/136 pytest PASS, QA PASS_WITH_WARNINGS), 10/12/2026.** Đã triển khai `src/routers/embed.py` (`EmbeddingRouter` với `logreg`/`mlp`/`knn`, 22 features, offline cache/encoder, 47 tests) và `eval/plots.py` (7 tests) + tạo bộ artifact Pareto v1 chẩn đoán trên 344 train OOF (`APGR=0,7537`, `CPT50=0,2896`, `CPT80=0,4364`, `Acc@30%B2=82,27%`, `Oracle=343/344 = 99,71%`, modeled `$0,0390`, 0 val/test). [Report R3+Pareto](../../2026-12-10/reports/094832-865349-r3-embed-and-pareto-v1-prep.md).
+
 **ROUTER-02/R2-TFIDF-DEVELOPMENT — DONE scoped train344 (QA PASS), 10/12/2026.** `TfidfRouter` (`word` 1–2 gram + `char_wb` 2–5 gram + 3 `LogisticRegression` nhị phân độc lập, `C=1.0`, `seed=42`, `tau=0.5`) trên 344 nhãn train / 335 nhóm (5-fold GroupKFold OOF, 0 val/test, 0 rò rỉ nhóm): **256/344 (74,42%)**, modeled cost **$0,02975** vs R1-tree `241/344 (70,06%)`, B0 `186/344 (54,07%)`, B1 `338/344 (98,26%, $0,06738)`, B2 `340/344 (98,84%, $0,13936)`; Local AUC **0,6343**, Flash `0,3368`, Pro `0,6140`; CPU latency p50 `1,50 ms`. **141/141 pytest PASS**, QA độc lập **PASS** (0 CRITICAL/HIGH/MEDIUM). Còn tách từ tiếng Việt, so sánh đa lớp (a) và tune `val`. [Plan](../plans/r2-tfidf-development.md) · [Report](../../2026-12-10/reports/093416-658707-r2-tfidf-development-train344.md).
 <!-- R2-TFIDF-END -->
 

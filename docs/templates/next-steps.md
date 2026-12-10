@@ -1,7 +1,7 @@
 # Nhiệm vụ hiện hành
 
 <!-- AGY-WORKER-COORD-BEGIN -->
-**ROUTER-02/R2-TFIDF-DEVELOPMENT DONE scoped train344 (QA PASS), 10/12/2026.** Bước tiếp theo: (1) Tuần 3 offline: triển khai `eval/plots.py` (Pareto v1 Cost–Accuracy & Latency–Accuracy trên OOF) + `src/routers/embed.py` (R3) hoặc bổ sung so sánh đa lớp (a) / tách từ tiếng Việt cho R2; (2) Tuần 2 `LABEL-01`: gỡ chặn local `http_500` (`attempt=c6f0ab81...`) để chạy tiếp chunk 37+ trong khung `free-plan-20261210.json` (hạn `08:35+07` ngày 11/12). [Report R2](../2026-12-10/reports/093416-658707-r2-tfidf-development-train344.md) · [Report LABEL](../2026-12-10/reports/092506-919360-label-collection-chunks-32-36.md).
+**ROUTER-03/R3-EMBED-PREP & EVAL-01/PARETO-PLOTS-V1 DONE scoped (136/136 pytest PASS, QA PASS_WITH_WARNINGS), 10/12/2026.** Bước tiếp theo: (1) Tuần 2 `LABEL-01`: chẩn đoán nguyên nhân Ollama trả `http_500` lặp lại trên slot `vimathqa-vimathqa_train_v1-755/local` (`journalctl --user -u ollama.service -n 80` trên host) trước khi tiếp tục chunk 38+ trong khung `free-plan-20261210.json` (hạn `08:35+07` ngày 11/12); (2) Tuần 3 offline: viết ghi chú phương pháp R1–R3 vào `docs/templates/notes/methods.md`, hoặc chạy thử encoder thực (`BAAI/bge-m3`) cho `EmbeddingRouter` / tách từ tiếng Việt cho R2; (3) Chỉ commit/push/merge khi người dùng yêu cầu. [Report R3+Pareto](../2026-12-10/reports/094832-865349-r3-embed-and-pareto-v1-prep.md) · [Report R2](../2026-12-10/reports/093416-658707-r2-tfidf-development-train344.md).
 <!-- AGY-WORKER-COORD-END -->
 
 <!-- CONTINUOUS-FULL-BEGIN -->

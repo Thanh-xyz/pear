@@ -214,3 +214,20 @@ def test_crash_after_generation_intent_local_cancel_recovers_and_rejects_200():
     bad=[dict(r) for r in rows]
     bad[1]['MESSAGE']=bad[1]['MESSAGE'].replace('| 500 |','| 200 |')
     with pytest.raises(LedgerBlocked):validate_cancel(bad,created_at,reason='crash_after_generation_intent')
+
+
+def test_local_http_500_cancel_recovers_and_rejects_200(case):
+    c=case
+    with sqlite3.connect(c['job']/'ledger.sqlite') as db:
+        db.execute("update attempts set reason='http_500'")
+        db.execute("update slots set reason='http_500' where slot_key='q1/local'")
+        db.execute("update http set status_code=500")
+    before=state(c)
+    p=proposal(c)
+    assert commit(c,p)['status']=='CANCEL_RECONCILED_PENDING_NO_DISPATCH'
+    assert state(c)['attempts']==before['attempts'] and state(c)['http']==before['http']
+    with sqlite3.connect(c['job']/'ledger.sqlite') as db:
+        db.execute("update slots set status='uncertain',reason='http_500' where slot_key='q1/local'")
+        db.execute("update http set status_code=200")
+    with pytest.raises(LedgerBlocked):
+        propose(c['job'],c['attempt'],c['proof'].with_name('proposal2.json'),registry_path=c['registry_path'],journal_reader=c['reader'])
