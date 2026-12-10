@@ -1,0 +1,5 @@
+# Báo cáo các đợt ngày 2026-12-10
+
+- [093416-658707-r2-tfidf-development-train344](reports/093416-658707-r2-tfidf-development-train344.md) — `ROUTER-02/R2-TFIDF-DEVELOPMENT` **DONE scoped train344** (QA độc lập **PASS**, 141/141 pytest PASS): R2 TF-IDF GroupKFold OOF **256/344 (74,42%)** vượt R1-tree (70,06%) ở 44% chi phí B1 (`$0,02975`), Local AUC **0,6343**, latency p50 `1,50 ms`.
+- [092506-919360-label-collection-chunks-32-36](reports/092506-919360-label-collection-chunks-32-36.md) — Chốt đợt thu nhãn `LABEL-01` chunks 32–36 (**344 / 2.995 nhãn**, +114 responses / +30 nhãn, `969` completed / `7.805` pending, `83 findings`); dừng fail-closed tại chunk 36 do local Ollama `http_500` (`c6f0ab81...`, 0 lỗi cloud).
+- [082033-914304-label-collection-continuous-checkpoint](reports/082033-914304-label-collection-continuous-checkpoint.md) — Checkpoint sau 13 chunks 19–31 (**314/2.995 nhãn**, `855` completed responses, `71 findings`) và ghi nhận 2 chặn fail-closed trước chunk 32: 1 slot local `uncertain` (`a15fc205...`) do server restart + `free-plan.json` hết hạn >24h.

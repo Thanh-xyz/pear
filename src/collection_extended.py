@@ -55,6 +55,18 @@ def worker(job, free, free_sha, proof, proof_sha, max_ids, deadline):
                          client_factory=extended_factory)
 
 
+def _safe_terminate_and_reap(process, terminate_and_reap, *, grace_seconds=5):
+    try:
+        terminate_and_reap(process)
+    except Exception:
+        process.terminate()
+        try:
+            process.wait(timeout=grace_seconds)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+
+
 def supervise(job, free, free_sha, proof, proof_sha, max_ids, deadline):
     from src.next_run_launcher import terminate_and_reap
     from src.collection_ledger import Ledger
@@ -87,7 +99,7 @@ def supervise(job, free, free_sha, proof, proof_sha, max_ids, deadline):
             except Exception:
                 still_running = True
             if still_running:
-                terminate_and_reap(process)
+                _safe_terminate_and_reap(process, terminate_and_reap)
             else:
                 process.wait()
             try:

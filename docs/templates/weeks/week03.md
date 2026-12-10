@@ -1,5 +1,9 @@
 # Tuần 3 (07/12 – 13/12): Khung đánh giá offline + Router cổ điển (R1–R3)
 
+<!-- R2-TFIDF-BEGIN -->
+**ROUTER-02/R2-TFIDF-DEVELOPMENT — DONE scoped train344 (QA PASS), 10/12/2026.** `TfidfRouter` (`word` 1–2 gram + `char_wb` 2–5 gram + 3 `LogisticRegression` nhị phân độc lập, `C=1.0`, `seed=42`, `tau=0.5`) trên 344 nhãn train / 335 nhóm (5-fold GroupKFold OOF, 0 val/test, 0 rò rỉ nhóm): **256/344 (74,42%)**, modeled cost **$0,02975** vs R1-tree `241/344 (70,06%)`, B0 `186/344 (54,07%)`, B1 `338/344 (98,26%, $0,06738)`, B2 `340/344 (98,84%, $0,13936)`; Local AUC **0,6343**, Flash `0,3368`, Pro `0,6140`; CPU latency p50 `1,50 ms`. **141/141 pytest PASS**, QA độc lập **PASS** (0 CRITICAL/HIGH/MEDIUM). Còn tách từ tiếng Việt, so sánh đa lớp (a) và tune `val`. [Plan](../plans/r2-tfidf-development.md) · [Report](../../2026-12-10/reports/093416-658707-r2-tfidf-development-train344.md).
+<!-- R2-TFIDF-END -->
+
 **Ưu tiên hiện hành 08/12/2026:** LABEL trước R2/R3; R1 rules/tree DONE scoped train70. Hiện **113/2.995 nhãn, 2.882 unknown**; đợt mới thu 24 responses / 8 train IDs, không block/cooldown. Giữ 3 incomplete cũ + 1 vector output unknown. [Checkpoint](../../2026-12-08/reports/133752-495347-label-collection-continuation.md) · [tuần02](week02.md). Các số 70/79/99/106 trong report cũ là snapshot lịch sử.
 
 **Đối soát task 07/12:** [report](../../2026-12-07/reports/140503-319987-partial-task-closeout.md). Ưu tiên khép output LABEL train70 trước R2 đã thực hiện; R1 rules/tree DONE scoped, full router/heldout còn chờ labels phù hợp.

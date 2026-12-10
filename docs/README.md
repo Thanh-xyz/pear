@@ -36,7 +36,8 @@ Mở [docs/templates/README.md](templates/README.md) để xem kế hoạch, [ti
 
 | Ngày | Chỉ mục báo cáo |
 |---|---|
-| [2026-12-09](2026-12-09/README.md) | Thiết lập điều phối Antigravity CLI Coordinator + External Codex-API Workers (offline DONE) |
+| [2026-12-10](2026-12-10/README.md) | Checkpoint LABEL-01 chunks 19–31 (**314/2.995 nhãn**) & 2 chặn trước chunk 32 |
+| [2026-12-09](2026-12-09/README.md) | Thiết lập điều phối Antigravity CLI Coordinator + External Codex-API Workers & thu nhãn chunks 19–31 |
 | [2026-12-08](2026-12-08/README.md) | Tiếp tục thu nhãn:113/2.995;Notebook47 và audit |
 | [2026-12-07](2026-12-07/README.md) | Nghiệm thu train70 routing diagnostic và đối soát tiến độ; không model/API mới |
 | [2026-11-29](2026-11-29/README.md) | Audit, snapshot, agent config và normalization đã thực hiện |

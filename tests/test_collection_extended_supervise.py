@@ -199,7 +199,7 @@ class TestSuperviseWorkerReaped(unittest.TestCase):
                 return -15
 
         proc = _BrokenPollProc()
-        terminate_and_reap(proc, grace_seconds=1)
+        mod._safe_terminate_and_reap(proc, terminate_and_reap, grace_seconds=1)
         self.assertTrue(proc.terminated)
         self.assertTrue(proc.waited)
 

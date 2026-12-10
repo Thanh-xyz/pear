@@ -197,3 +197,20 @@ def test_journalctl_dates_render_as_utc_for_local_systemd(monkeypatch):
     assert read_journal('2026-12-08T13:00:00.123456+07:00','2026-12-08T13:01:00+07:00')==[]
     assert calls[0][calls[0].index('--since')+1]=='2026-12-08 06:00:00.123456 UTC'
     assert calls[0][calls[0].index('--until')+1]=='2026-12-08 06:01:00.000000 UTC'
+
+
+def test_crash_after_generation_intent_local_cancel_recovers_and_rejects_200():
+    created_at='2026-12-09T05:47:51.504700+00:00'
+    t0=datetime.fromisoformat(created_at).timestamp()
+    rows=[
+        {'__CURSOR':'c1','__REALTIME_TIMESTAMP':str(int((t0+0.1)*1e6)),'__MONOTONIC_TIMESTAMP':'1','_BOOT_ID':'a'*32,'_PID':'2872','_SYSTEMD_USER_UNIT':'ollama.service','MESSAGE':'slot launch_slot_: id 0 | task 11975 | processing task, is_child = 0'},
+        {'__CURSOR':'c2','__REALTIME_TIMESTAMP':str(int((t0+10.77)*1e6)),'__MONOTONIC_TIMESTAMP':'2','_BOOT_ID':'a'*32,'_PID':'2872','_SYSTEMD_USER_UNIT':'ollama.service','MESSAGE':'[GIN] 2026/12/09 - 12:48:02 | 500 | 10.77s | 127.0.0.1 | POST "/api/chat"'},
+        {'__CURSOR':'c3','__REALTIME_TIMESTAMP':str(int((t0+10.81)*1e6)),'__MONOTONIC_TIMESTAMP':'3','_BOOT_ID':'a'*32,'_PID':'2872','_SYSTEMD_USER_UNIT':'ollama.service','MESSAGE':'srv stop: cancel task, id_task = 11975'},
+        {'__CURSOR':'c4','__REALTIME_TIMESTAMP':str(int((t0+10.87)*1e6)),'__MONOTONIC_TIMESTAMP':'4','_BOOT_ID':'a'*32,'_PID':'2872','_SYSTEMD_USER_UNIT':'ollama.service','MESSAGE':'slot release: id 0 | task 11975 | stop processing: n_tokens = 341, truncated = 0'},
+        {'__CURSOR':'c5','__REALTIME_TIMESTAMP':str(int((t0+10.87)*1e6)),'__MONOTONIC_TIMESTAMP':'5','_BOOT_ID':'a'*32,'_PID':'2872','_SYSTEMD_USER_UNIT':'ollama.service','MESSAGE':'srv update_slots: all slots are idle'},
+    ]
+    res=validate_cancel(rows,created_at,reason='crash_after_generation_intent')
+    assert res['server_status']==500 and res['cancelled_task']=='11975'
+    bad=[dict(r) for r in rows]
+    bad[1]['MESSAGE']=bad[1]['MESSAGE'].replace('| 500 |','| 200 |')
+    with pytest.raises(LedgerBlocked):validate_cancel(bad,created_at,reason='crash_after_generation_intent')

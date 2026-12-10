@@ -1,4 +1,5 @@
 # Báo cáo các đợt ngày 2026-12-09
 
+- [110929-436983-label-collection-chunk19](reports/110929-436983-label-collection-chunk19.md) — Thu nhãn thật `LABEL-01` chunk 19 (445,2s, `returncode=0`, `worker_reaped=true`): **232/2.995 nhãn** (`0:122/1:107/2:2/3:1`, `2.763 unknown`), `567` completed responses / `8.208` pending slots, `51 findings`; 45/45 pytest PASS.
 - [100418-935219-codex-exec-worker-live-verification](reports/100418-935219-codex-exec-worker-live-verification.md) — Cài `codex-cli 0.175.0` & `gh 2.106.1` vào `$HOME/local/bin`, thêm backend `codex_exec`, xác minh live `SMOKE-CODEX-01` (PASS 19,5s) và `math_reviewer` `LABEL01-REVIEWED018-MATH-V2` (WARN 86,3s; `0:116/1:107/2:2/3:1/unknown:2.769`, `48 findings/41 IDs`); `qa_reviewer` 3-file timeout 180s; GitHub chờ `gh auth login`.
 - [093739-752646-antigravity-worker-coordination](reports/093739-752646-antigravity-worker-coordination.md) — Thiết lập điều phối Antigravity CLI Coordinator + External Codex-API Workers (offline implementation & tests DONE; chưa live smoke-test).

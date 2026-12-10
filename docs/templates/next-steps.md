@@ -1,7 +1,7 @@
 # Nhiệm vụ hiện hành
 
 <!-- AGY-WORKER-COORD-BEGIN -->
-**GIT-08 & `LABEL01-COLLECTOR-FIX` — code/tests ready (PR #10), 09/12/2026.** Trước khi thu tiếp `LABEL-01/FULL-DATASET` chunk 19+: (1) chạy `pytest tests/test_collection_extended_supervise.py tests/test_collection_local_recovery.py` trong `.venv` máy host (có `pandas`); (2) tạo `operational_proof` mới khớp `extension_pins()` sau khi sửa `src/collection_extended.py`; (3) tiếp tục rà `48 findings / 41 IDs` của `reviewed-018` và chạy thu nhãn chunk 19+. [Report](../2026-12-09/reports/100418-935219-codex-exec-worker-live-verification.md).
+**ROUTER-02/R2-TFIDF-DEVELOPMENT DONE scoped train344 (QA PASS), 10/12/2026.** Bước tiếp theo: (1) Tuần 3 offline: triển khai `eval/plots.py` (Pareto v1 Cost–Accuracy & Latency–Accuracy trên OOF) + `src/routers/embed.py` (R3) hoặc bổ sung so sánh đa lớp (a) / tách từ tiếng Việt cho R2; (2) Tuần 2 `LABEL-01`: gỡ chặn local `http_500` (`attempt=c6f0ab81...`) để chạy tiếp chunk 37+ trong khung `free-plan-20261210.json` (hạn `08:35+07` ngày 11/12). [Report R2](../2026-12-10/reports/093416-658707-r2-tfidf-development-train344.md) · [Report LABEL](../2026-12-10/reports/092506-919360-label-collection-chunks-32-36.md).
 <!-- AGY-WORKER-COORD-END -->
 
 <!-- CONTINUOUS-FULL-BEGIN -->
