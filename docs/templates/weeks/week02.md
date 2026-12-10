@@ -1,5 +1,9 @@
 # Tuần 2 (30/11 – 06/12): Chạy 3 tầng → Tạo nhãn → Baseline
 
+<!-- CHUNK19-20261209-BEGIN -->
+**LABEL-01/FULL-DATASET — CHUNKS 32–36 DONE (**344 / 2.995 nhãn**); BLOCKED_LOCAL_HTTP_500, 10/12/2026.** Thu thêm +114 responses / +30 nhãn: **344 / 2.995 nhãn** (`0:186 / 1:154 / 2:3 / 3:1`, `2.651 unknown`), **969 completed responses / 1.665 HTTP / 7.805 pending slots**, `83 findings`, `label_sha256=2c75dc8a...`, `worker_reaped=true`. Dừng fail-closed ở chunk 36 do local Ollama `http_500` (`attempt=c6f0ab81...`, `vimathqa-vimathqa_train_v1-755/local`, 0 lỗi cloud/429). [Report](../../2026-12-10/reports/092506-919360-label-collection-chunks-32-36.md).
+<!-- CHUNK19-20261209-END -->
+
 <!-- CONTINUOUS-FULL-BEGIN -->
 **LABEL-01/FULL-DATASET — RUNNING_CONTINUOUS, 08/12/2026**, run `135646-587208-continuous-full-labels`, chunk018. Shared reviewed export **226/2.995 nhãn / 2769 unknown**; baseline113. Job **528 completed responses / 907 HTTP / 8247 pending slots**, uncertain=0,blocked=0,manualblock=False. Cùngjob/cumulativecaps,khôngrefund;mọinhãnđãgánởsnapshottrướcgiữnguyên. Receipt/exportsave,workerreaped=True;continuechỉkhiadmissionđạt. Nativebody/semanticreview vànotebookcuốicònlàm,khôngclaimfullLABELDONE. Parserdecisionscũkếthừahash. Localcancelrecovery1eventđãapplyđúngjournalPOST500/cancel/idle;timeoutlocal180sgiữgenerationpayload/pins,125targetedPASS. FreshFreeevidence08/12cópin,remainingquota/resetunknown. Chỉlocal,R2/R3hoãn. Artifact: `data/processed/audits/2026-12-08/135646-587208-continuous-full-labels/state.json`.
 <!-- CONTINUOUS-FULL-END -->

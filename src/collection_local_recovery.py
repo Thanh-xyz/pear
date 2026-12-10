@@ -35,8 +35,13 @@ def read_journal(start, end):
             for r in (json.loads(line) for line in result.stdout.splitlines() if line.strip())]
 
 
-def validate_cancel(rows, created_at):
+def validate_cancel(rows, created_at, *, reason="client_or_transport_error"):
     start = datetime.fromisoformat(created_at).timestamp()
+    if reason == "crash_after_generation_intent":
+        boots = {r.get("_BOOT_ID") for r in rows}
+        if len(boots) != 1:
+            raise LedgerBlocked("cancel_journal_identity_ambiguous")
+        rows = [r for r in rows if r.get("_SYSTEMD_USER_UNIT") != "init.scope"]
     if not rows or len({(r.get("_PID"), r.get("_BOOT_ID")) for r in rows}) != 1:
         raise LedgerBlocked("cancel_journal_identity_ambiguous")
     if any(r.get("_SYSTEMD_USER_UNIT") != "ollama.service" or not r.get("__CURSOR")
@@ -53,8 +58,14 @@ def validate_cancel(rows, created_at):
     if len(posts) != 1 or len(launches) != 1 or len(cancels) != 1:
         raise LedgerBlocked("cancel_journal_not_unique")
     post, launch, cancel = posts[0], launches[0], cancels[0]
-    if not re.search(r'\|\s*500\s*\|\s*1m30s\s*\|\s*127\.0\.0\.1\s*\|\s*POST\s+"/api/chat"', messages[post]):
-        raise LedgerBlocked("cancel_requires_local_timeout_500")
+    if reason == "crash_after_generation_intent":
+        if not re.search(r'\|\s*500\s*\|\s*[^|]+\|\s*127\.0\.0\.1\s*\|\s*POST\s+"/api/chat"', messages[post]):
+            raise LedgerBlocked("cancel_requires_local_crash_500")
+        elapsed_ok = 0 < times[post] - start <= 185
+    else:
+        if not re.search(r'\|\s*500\s*\|\s*1m30s\s*\|\s*127\.0\.0\.1\s*\|\s*POST\s+"/api/chat"', messages[post]):
+            raise LedgerBlocked("cancel_requires_local_timeout_500")
+        elapsed_ok = 89 <= times[post] - start <= 93
     task = re.search(r"id\s+(\d+)\s*\| task (\d+) \|", messages[launch])
     cancelled = re.search(r"id_task = (\d+)", messages[cancel])
     if not task or not cancelled or task[2] != cancelled[1]:
@@ -64,7 +75,7 @@ def validate_cancel(rows, created_at):
     idle = [i for i, m in enumerate(messages) if "all slots are idle" in m and i > cancel]
     if (not release or len(release) != 1 or not idle or not launch < post <= cancel < release[0] <= idle[-1]
             or not 0 <= times[launch] - start <= 15
-            or not 89 <= times[post] - start <= 93
+            or not elapsed_ok
             or times[idle[-1]] - times[post] > 3
             or any("POST" in m or "processing task, is_child = 0" in m for m in messages[idle[-1]+1:])):
         raise LedgerBlocked("cancel_not_terminal_or_time_mismatch")
@@ -79,7 +90,8 @@ def _evidence(ledger, attempt_id, journal, start, end, reader):
         raise LedgerBlocked("cancel_attempt_in_flight")
     attempt = ledger.db.execute("SELECT * FROM attempts WHERE attempt_id=?", (attempt_id,)).fetchone()
     if (attempt is None or attempt["state"] != "uncertain" or attempt["tier"] != "local"
-            or attempt["reason"] != "client_or_transport_error" or attempt["response"] is not None
+            or attempt["reason"] not in ("client_or_transport_error", "crash_after_generation_intent")
+            or attempt["response"] is not None
             or attempt["response_sha256"] is not None):
         raise LedgerBlocked("cancel_requires_local_uncertain_transport")
     slot = ledger.db.execute("SELECT * FROM slots WHERE slot_key=?", (attempt["slot_key"],)).fetchone()
@@ -96,7 +108,7 @@ def _evidence(ledger, attempt_id, journal, start, end, reader):
     rows = _loads(data.decode())
     if rows != reader(start, end):
         raise LedgerBlocked("cancel_journal_differs_from_system_source")
-    correlation = validate_cancel(rows, http[0]["created_at"])
+    correlation = validate_cancel(rows, http[0]["created_at"], reason=attempt["reason"])
     expected = [dict(r) for r in ledger.db.execute("SELECT * FROM slots ORDER BY rowid")]
     for r in expected:
         if r["slot_key"] == attempt["slot_key"]:

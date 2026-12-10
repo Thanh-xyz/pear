@@ -53,5 +53,6 @@ Plan dùng chung có vị trí cố định trong thư mục này. Trạng thái
 
 | [r1-rule-development](r1-rule-development.md) | ROUTER-01/R1-DEVELOPMENT — train70 fixed heuristic policy |
 | [r1-tree-development](r1-tree-development.md) | ROUTER-01/R1-TREE-DEVELOPMENT — depth≤4 per-tier trees on train70 |
+| [r2-tfidf-development](r2-tfidf-development.md) | ROUTER-02/R2-TFIDF-DEVELOPMENT — DONE scoped train344 (5-fold GroupKFold OOF, QA PASS) |
 
 - [Resumable label collection](resumable-label-collection.md): DONE implementation/live acceptance;27responses mới/79labels, còn full collection.
