@@ -1,7 +1,7 @@
 # Nhiệm vụ hiện hành
 
 <!-- AGY-WORKER-COORD-BEGIN -->
-**ROUTER-03/R3-EMBED-PREP & EVAL-01/PARETO-PLOTS-V1 DONE scoped (136/136 pytest PASS, QA PASS_WITH_WARNINGS), 10/12/2026.** Bước tiếp theo: (1) Tuần 2 `LABEL-01`: chẩn đoán nguyên nhân Ollama trả `http_500` lặp lại trên slot `vimathqa-vimathqa_train_v1-755/local` (`journalctl --user -u ollama.service -n 80` trên host) trước khi tiếp tục chunk 38+ trong khung `free-plan-20261210.json` (hạn `08:35+07` ngày 11/12); (2) Tuần 3 offline: viết ghi chú phương pháp R1–R3 vào `docs/templates/notes/methods.md`, hoặc chạy thử encoder thực (`BAAI/bge-m3`) cho `EmbeddingRouter` / tách từ tiếng Việt cho R2; (3) Chỉ commit/push/merge khi người dùng yêu cầu. [Report R3+Pareto](../2026-12-10/reports/094832-865349-r3-embed-and-pareto-v1-prep.md) · [Report R2](../2026-12-10/reports/093416-658707-r2-tfidf-development-train344.md).
+**`LABEL-01` chunks 51–53 DONE sạch (`438/2.995` nhãn, `manual_blocked: false`, 0 task nền); `EDA-01-ROUTING/TRAIN-DIAGNOSTIC-AND-BASELINES` DONE scoped `train419` (176/176 targeted pytest PASS), 13/12/2026.** Bước tiếp theo: (1) Chạy tiếp `LABEL-01` từ **chunk 54** trong khung `free-plan-20261212.json` (hạn `21:50+07` ngày 13/12); (2) Push & merge **PR #13** lên GitHub khi người dùng yêu cầu; (3) Khi nhãn phủ tập `val` (493 câu), chốt Tuần 2 (EDA toàn bộ + baseline B0–B3/Oracle trên `val`/`test`) và Tuần 3 (tune `C`/`class_weight`, Pareto v1 trên `val`, re-export `models/*.joblib` chính thức) trước khi sang Tuần 4. [Report 13/12](../2026-12-13/reports/132550-995979-eda-baselines-train419-and-chunk51-resume.md).
 <!-- AGY-WORKER-COORD-END -->
 
 <!-- CONTINUOUS-FULL-BEGIN -->

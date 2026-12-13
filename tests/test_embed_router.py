@@ -4,9 +4,11 @@ import joblib
 import numpy as np
 import pandas as pd
 import pytest
+from sklearn.calibration import CalibratedClassifierCV
 
 from src.features import FEATURE_COLUMNS
 from src.routers.embed import (
+    CALIBRATIONS,
     HEADS,
     TARGET_COLUMNS,
     TIERS,
@@ -344,3 +346,149 @@ def test_save_and_load_roundtrip_parity(tmp_path, head, use_manual_features):
     joblib.dump({"not": "a router"}, bad_path)
     with pytest.raises(TypeError, match="Expected an EmbeddingRouter artifact"):
         EmbeddingRouter.load(bad_path)
+
+
+@pytest.mark.parametrize("bad_cal", ["platt", "temperature", "", 123, True])
+def test_invalid_calibration_is_rejected(bad_cal):
+    with pytest.raises(ValueError, match="calibration must be one of"):
+        EmbeddingRouter(head="mlp", calibration=bad_cal)
+
+
+@pytest.mark.parametrize("bad_cv", [0, 1, -2, True, False, 2.5, "3", None])
+def test_invalid_calibration_cv_is_rejected(bad_cv):
+    with pytest.raises(ValueError, match="calibration_cv must be an integer >= 2"):
+        EmbeddingRouter(head="mlp", calibration="sigmoid", calibration_cv=bad_cv)
+
+
+@pytest.mark.parametrize("calibration", ["sigmoid", "isotonic"])
+@pytest.mark.parametrize("head", HEADS)
+def test_calibrated_heads_fit_and_predict(calibration, head):
+    rows = synthetic_rows()
+    router = EmbeddingRouter(
+        head=head,
+        encoder=synthetic_encoder,
+        hidden_dim=16,
+        mlp_max_iter=300,
+        n_neighbors=15,
+        calibration=calibration,
+        calibration_cv=3,
+        random_state=42,
+    ).fit(rows)
+
+    for tier in TIERS:
+        est = router.estimators_[tier]
+        assert isinstance(est, CalibratedClassifierCV)
+        assert est.method == calibration
+
+    queries = [
+        "Calculate 5 + 5.",
+        "Solve the quadratic equation x^2 - 7x + 10 = 0.",
+        "Chứng minh tam giác DEF cân tại D.",
+    ]
+    scores = router.predict_proba(queries)
+    assert scores.shape == (3, 3)
+    assert scores.dtype == float
+    assert np.all(np.isfinite(scores))
+    assert np.all((scores >= 0.0) & (scores <= 1.0))
+    assert scores[0, 0] > scores[0, 1]
+    assert scores[1, 1] > scores[1, 0]
+    assert scores[2, 2] > scores[2, 0]
+
+
+@pytest.mark.parametrize("calibration", ["sigmoid", "isotonic"])
+def test_calibration_minority_class_fallback_and_cv_clamp(calibration):
+    rows = synthetic_rows()
+    # Only 1 negative sample on pro -> must fall back to uncalibrated base estimator.
+    rows["correct_pro"] = True
+    rows.loc[0, "correct_pro"] = False
+    # Exactly 2 negative samples on flash with calibration_cv=5 -> must clamp cv=2.
+    rows["correct_flash"] = True
+    rows.loc[[0, 1], "correct_flash"] = False
+
+    router = EmbeddingRouter(
+        head="mlp",
+        encoder=synthetic_encoder,
+        hidden_dim=16,
+        mlp_max_iter=300,
+        calibration=calibration,
+        calibration_cv=5,
+        random_state=42,
+    ).fit(rows)
+
+    assert isinstance(router.estimators_["local"], CalibratedClassifierCV)
+    assert router.estimators_["local"].cv.n_splits == 5
+    assert router.estimators_["local"].cv.shuffle is True
+    assert isinstance(router.estimators_["flash"], CalibratedClassifierCV)
+    assert router.estimators_["flash"].cv.n_splits == 2
+    assert not isinstance(router.estimators_["pro"], CalibratedClassifierCV)
+
+    scores = router.predict_proba(["Calculate 2 + 2.", "Chứng minh tam giác ABC cân."])
+    assert scores.shape == (2, 3)
+    assert np.all(np.isfinite(scores))
+    assert np.all((scores >= 0.0) & (scores <= 1.0))
+
+
+@pytest.mark.parametrize("calibration", ["sigmoid", "isotonic"])
+def test_calibration_save_and_load_roundtrip(tmp_path, calibration):
+    rows = synthetic_rows()
+    local_encoder = lambda qs: synthetic_encoder(qs)
+    router = EmbeddingRouter(
+        head="mlp",
+        encoder=local_encoder,
+        hidden_dim=16,
+        mlp_max_iter=300,
+        calibration=calibration,
+        calibration_cv=4,
+        random_state=42,
+    ).fit(rows)
+
+    artifact = tmp_path / f"embed_mlp_{calibration}.joblib"
+    router.save(artifact)
+    loaded = EmbeddingRouter.load(artifact, encoder=local_encoder)
+
+    assert loaded.calibration == calibration
+    assert loaded.calibration_cv == 4
+    assert isinstance(loaded.estimators_["local"], CalibratedClassifierCV)
+
+    queries = [
+        "Calculate 2 + 2.",
+        "Solve the quadratic equation x^2 - 5x + 6 = 0.",
+        "Chứng minh tam giác ABC cân tại A.",
+    ]
+    np.testing.assert_allclose(
+        router.predict_proba(queries),
+        loaded.predict_proba(queries),
+        rtol=0,
+        atol=0,
+    )
+
+
+def test_load_legacy_artifact_without_calibration_keys_defaults(tmp_path):
+    rows = synthetic_rows()
+    local_encoder = lambda qs: synthetic_encoder(qs)
+    router = EmbeddingRouter(
+        head="mlp",
+        encoder=local_encoder,
+        hidden_dim=16,
+        mlp_max_iter=300,
+        random_state=42,
+    ).fit(rows)
+
+    artifact = tmp_path / "legacy_embed.joblib"
+    router.save(artifact)
+
+    # Simulate an older artifact saved before calibration / calibration_cv existed.
+    payload = joblib.load(artifact)
+    payload["config"].pop("calibration", None)
+    payload["config"].pop("calibration_cv", None)
+    joblib.dump(payload, artifact)
+
+    loaded = EmbeddingRouter.load(artifact, encoder=local_encoder)
+    assert loaded.calibration is None
+    assert loaded.calibration_cv == 3
+    np.testing.assert_allclose(
+        router.predict_proba(["Calculate 2 + 2."]),
+        loaded.predict_proba(["Calculate 2 + 2."]),
+        rtol=0,
+        atol=0,
+    )

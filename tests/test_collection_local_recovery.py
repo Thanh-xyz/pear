@@ -231,3 +231,34 @@ def test_local_http_500_cancel_recovers_and_rejects_200(case):
         db.execute("update http set status_code=200")
     with pytest.raises(LedgerBlocked):
         propose(c['job'],c['attempt'],c['proof'].with_name('proposal2.json'),registry_path=c['registry_path'],journal_reader=c['reader'])
+
+
+def test_defer_repeated_local_http_500_requires_two_attempts_and_unblocks(case):
+    c=case
+    with sqlite3.connect(c['job']/'ledger.sqlite') as db:
+        db.execute("update attempts set reason='http_500'")
+        db.execute("update slots set reason='http_500' where slot_key='q1/local'")
+        db.execute("update http set status_code=500")
+    # Single http_500 attempt MUST refuse deferral
+    with pytest.raises(LedgerBlocked,match='repeated_local_http_500'):
+        propose(c['job'],c['attempt'],c['proof'].with_name('defer_single.json'),
+                registry_path=c['registry_path'],journal_reader=c['reader'],defer_repeated_http_500=True)
+    # Add a second prior local uncertain http_500 attempt for the same slot
+    with sqlite3.connect(c['job']/'ledger.sqlite') as db:
+        db.execute("insert into attempts select 'prior_500',slot_key,tier,'older-chunk','uncertain',NULL,NULL,'http_500',created_at from attempts where attempt_id=?",(c['attempt'],))
+    before=state(c)
+    p=propose(c['job'],c['attempt'],c['proof'].with_name('defer_ok.json'),
+              registry_path=c['registry_path'],journal_reader=c['reader'],defer_repeated_http_500=True)
+    r=apply(c['job'],c['proof'].with_name('defer_ok.json'),p['sha256'],
+            registry_path=c['registry_path'],journal_reader=c['reader'])
+    assert r['status']=='DEFERRED_REPEATED_LOCAL_HTTP_500_NO_DISPATCH'
+    after=state(c)
+    assert all(before[k]==after[k] for k in before if k!='slots')
+    with Ledger(c['job'],registry_path=c['registry_path']) as l:
+        snap=l.snapshot()
+        assert snap['manual_blocked'] is False
+        assert snap['slot_counts']=={'deferred_local_http_500':1,'pending':1}
+        assert [s['slot_key'] for s in l.pending()]==['q2/local']
+    # Idempotent re-apply
+    assert apply(c['job'],c['proof'].with_name('defer_ok.json'),p['sha256'],
+                 registry_path=c['registry_path'],journal_reader=c['reader'])['status']=='ALREADY_APPLIED'

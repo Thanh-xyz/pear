@@ -10,7 +10,7 @@ from src.resumable_collection import consume_worker_ticket, export_collection
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("proof", "propose", "propose-unsent", "apply", "run", "worker"))
+    parser.add_argument("command", choices=("proof", "propose", "propose-unsent", "propose-defer", "apply", "run", "worker"))
     parser.add_argument("--job", type=Path, required=True)
     parser.add_argument("--proof", type=Path, required=True)
     parser.add_argument("--proof-sha256")
@@ -24,10 +24,12 @@ def main(argv=None):
     try:
         if args.command == "proof":
             result = {"status": "OPERATIONAL_PROOF_NO_DISPATCH", "sha256": operational_proof(args.job, args.proof)}
-        elif args.command in ("propose", "propose-unsent"):
+        elif args.command in ("propose", "propose-unsent", "propose-defer"):
             if not args.attempt:
                 parser.error("--attempt required")
-            result = propose(args.job, args.attempt, args.proof, zero_http=args.command == "propose-unsent")
+            result = propose(args.job, args.attempt, args.proof,
+                             zero_http=args.command == "propose-unsent",
+                             defer_repeated_http_500=args.command == "propose-defer")
         elif args.command == "apply":
             result = apply(args.job, args.proof, args.proof_sha256)
         else:

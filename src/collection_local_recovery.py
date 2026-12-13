@@ -42,6 +42,8 @@ def validate_cancel(rows, created_at, *, reason="client_or_transport_error"):
         if len(boots) != 1:
             raise LedgerBlocked("cancel_journal_identity_ambiguous")
         rows = [r for r in rows if r.get("_SYSTEMD_USER_UNIT") != "init.scope"]
+    if reason in ("crash_after_generation_intent", "http_500"):
+        rows = [r for r in rows if int(r["__REALTIME_TIMESTAMP"]) / 1e6 >= start]
     if not rows or len({(r.get("_PID"), r.get("_BOOT_ID")) for r in rows}) != 1:
         raise LedgerBlocked("cancel_journal_identity_ambiguous")
     if any(r.get("_SYSTEMD_USER_UNIT") != "ollama.service" or not r.get("__CURSOR")
@@ -143,26 +145,70 @@ def _unsent_evidence(ledger, attempt_id):
             "expected_slots_after": _digest(expected), "extension_pins": extension_pins()}
 
 
-def propose(job, attempt, output, *, registry_path=DEFAULT_REGISTRY, journal_reader=read_journal, zero_http=False):
+def _defer_evidence(ledger, attempt_id, journal, start, end, reader):
+    verify_pins(ledger.plan["input_pins"] + ledger.plan["runtime_pins"])
+    if ledger.db.execute("SELECT 1 FROM attempts WHERE state='started'").fetchone():
+        raise LedgerBlocked("defer_attempt_in_flight")
+    attempt = ledger.db.execute("SELECT * FROM attempts WHERE attempt_id=?", (attempt_id,)).fetchone()
+    if (attempt is None or attempt["state"] != "uncertain" or attempt["tier"] != "local"
+            or attempt["reason"] != "http_500"
+            or attempt["response"] is not None
+            or attempt["response_sha256"] is not None):
+        raise LedgerBlocked("defer_requires_local_uncertain_http_500")
+    slot = ledger.db.execute("SELECT * FROM slots WHERE slot_key=?", (attempt["slot_key"],)).fetchone()
+    history = ledger.db.execute("SELECT * FROM attempts WHERE slot_key=? ORDER BY rowid", (attempt["slot_key"],)).fetchall()
+    http = [dict(r) for r in ledger.db.execute("SELECT * FROM http WHERE attempt_id=?", (attempt_id,))]
+    if (len(history) < 2
+            or any(h["tier"] != "local" or h["state"] != "uncertain" or h["reason"] != "http_500"
+                   or h["response"] is not None or h["response_sha256"] is not None for h in history)
+            or slot["status"] != "uncertain" or slot["reason"] != "http_500"
+            or len(http) != 1 or http[0]["kind"] != "generation" or http[0]["status_code"] != 500
+            or http[0]["headers"] not in (None, "{}") or http[0]["output_tokens"] != 1024
+            or float(http[0]["cost_usd"]) != 0
+            or (ledger.job_dir / "transport" / (str(http[0]["http_id"]) + ".json")).exists()):
+        raise LedgerBlocked("defer_requires_repeated_local_http_500_history")
+    journal = Path(journal).resolve()
+    data = journal.read_bytes()
+    rows = _loads(data.decode())
+    if rows != reader(start, end):
+        raise LedgerBlocked("defer_journal_differs_from_system_source")
+    correlation = validate_cancel(rows, http[0]["created_at"], reason="http_500")
+    expected = [dict(r) for r in ledger.db.execute("SELECT * FROM slots ORDER BY rowid")]
+    for r in expected:
+        if r["slot_key"] == attempt["slot_key"]:
+            r.update(status="deferred_local_http_500", reason="repeated_local_http_500_deferred")
+    return {"mode": "defer_repeated_local_http_500", "job": str(ledger.job_dir), "attempt": dict(attempt),
+            "prior_http_500_attempts": len(history), "http": http,
+            "journal": {"path": str(journal), "sha256": sha256(data).hexdigest(), "start": start, "end": end},
+            "correlation": correlation, "history": _history(ledger), "snapshot": ledger.snapshot(),
+            "expected_slots_after": _digest(expected), "extension_pins": extension_pins()}
+
+
+def propose(job, attempt, output, *, registry_path=DEFAULT_REGISTRY, journal_reader=read_journal,
+            zero_http=False, defer_repeated_http_500=False):
     with RecoveryLedger(job, registry_path=registry_path) as ledger:
         output = Path(output).resolve()
         output.parent.mkdir(parents=True, exist_ok=True)
+        if zero_http and defer_repeated_http_500:
+            raise ValueError("Cannot combine zero_http and defer_repeated_http_500")
         if zero_http:
             proof = {"schema_version": SCHEMA, "actor": "assistant_session",
                      "evidence": _unsent_evidence(ledger, attempt)}
             _write_new(output, proof)
             return {"status": "PROPOSED_NOT_APPLIED", "sha256": sha256(output.read_bytes()).hexdigest()}
-        row = ledger.db.execute("SELECT created_at FROM attempts WHERE attempt_id=?", (attempt,)).fetchone()
+        row = ledger.db.execute("SELECT created_at, reason FROM attempts WHERE attempt_id=?", (attempt,)).fetchone()
         if row is None:
             raise LedgerBlocked("cancel_attempt_missing")
         when = datetime.fromisoformat(row[0]).astimezone(timezone.utc)
-        start, end = ((when + timedelta(seconds=s)).isoformat() for s in (-5, 100))
+        end_offset = 190 if (defer_repeated_http_500 or row[1] in ("http_500", "crash_after_generation_intent")) else 100
+        start, end = ((when + timedelta(seconds=s)).isoformat() for s in (-5, end_offset))
         output = Path(output).resolve()
         output.parent.mkdir(parents=True, exist_ok=True)
         journal = output.with_suffix(".journal.json")
         _write_new(journal, journal_reader(start, end))
+        evidence_fn = _defer_evidence if defer_repeated_http_500 else _evidence
         proof = {"schema_version": SCHEMA, "actor": "assistant_session", "evidence":
-                 _evidence(ledger, attempt, journal, start, end, journal_reader)}
+                 evidence_fn(ledger, attempt, journal, start, end, journal_reader)}
         _write_new(output, proof)
         return {"status": "PROPOSED_NOT_APPLIED", "sha256": sha256(output.read_bytes()).hexdigest()}
 
@@ -187,8 +233,12 @@ def apply(job, proof_path, expected_sha256, *, registry_path=DEFAULT_REGISTRY, j
                 if _digest(event) != existing["event_sha256"] or existing["proposal_sha256"] != expected_sha256:
                     raise LedgerBlocked("cancel_event_drift")
                 return {"status": "ALREADY_APPLIED", "event": event}
-        if evidence.get("mode") == "local_zero_http_exception":
+        mode = evidence.get("mode")
+        if mode == "local_zero_http_exception":
             fresh = _unsent_evidence(ledger, attempt)
+        elif mode == "defer_repeated_local_http_500":
+            j = evidence["journal"]
+            fresh = _defer_evidence(ledger, attempt, j["path"], j["start"], j["end"], journal_reader)
         else:
             j = evidence["journal"]
             fresh = _evidence(ledger, attempt, j["path"], j["start"], j["end"], journal_reader)
@@ -197,8 +247,15 @@ def apply(job, proof_path, expected_sha256, *, registry_path=DEFAULT_REGISTRY, j
         try:
             ledger.db.execute("BEGIN IMMEDIATE")
             ledger.db.execute("CREATE TABLE IF NOT EXISTS local_cancel_events (attempt_id TEXT PRIMARY KEY, proposal_sha256 TEXT, event TEXT, event_sha256 TEXT)")
-            expected_status = "blocked" if evidence.get("mode") == "local_zero_http_exception" else "uncertain"
-            updated = ledger.db.execute("UPDATE slots SET status='pending',reason='local_cancel_reconciled' WHERE slot_key=? AND status=?", (evidence["attempt"]["slot_key"], expected_status))
+            expected_status = "blocked" if mode == "local_zero_http_exception" else "uncertain"
+            if mode == "defer_repeated_local_http_500":
+                new_status, new_reason = "deferred_local_http_500", "repeated_local_http_500_deferred"
+                return_status = "DEFERRED_REPEATED_LOCAL_HTTP_500_NO_DISPATCH"
+            else:
+                new_status, new_reason = "pending", "local_cancel_reconciled"
+                return_status = "CANCEL_RECONCILED_PENDING_NO_DISPATCH"
+            updated = ledger.db.execute("UPDATE slots SET status=?,reason=? WHERE slot_key=? AND status=?",
+                                        (new_status, new_reason, evidence["attempt"]["slot_key"], expected_status))
             history, after = _history(ledger), ledger.snapshot()
             if (updated.rowcount != 1 or history["slots"] != evidence["expected_slots_after"]
                     or any(history[t] != evidence["history"][t] for t in TABLES if t != "slots")
@@ -213,4 +270,4 @@ def apply(job, proof_path, expected_sha256, *, registry_path=DEFAULT_REGISTRY, j
         except BaseException:
             ledger.db.rollback()
             raise
-        return {"status": "CANCEL_RECONCILED_PENDING_NO_DISPATCH", "event": event}
+        return {"status": return_status, "event": event}

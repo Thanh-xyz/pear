@@ -1,0 +1,3 @@
+# Báo cáo các đợt ngày 2026-12-13
+
+- [132550-995979-eda-baselines-train419-and-chunk51-resume](reports/132550-995979-eda-baselines-train419-and-chunk51-resume.md) — Gỡ chặn chunk 50 (`recover-chunk50-6ccf7f00.json`, `APPLIED_PENDING_NO_DISPATCH`) và chạy xong sạch `LABEL-01` chunks 51–53 (`3/3 rc=0`, **438/2.995 nhãn**, `1.301` complete, `manual_blocked: false`, 0 task nền); hoàn tất `EDA-01-ROUTING/TRAIN-DIAGNOSTIC-AND-BASELINES` trên **419 nhãn `train`** (`0 val/test`, `local_ok_pro_wrong = 2/419 = 0,48%`, Oracle tiết kiệm tối đa **71,29%** modeled cost so với B2, 6 CSV + 4 PNG + `qualitative_sample_not_reviewed.jsonl`, 176/176 targeted pytest PASS).
