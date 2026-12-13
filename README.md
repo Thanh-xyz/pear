@@ -11,8 +11,55 @@ Proxy độc lập phân luồng câu hỏi Toán tới model rẻ/nhanh (Qwen l
 - Notebook kiểm dữ liệu: [00_data_quality.ipynb](notebooks/00_data_quality.ipynb)
 - Notebook snapshot nguồn: [00_source_snapshots.ipynb](notebooks/00_source_snapshots.ipynb)
 - Bộ 8 subagent, ownership và cách giao việc: [AGENT_TEAM.md](docs/AGENT_TEAM.md)
+- Ghi chú phương pháp (Chương 5): [methods.md](docs/templates/notes/methods.md) · Nghiên cứu liên quan: [related_work.md](docs/templates/notes/related_work.md)
 
-**Checkpoint 2026-12-03:** đãthu6response thật trênQwenlocal/loopback/6requests/retry0 vàselfreview6 (3correct3incorrect); rawjoin4gradeable/30,labels0assigned/30unknown. KhôngAPItrảphí. Full652testsPASS,Notebook18 clean7cells/10bảng/1hình,visualQA PASS. [Notebook](notebooks/18_local_offline_microbatch.ipynb) · [Plan](docs/templates/plans/local-offline-pilot.md) · [Report](docs/2026-12-03/reports/110517-348223-local-offline-microbatch.md).
+## Trạng thái hiện hành (2026-12-13)
+
+- **Dữ liệu chuẩn V2:** `2.995` câu / `2.932` nhóm (`MATH 900`, `ViGSM8K 1.000`, `ViMathQA 900`, `VNHSGE 195`; split `2.008 train / 493 val / 494 test`, `0` rò rỉ nhóm).
+- **Thu thập nhãn `LABEL-01`:** đang tiếp tục theo chunk hữu hạn 8 ID trên canonical job `data/responses/resumable-labels-v1` (mốc bàn giao mới nhất xem [progress.md](docs/templates/progress.md) và [week02.md](docs/templates/weeks/week02.md)).
+- **Khung mã nguồn Tuần 3–7 (đã kiểm thử offline):** Router R1–R7 (`src/routers/`), Prompt Chaining C0–C3 & C2-mix (`src/chains/`, `scripts/run_chains.py`), Math-Safe Semantic Cache (`src/cache.py`), FastAPI Proxy + SQLite (`proxy/`), Gradio Demo (`demo/app.py`), Benchmark Live (`eval/benchmark_live.py`), Phân tích lỗi (`eval/error_analysis.py`) và 5 Ablations (`eval/ablation.py`).
+- **Phạm vi khoa học:** mọi chỉ số chất lượng router hiện tại là **chẩn đoán nội bộ trên `train`** (ví dụ `train419` EDA và `train438` 5-fold GroupKFold OOF); đánh giá `val`/`test` đóng băng, trọng số PhoBERT thực trên Kaggle và live benchmark vẫn ở trạng thái chờ đủ nhãn (`TODO`). Chi phí USD là ước tính mô phỏng (`modeled_non_billed`), chi phí hóa đơn thực tế và phần cứng là `unknown`.
+
+## Kiến trúc hệ thống & Quy trình chạy
+
+```text
+Câu hỏi Toán tiếng Việt
+  │
+  ▼
+FastAPI Proxy (proxy/app.py · proxy/pipeline.py)
+  ├─ 1. Math-Safe Semantic Cache (src/cache.py · number guard)
+  ├─ 2. Router R1–R7 (src/routers/: rules, TF-IDF, BGE-M3/E5, PhoBERT, LLM, Cascade, Cost-Aware)
+  ├─ 3. 3 tầng mô hình:
+  │     • Tier 0 (local): qwen2.5:3b (Ollama)
+  │     • Tier 1 (flash): openai/gpt-oss-20b (Groq Free)
+  │     • Tier 2 (pro):   openai/gpt-oss-120b (Groq Free) + Prompt Chaining C0–C3 (src/chains/)
+  └─ 4. SQLite request/feedback store (proxy/store.py) ──► Gradio Demo 3 tab (demo/app.py)
+```
+
+### Lệnh nhanh cho Proxy, Demo & Kiểm thử offline
+
+```bash
+# 1. Kiểm thử unit & regression offline (0 gọi API thật, 0 dữ liệu val/test)
+.venv/bin/python -m pytest -q tests/test_error_analysis.py tests/test_ablation.py \
+  tests/test_run_chains.py tests/test_phobert_router.py tests/test_llm_router.py \
+  tests/test_demo_app.py tests/test_benchmark_live.py tests/test_proxy_pipeline.py \
+  tests/test_proxy_app.py tests/test_chains.py tests/test_cache.py \
+  tests/test_cascade_router.py tests/test_threshold_router.py
+
+# 2. Kiểm tra vệ sinh repo & quét lộ secret (read-only, không đọc .env)
+.venv/bin/python -m scripts.check_repo_readiness --json
+
+# 3. Khởi chạy FastAPI Proxy (local loopback)
+.venv/bin/uvicorn proxy.app:app --host 127.0.0.1 --port 8000
+
+# 4. Khởi chạy giao diện Gradio Demo (kết nối proxy hoặc chế độ stub offline)
+.venv/bin/python -m demo.app
+
+# 5. Khung đánh giá live (dry-run mặc định; tập test yêu cầu cờ --confirm-live-test)
+.venv/bin/python -m eval.benchmark_live --help
+```
+
+**Checkpoint lịch sử 2026-12-03:** đãthu6response thật trênQwenlocal/loopback/6requests/retry0 vàselfreview6 (3correct3incorrect); rawjoin4gradeable/30,labels0assigned/30unknown. KhôngAPItrảphí. Full652testsPASS,Notebook18 clean7cells/10bảng/1hình,visualQA PASS. [Notebook](notebooks/18_local_offline_microbatch.ipynb) · [Plan](docs/templates/plans/local-offline-pilot.md) · [Report](docs/2026-12-03/reports/110517-348223-local-offline-microbatch.md).
 
 **Pilot V2 ngày 2026-12-05:** cùng30trainIDs đãđủvalid3tiers;Flash28/30đúng,Pro28/30đúng sauassistantselfreview. Defaultcaps3072/6144/1RPM,khôngfull2995hoặcheldoutbenchmark. [Notebook25](notebooks/25_groq_v2_qualification.ipynb) · [Report](docs/2026-12-05/reports/110654-731957-groq-v2-qualification27.md).
 
@@ -164,17 +211,27 @@ src/
   answer_extract.py trích & chấm đáp án (A-D / số / LaTeX)
   prompts.py       prompt giải bài & dịch
   io_utils.py      JSONL có resume
+  cache.py         Math-Safe Semantic Cache (number guard chặn false hit đổi số)
+  routers/         R1–R7 (base, rules, tfidf, embedding, phobert, llm_router, cascade, threshold)
+  chains/          Prompt Chaining C0–C3 & C2-mix + 4 template tiếng Việt (analyze/solve/verify/tutor)
   data_sources.py  snapshot raw pinned, verify offline, reader/inventory pandas
   data_adapters.py staging bốn nguồn, ID/gold string, raw locator/content hash
   data_quality.py  correction có hash, quarantine/dedup/grouped split, version verifier
+proxy/             FastAPI proxy (app.py, pipeline.py, store.py — SQLite request/feedback logging)
+demo/              Gradio UI 3 tab (app.py — Hỏi đáp, So sánh 3 tầng, Thống kê & chi phí)
+eval/              simulate.py, plots.py, benchmark_live.py, error_analysis.py, ablation.py
 scripts/
   check_setup.py   kiểm tra môi trường
+  check_repo_readiness.py kiểm tra vệ sinh repo, secret scan & placeholder báo cáo (read-only)
   build_dataset.py snapshot -> staging/QA -> version ba nguồn tiếng Việt + grouped split
   fetch_data.py    tải/verify nguồn theo revision, không build dataset hoặc gọi model
   translate_math.py chọn mẫu pinned offline; dịch bằng tier translator của profile khi chạy thật
   run_models.py    chạy một tầng trên dataset, ghi log, thống kê
-notebooks/         00_data_quality.ipynb; 00_source_snapshots.ipynb; 01_snapshot_preparation.ipynb
-tests/             unit test
+  run_chains.py    resumable runner chạy chuỗi C0–C3 cho câu khó (nhãn 2–3)
+  collect_labels_extended.py thu thập nhãn resumable theo chunk hữu hạn
+report/            draft.md (bản nháp báo cáo 8 chương), slides_outline.md (16 slide + Q&A)
+notebooks/         00_data_quality.ipynb; 00_source_snapshots.ipynb; 01_eda.ipynb; ...
+tests/             unit & regression tests (offline, 0 gọi API thật)
 docs/              WORKFLOW, AGENT_TEAM; templates/{project,progress,next-steps,weeks,notes}; YYYY-MM-DD/reports
-data/              (gitignore) dữ liệu sinh ra
+data/              (gitignore) dữ liệu sinh ra, responses, audits
 ```

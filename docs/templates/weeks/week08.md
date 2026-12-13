@@ -1,6 +1,6 @@
 # Tuần 8 (11/01 – 17/01): Buffer & Hoàn thiện
 
-> **Trạng thái:** TODO — đây là kế hoạch mục tiêu, chưa có bằng chứng thực thi mốc tuần này. Sau mỗi kết quả mới phải cập nhật [progress](../progress.md), [task](../next-steps.md) và checklist liên quan ngay; subagent trả templates_delta. Lịch đã qua không đồng nghĩa hoàn thành.
+> **Trạng thái:** IN_PROGRESS (offline prep DONE — 13/12/2026). Đã hoàn tất offline [report/draft.md](../../../report/draft.md) (bản nháp 8 chương + phụ lục, giữ nguyên `[PENDING_VAL_RESULT]`/`[PENDING_TEST_RESULT]`), [report/slides_outline.md](../../../report/slides_outline.md) (16 slide / 15 phút + 3 kịch bản dự phòng demo + 10 câu hỏi phản biện), [scripts/check_repo_readiness.py](../../../scripts/check_repo_readiness.py) (`16/16` tests + `PASS` trên `489` file tracked / `0` secret), và cập nhật [README.md](../../../README.md); **402/402 targeted pytest PASS** trên 17 suites. Xem [Report PR13/14+Tuần 8+Chunks 67–69](../../2026-12-13/reports/173824-997211-pr13-merge-pr14-publish-label-chunks67-69-and-week8-offline-prep.md). Các checkbox nộp bài bên dưới vẫn giữ `[ ]` vì còn chờ số liệu `val`/`test` thật, xuất PDF, quay video demo và tập thuyết trình. Sau mỗi kết quả mới phải cập nhật [progress](../progress.md), [task](../next-steps.md) và checklist liên quan ngay; subagent trả templates_delta. Lịch đã qua không đồng nghĩa hoàn thành.
 
 **Mục tiêu:** bù các phần bị trễ, hoàn thiện báo cáo, slide, repo. Đến **17/01** sẵn sàng nộp (còn ~5 ngày dự phòng trước deadline).
 
