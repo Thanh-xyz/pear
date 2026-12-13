@@ -16,7 +16,10 @@ import shutil
 import subprocess
 import tempfile
 import time
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10 fallback
+    import tomli as tomllib  # type: ignore[no-redef]
 from typing import Any, Callable
 import urllib.error
 import urllib.request
@@ -98,6 +101,7 @@ class WorkerConfig:
     headers: dict[str, str] = field(default_factory=dict)
     backend: str = "auto"
     codex_bin: str = ""
+    reasoning_effort: str = "xhigh"
 
     @classmethod
     def load(
@@ -132,6 +136,7 @@ class WorkerConfig:
         if backend not in {"auto", "codex_exec", "http"}:
             raise ValueError(f"Unsupported WORKER_BACKEND: {backend}")
         codex_bin = get_var("WORKER_CODEX_BIN", "") or (shutil.which("codex") or "")
+        reasoning_effort = get_var("WORKER_REASONING_EFFORT", "xhigh").strip() or "xhigh"
 
         return cls(
             provider_name=get_var("WORKER_PROVIDER_NAME", "OpenAI"),
@@ -144,6 +149,7 @@ class WorkerConfig:
             headers=headers,
             backend=backend,
             codex_bin=codex_bin,
+            reasoning_effort=reasoning_effort,
         )
 
     def resolved_backend(self, override: str | None = None) -> str:
@@ -174,6 +180,7 @@ class WorkerConfig:
             "model": self.model,
             "review_model": self.review_model,
             "wire_api": self.wire_api,
+            "reasoning_effort": self.reasoning_effort,
             "backend": self.backend,
             "resolved_backend": self.resolved_backend(),
             "codex_bin": self.codex_bin or None,
@@ -1011,7 +1018,7 @@ def render_codex_config_toml(cfg: WorkerConfig, *, model: str) -> str:
         f"model = {_toml_quote(model)}",
         f"review_model = {_toml_quote(cfg.review_model or model)}",
         'approval_policy = "never"',
-        f'model_reasoning_effort = {_toml_quote(os.environ.get("WORKER_REASONING_EFFORT", "xhigh"))}',
+        f'model_reasoning_effort = {_toml_quote(cfg.reasoning_effort or os.environ.get("WORKER_REASONING_EFFORT", "xhigh"))}',
         "",
         "[features]",
         "code_mode = false",
@@ -1114,7 +1121,20 @@ def _run_via_codex_exec(
         "total_tokens": None,
     }
 
-    with tempfile.TemporaryDirectory(prefix="codex-worker-") as tmp_dir:
+    def _ephemeral_home_parent() -> str | None:
+        sys_tmp = Path(tempfile.gettempdir()).resolve()
+        for cand in (Path.home() / ".cache" / "codex-worker-homes",):
+            try:
+                resolved = cand.resolve()
+                if resolved == sys_tmp or sys_tmp in resolved.parents:
+                    continue
+                resolved.mkdir(parents=True, exist_ok=True)
+                return str(resolved)
+            except OSError:
+                continue
+        return None
+
+    with tempfile.TemporaryDirectory(prefix="codex-worker-", dir=_ephemeral_home_parent()) as tmp_dir:
         tmp_path = Path(tmp_dir)
         tmp_path.chmod(0o700)
         cfg_file = tmp_path / "config.toml"

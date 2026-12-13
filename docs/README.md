@@ -36,7 +36,7 @@ Mở [docs/templates/README.md](templates/README.md) để xem kế hoạch, [ti
 
 | Ngày | Chỉ mục báo cáo |
 |---|---|
-| [2026-12-13](2026-12-13/README.md) | Gỡ chặn chunk 50 & chạy xong `LABEL-01` chunks 51–53 (**438/2.995 nhãn**, `3/3 rc=0`, `manual_blocked: false`) + EDA Routing, non-monotonicity & B0–B3/Oracle chẩn đoán trên `train419` (176/176 targeted pytest PASS) |
+| [2026-12-13](2026-12-13/README.md) | `LABEL-01` chunks 51–66 (**512/2.995 nhãn**, `manual_blocked: false`, 0 task nền) + trọn bộ khung offline Tuần 4–7 (`phobert.py`, `llm_router.py`, `cascade.py`, `threshold.py`, `src/chains/`, `scripts/run_chains.py`, `src/cache.py`, `proxy/`, `demo/app.py`, `eval/benchmark_live.py`, `eval/error_analysis.py`, `eval/ablation.py`, `docs/templates/notes/methods.md` — đóng 29 findings QA độc lập, **386/386 targeted pytest PASS**) + PR #13, EDA (`train419`) |
 | [2026-12-12](2026-12-12/README.md) | R2 `pyvi` ablation & xuất `models/*.joblib` (`train394`, QA PASS) + `LABEL-01` chunks 46–48 (**413/2.995 nhãn**, dừng fail-closed ở chunk 48) |
 | [2026-12-10](2026-12-10/README.md) | Checkpoint LABEL-01 chunks 19–31 (**314/2.995 nhãn**) & 2 chặn trước chunk 32 |
 | [2026-12-09](2026-12-09/README.md) | Thiết lập điều phối Antigravity CLI Coordinator + External Codex-API Workers & thu nhãn chunks 19–31 |

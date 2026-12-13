@@ -1,6 +1,6 @@
 # Tuần 4 (14/12 – 20/12): Router nâng cao (R4–R7)
 
-> **Trạng thái:** TODO — đây là kế hoạch mục tiêu, chưa có bằng chứng thực thi mốc tuần này. Sau mỗi kết quả mới phải cập nhật [progress](../progress.md), [task](../next-steps.md) và checklist liên quan ngay; subagent trả templates_delta. Lịch đã qua không đồng nghĩa hoàn thành.
+> **Trạng thái:** IN_PROGRESS (trọn bộ mã nguồn offline R4–R7 DONE — `phobert.py`, `llm_router.py`, `cascade.py`, `threshold.py`) — đã triển khai và kiểm thử offline toàn bộ 4 router Tuần 4 (`src/routers/phobert.py`, `src/routers/llm_router.py` với 6/6 few-shot `train` và 0 rò rỉ held-out, `src/routers/cascade.py`, `src/routers/threshold.py`), đóng đủ 5 findings từ `qa_reviewer` độc lập (`338/338` targeted pytest PASS, 13/12/2026) và đã có benchmark chẩn đoán R6/R7 trên `train438` OOF; chưa có checkpoint PhoBERT Kaggle thật, chưa chạy R5 live và chưa chấm bảng tổng hợp R1–R7 chính thức trên `val` (chờ phủ nhãn `val`). [Report R4/R5+RunChains](../../2026-12-13/reports/160719-346238-label-chunks61-63-and-week4-5-run-chains-r4-r5-offline-prep.md) · [Report R6/R7](../../2026-12-13/reports/135650-895960-pr13-r6-r7-diagnostic-train438-and-chunk54-block.md). Sau mỗi kết quả mới phải cập nhật [progress](../progress.md), [task](../next-steps.md) và checklist liên quan ngay; subagent trả templates_delta. Lịch đã qua không đồng nghĩa hoàn thành.
 
 **Mục tiêu:** hoàn thiện bảng so sánh tất cả router trên val; chọn ra 1–2 router tốt nhất đưa vào proxy.
 

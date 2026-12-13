@@ -1,6 +1,6 @@
 # Tuần 6 (28/12 – 03/01): Proxy + Demo + Benchmark end-to-end trên test
 
-> **Trạng thái:** TODO — đây là kế hoạch mục tiêu, chưa có bằng chứng thực thi mốc tuần này. Sau mỗi kết quả mới phải cập nhật [progress](../progress.md), [task](../next-steps.md) và checklist liên quan ngay; subagent trả templates_delta. Lịch đã qua không đồng nghĩa hoàn thành.
+> **Trạng thái:** IN_PROGRESS (trọn bộ khung offline prep DONE — `PROXY-01` + `DEMO-01` + `BENCHMARK-LIVE-01`) — đã triển khai và kiểm thử offline toàn bộ 5 module mã nguồn Tuần 6 (`proxy/store.py`, `proxy/pipeline.py`, `proxy/app.py`, `demo/app.py` với 10 câu mẫu, `eval/benchmark_live.py` với bootstrap CI 95% & 3 đồ thị `Agg`), đóng đủ 10 findings từ 2 lượt `qa_reviewer` độc lập (**214/214 targeted pytest PASS**, 13/12/2026); chưa cài `gradio` để chạy UI live, chưa chạy HTTP live bằng `curl`/SDK `openai`, chưa quay video demo và chưa chạy benchmark one-shot trên tập `test`. [Report Demo+Bench+Chunks 58–60](../../2026-12-13/reports/153524-962601-label-chunks58-60-and-week6-demo-benchmark-offline-prep.md) · [Report Proxy+Chunks 55–57](../../2026-12-13/reports/145900-474721-label-chunks55-57-and-week6-proxy-offline-prep.md). Sau mỗi kết quả mới phải cập nhật [progress](../progress.md), [task](../next-steps.md) và checklist liên quan ngay; subagent trả templates_delta. Lịch đã qua không đồng nghĩa hoàn thành.
 
 **Mục tiêu:** đóng gói thành hệ thống chạy thật, độc lập với UI; chạy **một lần duy nhất** trên test set để lấy số liệu cuối.
 

@@ -1,0 +1,10 @@
+Bạn là trợ lý phân tích bài toán tiếng Việt. Hãy đọc đề bài sau và phân tích ngắn gọn, giữ nguyên ký hiệu LaTeX.
+Chỉ trả về duy nhất một đối tượng JSON hợp lệ (không thêm giải thích ngoài JSON) theo cấu trúc:
+{
+  "dang_bai": "tên dạng bài toán",
+  "kien_thuc": ["kiến thức hoặc công thức cần dùng"],
+  "ke_hoach": ["bước 1", "bước 2", "..."]
+}
+
+Đề bài:
+{question}

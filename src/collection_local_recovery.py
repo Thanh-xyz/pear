@@ -65,9 +65,17 @@ def validate_cancel(rows, created_at, *, reason="client_or_transport_error"):
             raise LedgerBlocked("cancel_requires_local_crash_500")
         elapsed_ok = 0 < times[post] - start <= 185
     else:
-        if not re.search(r'\|\s*500\s*\|\s*1m30s\s*\|\s*127\.0\.0\.1\s*\|\s*POST\s+"/api/chat"', messages[post]):
+        timeout_90 = re.search(
+            r'\|\s*500\s*\|\s*1m30s\s*\|\s*127\.0\.0\.1\s*\|\s*POST\s+"/api/chat"',
+            messages[post])
+        timeout_180 = re.search(
+            r'\|\s*500\s*\|\s*3m0s\s*\|\s*127\.0\.0\.1\s*\|\s*POST\s+"/api/chat"',
+            messages[post])
+        if not timeout_90 and not timeout_180:
             raise LedgerBlocked("cancel_requires_local_timeout_500")
-        elapsed_ok = 89 <= times[post] - start <= 93
+        elapsed = times[post] - start
+        elapsed_ok = ((timeout_90 and 89 <= elapsed <= 93)
+                      or (timeout_180 and 179 <= elapsed <= 183))
     task = re.search(r"id\s+(\d+)\s*\| task (\d+) \|", messages[launch])
     cancelled = re.search(r"id_task = (\d+)", messages[cancel])
     if not task or not cancelled or task[2] != cancelled[1]:
@@ -200,7 +208,8 @@ def propose(job, attempt, output, *, registry_path=DEFAULT_REGISTRY, journal_rea
         if row is None:
             raise LedgerBlocked("cancel_attempt_missing")
         when = datetime.fromisoformat(row[0]).astimezone(timezone.utc)
-        end_offset = 190 if (defer_repeated_http_500 or row[1] in ("http_500", "crash_after_generation_intent")) else 100
+        end_offset = 190 if (defer_repeated_http_500 or row[1] in (
+            "http_500", "crash_after_generation_intent", "client_or_transport_error")) else 100
         start, end = ((when + timedelta(seconds=s)).isoformat() for s in (-5, end_offset))
         output = Path(output).resolve()
         output.parent.mkdir(parents=True, exist_ok=True)

@@ -1,11 +1,11 @@
-# Ghi chú Phương pháp: Khung mô phỏng Offline & Các Router Cổ điển (R1–R3)
+# Ghi chú phương pháp định tuyến ba tầng, mô phỏng và đánh giá hệ thống
 
-- **Mã tác vụ:** `DOCS-01/METHODS-NOTES-R1-R3` · Tuần 3 (Ngày 6–7)
-- **Cập nhật:** 2026-12-10 (`Asia/Ho_Chi_Minh`)
-- **Mục đích:** Tài liệu hóa chuẩn hóa phương pháp thiết kế bài toán định tuyến 3 tầng, hệ đặc trưng thủ công, khung mô phỏng đánh giá offline và ba họ router cổ điển (R1, R2, R3) để sử dụng trực tiếp cho **Chương 5 (Phương pháp)** của báo cáo cuối kỳ.
+- **Mã tác vụ** `DOCS-01/METHODS-NOTES-R1-R3` · `W7-METHODS-NOTES-V2` · Tuần 3–7
+- **Cập nhật** 2026-12-13 (`Asia/Ho_Chi_Minh`)
+- **Mục đích** Tài liệu phục vụ **Chương 5 (Phương pháp)**, bao gồm đặc trưng câu hỏi, các router R1–R7, chuỗi suy luận C0–C3, bộ nhớ đệm và phương pháp đánh giá hệ thống.
 - **Tài liệu liên quan:** [Related work](related_work.md) · [Checklist Tuần 3](../weeks/week03.md) · [Plan R2 TF-IDF](../plans/r2-tfidf-development.md) · [Report R2 train344](../../2026-12-10/reports/093416-658707-r2-tfidf-development-train344.md) · [Report R3 & Pareto v1](../../2026-12-10/reports/094832-865349-r3-embed-and-pareto-v1-prep.md)
 
-> **Lưu ý phạm vi khoa học:** Toàn bộ số liệu định lượng trích dẫn trong tài liệu này là **kết quả chẩn đoán nội bộ trên tập `train`** (`train70` và `train344`, 0 dòng `val`/`test`). Chi phí USD là **chi phí mô phỏng không phát sinh hóa đơn (`modeled_non_billed`)** tính theo bảng giá công khai và lượng token trong log; chi phí hóa đơn thực tế và chi phí phần cứng đều ở trạng thái `unknown`. Tài liệu không khẳng định khả năng khái quát hóa trên tập heldout (`val`/`test`).
+> **Phạm vi khoa học.** Các kết quả về chất lượng định tuyến là **chẩn đoán nội bộ trên `train`** với cỡ mẫu ghi tại từng thí nghiệm. Chưa đánh giá trên `val` hoặc `test`. Chi phí USD mô phỏng (`modeled_non_billed`) dựa trên bảng giá công khai và lượng token trong log. Chi phí hóa đơn thực tế và chi phí phần cứng đều ở trạng thái `unknown`.
 
 ---
 
@@ -216,20 +216,74 @@ Cả ba đầu phân loại đều hỗ trợ fallback an toàn cho fold đơn l
 
 ---
 
-## 6. Kiểm soát rò rỉ dữ liệu và Trạng thái hiện hành
+## 6. Router nâng cao (R4–R7), chuỗi suy luận và kiến trúc hệ thống
 
-### 6.1. Cơ chế chống rò rỉ 3 lớp
+### 6.1. Router R6 — Cascade & Hybrid Predictive-Cascade (`src/routers/cascade.py`)
+
+Phục vụ **RQ2** (so sánh *predictive routing* với *cascade* trên Toán tiếng Việt), `src/routers/cascade.py` triển khai khung mô phỏng cascade có cộng dồn chi phí và độ trễ thực tế qua mọi tầng đã gọi:
+- **Cascade thuần (`tau_skip_local = 0`):** luôn gọi tầng 0 (`local`) trước; chấp nhận kết quả nếu trích được đáp án hợp lệ (`pred_local` không rỗng) và xác suất tin cậy $P(\text{local}) \ge \tau_{\text{local}}$; ngược lại leo thang sang `flash` (cộng dồn `cost_local + cost_flash` và `latency_local + latency_flash`), rồi sang `pro` nếu chưa đạt ngưỡng $\tau_{\text{flash}}$.
+- **Cascade lai — Cách C (`tau_skip_local > 0`):** dùng bộ dự đoán (R2/R3) để bỏ qua tầng `local` đối với các câu rõ ràng khó ($P(\text{local}) < \tau_{\text{skip}}$), tránh lãng phí độ trễ CPU local cho các câu chắc chắn phải leo thang lên cloud.
+- **Đánh đổi cốt lõi:** cascade có thể giữ chi phí thấp khi `local` miễn phí, nhưng chịu **độ trễ cộng dồn cao hơn** trên các câu bị leo thang nhiều tầng.
+
+### 6.2. Router R7 — Cost-Aware Thresholding & Constrained Policy (`src/routers/threshold.py`)
+
+Phục vụ tối ưu hóa trực tiếp theo ràng buộc vận hành:
+- **Chọn ngưỡng theo ngân sách (`select_threshold_under_budget`):** tối đa hóa accuracy với ràng buộc chi phí mô phỏng $\le X$ USD / 1.000 câu.
+- **Chọn ngưỡng theo mục tiêu chất lượng (`select_threshold_for_target_accuracy`):** tối thiểu hóa chi phí mô phỏng với ràng buộc accuracy $\ge$ mục tiêu (ví dụ $\ge 95\%$ accuracy của `B2_pro`).
+- **Cost-sensitive utility routing (`CostAwareThresholdRouter`):** với chi phí chuẩn hóa $\tilde{c}_t = c_t / \max_k c_k$, chọn tầng tối đa hóa hàm lợi ích:
+  $$\hat{t}(x) = \arg\max_{t \in \{0,1,2\}} \big[\, \hat{P}(\text{đúng}_t \mid x) - \lambda \cdot \tilde{c}_t \,\big],$$
+  trong đó $\lambda \ge 0$ điều chỉnh trực tiếp mức đánh đổi giữa độ chính xác và chi phí (khi $\lambda = 0$ tối đa hóa accuracy thuần; tăng $\lambda$ dịch chuyển dần về các tầng rẻ hơn).
+
+### 6.3. Prompt Chaining (`C0–C3`, `C2-mix` — `src/chains/`) & Math-Safe Semantic Cache (`src/cache.py`)
+
+- **Prompt Chaining (`src/chains/chain.py`, `src/chains/prompts/`):** phục vụ **RQ3** trên các câu hỏi khó:
+  - `C0` (zero-shot trực tiếp) và `C1` (CoT một lượt) dùng làm baseline chuỗi đơn.
+  - `C2` (`Analyze → Solve → Verify(↺ tối đa 2)`) tách rõ bước phân tích dạng bài/kế hoạch (JSON), giải chi tiết, và kiểm tra từng bước/thế ngược (JSON `{hop_le, loi}`); khi `hop_le=false` sẽ chèn mô tả lỗi vào lượt `Solve` kế tiếp. Biến thể **`C2-mix`** dùng `flash` cho `Analyze`/`Verify` và chỉ dùng `pro` cho `Solve` để giảm chi phí.
+  - `C3`/`C3-mix` thêm bước `Tutor` viết lại theo chế độ `hint` (gợi mở, không lộ đáp án) hoặc `full` (giải thích sư phạm đầy đủ). Mọi prompt render bằng `.replace(...)` để bảo toàn tuyệt đối ngoặc nhọn LaTeX (`\frac{...}{...}`).
+- **Math-Safe Semantic Cache (`src/cache.py`):** kết hợp exact normalized-text lookup và tìm kiếm cosine trên vector embedding chuẩn hóa L2 ($\ge \theta$, mặc định `0,95`), đi kèm bộ lọc **bắt buộc khớp chữ ký số (`require_same_numbers=True`)** nhằm ngăn lỗi trả sai đáp án khi hai bài toán có lời văn gần giống hệt nhưng khác một con số. Đo trên 1.000 vector `BAAI/bge-m3`: độ trễ tra cứu CPU `p50 = 0,094 ms`, `p95 = 0,127 ms`.
+
+### 6.4. Router R4 — PhoBERT CPU Inference
+
+[Notebook huấn luyện trên Kaggle](../../../notebooks/kaggle_train_phobert_template.ipynb) sử dụng `vinai/phobert-base-v2` với ba đầu phân loại nhị phân độc lập. Hàm mất mát entropy chéo nhị phân (BCE) cho từng đầu cho phép ước lượng riêng `P(local)`, `P(flash)` và `P(pro)` theo định nghĩa ở mục 1.3. Khâu tách từ tiếng Việt giữ nguyên công thức LaTeX, số và ký tự `\$` đã thoát.
+
+[Mô-đun suy luận trên CPU](../../../src/routers/phobert.py) chỉ nhập `torch`, `transformers` và `pyvi` khi cần, nạp checkpoint cục bộ với `local_files_only=True` và hỗ trợ hiệu chỉnh xác suất bằng *temperature scaling* trước phép sigmoid. Hàm `benchmark_latency_ms` đo độ trễ suy luận theo mili giây.
+
+**Trạng thái.** Khung offline đã qua [57/57 kiểm thử đơn vị](../../../tests/test_phobert_router.py) (PASS). Chưa có checkpoint PhoBERT thực từ Kaggle và chưa đánh giá trên `val`.
+
+### 6.5. Router R5 — LLM-as-Router
+
+[R5](../../../src/routers/llm_router.py) dùng 6 ví dụ *few-shot* thuộc `train` của bản phát hành V2, với 0 ví dụ trùng `val` hoặc `test`. Phương thức `.replace` chèn câu hỏi vào prompt và giữ nguyên dấu ngoặc nhọn trong LaTeX. Prompt yêu cầu một đối tượng JSON theo mẫu `{"difficulty": 1-5, "reason": "..."}`, trong đó `difficulty` là một số nguyên từ 1 đến 5.
+
+Ở ngưỡng `τ=0,5`, điểm khó 1–2 dẫn đến `local`, 3 đến `flash` và 4–5 đến `pro`. Nếu lời gọi mô hình thất bại hoặc không đọc được điểm hợp lệ, R5 luôn chọn `pro` ở mọi ngưỡng, kể cả `τ=0,0`. Hệ thống ghi riêng chi phí và độ trễ của lần định tuyến với các giá trị thiếu được giữ nguyên là `None`.
+
+**Trạng thái.** Khung offline đã qua [39/39 kiểm thử đơn vị](../../../tests/test_llm_router.py) (PASS). Chưa chạy R5 trực tiếp trên `val`. [Báo cáo kiểm thử R4, R5 và runner](../../2026-12-13/reports/160719-346238-label-chunks61-63-and-week4-5-run-chains-r4-r5-offline-prep.md) ghi nhận kết quả sau khi sửa các lỗi phát hiện trong quá trình rà soát.
+
+### 6.6. Runner chuỗi câu khó và kiến trúc hệ thống Tuần 6–7
+
+**Thí nghiệm trên câu khó.** [Runner](../../../scripts/run_chains.py) chọn câu có nhãn 2–3 và chỉ ghi nối tiếp vào tệp JSONL để có thể tiếp tục từ lần chạy trước. Chạy trực tiếp trên `test` cần cờ `--confirm-live-test`. Khi gặp `usage_missing` hoặc `prior_attempt_usage_unknown`, runner chuẩn hóa số liệu sử dụng chưa xác định về `None`. Hai tỷ lệ cùng đếm số câu nhãn 3 mà chuỗi giải đúng. Mẫu số của `label3_rescue_rate` gồm toàn bộ câu nhãn 3, còn `label3_rescue_rate_graded` chỉ tính các câu nhãn 3 có kết quả chấm xác định.
+
+**Luồng xử lý tại proxy.** [Pipeline](../../../proxy/pipeline.py) tra cứu `SemanticCache` riêng cho `full` và `hint` với `require_same_numbers=True`. Nếu không tìm thấy kết quả phù hợp, `Router` chọn tầng mô hình hoặc chuỗi suy luận (`C2-mix`/`C3-mix`). [RequestStore](../../../proxy/store.py) lưu bản ghi yêu cầu trong SQLite. [API tương thích OpenAI](../../../proxy/app.py) trả thông tin định tuyến trong trường `x_router` của phản hồi `POST /v1/chat/completions` và cung cấp hai điểm cuối `/stats` và `/health`.
+
+**Trình diễn và đo lường.** [Ứng dụng Gradio](../../../demo/app.py) chỉ nạp Gradio khi cần, có 3 thẻ và 10 câu mẫu, trong đó 1 câu lặp lại để minh họa việc sử dụng kết quả đã lưu. Hàm `compare_auto_vs_pro` chạy song song hai phương án định tuyến tự động và luôn dùng Pro. [Khung benchmark trực tiếp](../../../eval/benchmark_live.py) yêu cầu xác nhận trước khi chạy trên `test` theo quy trình đánh giá một lần. Khung này ước lượng khoảng tin cậy 95% bằng bootstrap với `seed=42`, đối chiếu mô phỏng với số đo trực tiếp qua `compare_sim_vs_live` và xuất 3 đồ thị bằng backend `Agg`.
+
+**Phân tích Tuần 7.** [Khung phân tích lỗi](../../../eval/error_analysis.py) lập ma trận nhầm lẫn giữa tầng dự đoán và nhãn thật, phân biệt chọn tầng quá thấp (*under-route*) và quá cao (*over-route*), đồng thời khảo sát tính phi đơn điệu giữa các tầng. Mẫu được chọn để xem xét thủ công có trạng thái ban đầu `not_reviewed`. [Khung ablation](../../../eval/ablation.py) hỗ trợ 5 thí nghiệm gồm đường cong học theo nhóm bài, thay đổi tập đặc trưng, so sánh 2 với 3 tầng, lần lượt giữ lại một nguồn để đánh giá (*leave-one-source-out*) và phân tích độ nhạy theo giá Pro.
+
+---
+
+## 7. Kiểm soát rò rỉ dữ liệu và Trạng thái hiện hành
+
+### 7.1. Cơ chế chống rò rỉ 3 lớp
 
 1. **Tách nhóm bài toán (`group_id`):** Bộ dữ liệu V2 (`2.995` câu / `2.932` nhóm: `2.008 train`, `493 val`, `494 test`) bảo toàn nguyên vẹn nhóm bài trong cùng một split (0 nhóm cắt ngang split). Mọi đánh giá chéo nội bộ trên `train` đều dùng 5-fold `GroupKFold` theo `group_id`, đảm bảo 0 `group_id` xuất hiện đồng thời ở fold huấn luyện và fold kiểm tra.
-2. **Cách ly cứng `val` và `test`:** Toàn bộ phát triển R1, R2 và Pareto v1 hiện tại chỉ sử dụng phần nhãn `train` đã thu thập (`344/2.995` tổng dataset, tương đương `344/2.008` tập `train`; phân bố nhãn `0: 186 / 1: 154 / 2: 3 / 3: 1`, còn `2.651 unknown`). Cả hai tập `val` (`493` câu) và `test` (`494` câu) đều chưa được đọc vào bất kỳ quy trình fit hay chẩn đoán nào (`val_rows_loaded = 0`, `test_rows_loaded = 0`).
+2. **Cách ly `val` và `test`.** Các chẩn đoán định tuyến chỉ sử dụng nhãn `train` có sẵn ở từng thời điểm. Việc mã hóa trước 2.995 câu hỏi ở mục 5.4 chỉ tạo đặc trưng. Chưa dùng nhãn `val` hoặc `test` để huấn luyện hay đánh giá router.
 3. **Cách ly đặc trưng và tiền xử lý:** Chỉ chuỗi `question` được phép làm đầu vào của mọi router. Mọi bộ biến đổi phụ thuộc dữ liệu (`TfidfVectorizer`, `StandardScaler`) đều chỉ được `fit` trên tập huấn luyện của từng fold.
 
-### 6.2. Các hạng mục còn mở cho các bước tiếp theo
+### 7.2. Trạng thái ngày 2026-12-13 và điều kiện nghiệm thu
 
 | Hạng mục | Trạng thái hiện tại | Yêu cầu để khép lại |
 |---|---|---|
-| Thu thập nhãn `LABEL-01` | Đạt `344/2.995` nhãn (`969` response hoàn tất); đang bị chặn tại chunk 37 do local Ollama lặp `http_500` trên slot `vimathqa-vimathqa_train_v1-755/local` | Chẩn đoán log Ollama trên máy host, gỡ chặn an toàn và tiếp tục thu đủ nhãn `train`/`val`/`test` |
-| R2: Tách từ tiếng Việt & biến thể đa lớp (a) | Chưa thực hiện | So sánh `underthesea`/`pyvi` với không tách từ; so sánh đa lớp (a) với 3 nhị phân độc lập (b) |
-| R3: Mã hóa thực & đánh giá | Mới xong khung code + 47 unit tests | Chạy encode thực bằng `BAAI/bge-m3` và `intfloat/multilingual-e5-base` (cache `.npy`), so sánh `logreg`/`mlp`/`knn` có/không 22 features, đo latency encode đơn câu trên CPU |
-| Tinh chỉnh siêu tham số & ngưỡng $\tau$ | Chưa thực hiện | Tune `C`, `class_weight`, `hidden_dim`, `k` và chọn ngưỡng $\tau$ **chỉ trên tập `val`** khi đủ nhãn; kiểm tra hiệu chuẩn xác suất (calibration) |
-| Router nâng cao & đánh giá heldout | Chưa thực hiện | Triển khai R4 (PhoBERT), R5, R6 (Cascade), R7 ở tuần 4; chạy đánh giá trên tập `test` đóng băng **đúng một lần duy nhất** ở tuần 6–7 kèm bootstrap CI 95% |
+| Thu thập nhãn `LABEL-01` | Sau chunk 66, **512 / 2.995** câu hỏi có nhãn định tuyến (`512 train`, `0 val`, `0 test`; `0: 275 / 1: 230 / 2: 6 / 3: 1`, `manual_blocked: false`). Còn `2.483` câu chưa có nhãn xác định. | Tiếp tục thu và kiểm tra nhãn cho cả ba tập. |
+| Khung mã nguồn Tuần 3–7 | Toàn bộ khung đã được triển khai và kiểm thử offline. Các kết quả chẩn đoán định tuyến hiện chỉ thuộc `train`. | Đánh giá trên dữ liệu có nhãn theo từng giai đoạn. |
+| Router R1–R7 | Chưa có checkpoint PhoBERT thực từ Kaggle. Chưa đánh giá trên `val`, kể cả R5 trực tiếp. | Huấn luyện R4, so sánh các biến thể và chọn siêu tham số, ngưỡng $\tau$ trên `val` khi đủ nhãn. |
+| Chuỗi suy luận, proxy và benchmark | Chưa chạy trực tiếp chuỗi, proxy hoặc benchmark. | Đo trên `val`, gồm thí nghiệm chuỗi cho nhãn 2–3. Cố định cấu hình trước khi dùng `test`. |
+| Đánh giá cuối và phân tích Tuần 7 | Chưa đánh giá trên `test`. Chưa có kết quả phân tích lỗi và ablation trên tập này. | Đánh giá `test` đúng một lần với khoảng tin cậy bootstrap 95%, sau đó phân tích lỗi và báo cáo kết quả. |
