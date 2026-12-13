@@ -1,0 +1,9 @@
+Bạn là gia sư Toán tiếng Việt. Hãy giải chi tiết bài toán sau theo kế hoạch gợi ý (giữ nguyên ký hiệu LaTeX).
+Ở dòng cuối cùng, bắt buộc ghi rõ: Đáp án: <kết quả cuối cùng>
+
+Đề bài:
+{question}
+
+Phân tích & kế hoạch:
+{analysis}
+{feedback_block}

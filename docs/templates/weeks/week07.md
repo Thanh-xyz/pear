@@ -1,6 +1,6 @@
 # Tuần 7 (04/01 – 10/01): Phân tích lỗi, Ablation, Viết báo cáo
 
-> **Trạng thái:** TODO — đây là kế hoạch mục tiêu, chưa có bằng chứng thực thi mốc tuần này. Sau mỗi kết quả mới phải cập nhật [progress](../progress.md), [task](../next-steps.md) và checklist liên quan ngay; subagent trả templates_delta. Lịch đã qua không đồng nghĩa hoàn thành.
+> **Trạng thái:** IN_PROGRESS (offline prep DONE — 13/12/2026). Đã triển khai và kiểm thử offline [eval/error_analysis.py](../../../eval/error_analysis.py) (22 tests), [eval/ablation.py](../../../eval/ablation.py) (26 tests) và cập nhật [methods.md](../notes/methods.md), đóng đủ 9 findings từ 2 cuộc `qa_reviewer` độc lập (`QA-W7-ERROR-ANALYSIS`, `QA-W7-ABLATION`; **386/386 targeted pytest PASS**). Xem [Report Tuần 7+Chunks 64–66](../../2026-12-13/reports/163525-286599-label-chunks64-66-and-week7-error-ablation-methods-offline-prep.md). Các checkbox bên dưới vẫn giữ nguyên `[ ]` vì chưa có kết quả đánh giá tập `test`, review tay 30/20 câu thực tế, notebook `03_error_analysis.ipynb`/`04_ablation.ipynb` và bản nháp báo cáo 8 chương. Sau mỗi kết quả mới phải cập nhật [progress](../progress.md), [task](../next-steps.md) và checklist liên quan ngay; subagent trả templates_delta. Lịch đã qua không đồng nghĩa hoàn thành.
 
 **Mục tiêu:** hiểu **vì sao** router đúng/sai; viết xong bản nháp báo cáo hoàn chỉnh.
 

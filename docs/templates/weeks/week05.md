@@ -1,6 +1,6 @@
 # Tuần 5 (21/12 – 27/12): Prompt Chaining + Semantic Cache
 
-> **Trạng thái:** TODO — đây là kế hoạch mục tiêu, chưa có bằng chứng thực thi mốc tuần này. Sau mỗi kết quả mới phải cập nhật [progress](../progress.md), [task](../next-steps.md) và checklist liên quan ngay; subagent trả templates_delta. Lịch đã qua không đồng nghĩa hoàn thành.
+> **Trạng thái:** IN_PROGRESS (trọn bộ mã nguồn offline Tuần 5 DONE — `src/chains/`, `src/cache.py`, `scripts/run_chains.py`) — đã triển khai và kiểm thử offline `src/chains/` (`C0–C3`, `C2-mix`, 4 prompt tiếng Việt LaTeX-safe), `src/cache.py` (`SemanticCache` với `require_same_numbers=True`, đo 1.000 vector `bge-m3`: `p50=0,094 ms` / `p95=0,127 ms`) và `scripts/run_chains.py` (resumable runner nhãn 2–3, guard `--confirm-live-test`, đóng đủ 5 findings từ `qa_reviewer` độc lập, **338/338 targeted pytest PASS**, 13/12/2026); chưa chạy live trên tập khó `val` (nhãn 2–3), chưa chấm rubric Tutor 20 câu và chưa đo hit đúng/sai trên cặp paraphrase thật. [Report RunChains+R4/R5](../../2026-12-13/reports/160719-346238-label-chunks61-63-and-week4-5-run-chains-r4-r5-offline-prep.md) · [Report Chains+Cache](../../2026-12-13/reports/140117-340108-chains-c0-c3-and-math-safe-cache-offline-prep.md). Sau mỗi kết quả mới phải cập nhật [progress](../progress.md), [task](../next-steps.md) và checklist liên quan ngay; subagent trả templates_delta. Lịch đã qua không đồng nghĩa hoàn thành.
 
 **Mục tiêu:** trả lời RQ3: chuỗi prompt cải thiện câu khó bao nhiêu, tốn thêm bao nhiêu. Thêm semantic cache.
 

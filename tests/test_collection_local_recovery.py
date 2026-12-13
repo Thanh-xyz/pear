@@ -262,3 +262,63 @@ def test_defer_repeated_local_http_500_requires_two_attempts_and_unblocks(case):
     # Idempotent re-apply
     assert apply(c['job'],c['proof'].with_name('defer_ok.json'),p['sha256'],
                  registry_path=c['registry_path'],journal_reader=c['reader'])['status']=='ALREADY_APPLIED'
+
+
+def _attempt_created_at(c):
+    with sqlite3.connect(c['job']/'ledger.sqlite') as db:
+        return db.execute('select created_at from attempts where attempt_id=?', (c['attempt'],)).fetchone()[0]
+
+
+def _timeout_journal_rows(c, duration_label, elapsed):
+    rows = copy.deepcopy(c['rows'])
+    created_epoch = datetime.fromisoformat(_attempt_created_at(c)).timestamp()
+    offsets = (1.0, elapsed, elapsed + 0.1, elapsed + 0.2, elapsed + 0.2)
+    for row, offset in zip(rows, offsets):
+        row['__REALTIME_TIMESTAMP'] = str(int((created_epoch + offset) * 1e6))
+    rows[1]['MESSAGE'] = rows[1]['MESSAGE'].replace('1m30s', duration_label)
+    return rows
+
+
+def test_extended_local_timeout_cancel_applies_without_changing_attempts_http_or_counters(case):
+    c = case
+    rows = _timeout_journal_rows(c, '3m0s', 180.1)
+    c['reader'] = lambda start, end: copy.deepcopy(rows)
+    before = state(c)
+
+    p = proposal(c)
+    assert state(c) == before
+    result = commit(c, p)
+
+    assert result['status'] == 'CANCEL_RECONCILED_PENDING_NO_DISPATCH'
+    after = state(c)
+    assert all(before[k] == after[k] for k in ('attempts', 'http', 'meta', 'stopped_chunks'))
+    with Ledger(c['job'], registry_path=c['registry_path']) as ledger:
+        assert ledger.snapshot()['slot_counts'] == {'pending': 2}
+        for key, value in c['before'].items():
+            if key not in ('manual_blocked', 'slot_counts'):
+                assert ledger.snapshot()[key] == value
+
+
+@pytest.mark.parametrize(('duration_label', 'elapsed'), [('3m0s', 90.1), ('1m30s', 180.1)])
+def test_local_timeout_cancel_rejects_mismatched_duration_and_elapsed(case, duration_label, elapsed):
+    rows = _timeout_journal_rows(case, duration_label, elapsed)
+    with pytest.raises(LedgerBlocked):
+        validate_cancel(rows, _attempt_created_at(case))
+
+
+def test_propose_uses_190_second_end_offset_for_client_transport_error(case):
+    c = case
+    calls = []
+
+    def reader(start, end):
+        calls.append((start, end))
+        return copy.deepcopy(c['rows'])
+
+    result = propose(c['job'], c['attempt'], c['proof'], registry_path=c['registry_path'],
+                     journal_reader=reader)
+
+    assert result['status'] == 'PROPOSED_NOT_APPLIED'
+    assert len(calls) == 2
+    attempt_epoch = datetime.fromisoformat(_attempt_created_at(c)).timestamp()
+    for _, end in calls:
+        assert datetime.fromisoformat(end).timestamp() - attempt_epoch == pytest.approx(190)
