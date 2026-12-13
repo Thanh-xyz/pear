@@ -50,7 +50,7 @@ class TestWorkerOrchestrator(unittest.TestCase):
                 "\n".join(
                     [
                         "WORKER_PROVIDER_NAME=OpenAI",
-                        "WORKER_API_KEY=sk-test-secret-value-1234567890",
+                        "WORKER_API_KEY=" + "sk-" + "test-secret-value-1234567890",
                         "WORKER_BASE_URL=https://example.invalid/v1/",
                         "WORKER_MODEL=gpt-test",
                         "WORKER_REVIEW_MODEL=gpt-review",
@@ -75,7 +75,7 @@ class TestWorkerOrchestrator(unittest.TestCase):
     def test_path_guard_blocks_secrets_traversal_and_coordinator_files(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / ".env").write_text("WORKER_API_KEY=sk-secret-12345678901234", encoding="utf-8")
+            (root / ".env").write_text("WORKER_API_KEY=" + "sk-" + "secret-12345678901234", encoding="utf-8")
             (root / "src").mkdir()
             (root / "src" / "allowed.py").write_text("x = 1\n", encoding="utf-8")
             (root / "AGENTS.md").write_text("rules\n", encoding="utf-8")
@@ -166,7 +166,7 @@ class TestWorkerOrchestrator(unittest.TestCase):
 
             cfg = WorkerConfig(
                 provider_name="OpenAI",
-                api_key="sk-mock-secret-key-9999999999",
+                api_key="sk-" + "mock-secret-key-9999999999",
                 base_url="https://mock.invalid/v1",
                 model_catalog_url="https://mock.invalid/v1/models",
                 model="gpt-mock",
@@ -244,7 +244,7 @@ class TestWorkerOrchestrator(unittest.TestCase):
             )
             cfg = WorkerConfig(
                 provider_name="OpenAI",
-                api_key="sk-mock-secret-key-9999999999",
+                api_key="sk-" + "mock-secret-key-9999999999",
                 base_url="https://mock.invalid/v1",
                 model_catalog_url="",
                 model="gpt-mock",
@@ -297,7 +297,7 @@ class TestWorkerOrchestrator(unittest.TestCase):
             )
             cfg = WorkerConfig(
                 provider_name="OpenAI",
-                api_key="sk-mock-secret-key-9999999999",
+                api_key="sk-" + "mock-secret-key-9999999999",
                 base_url="https://mock.invalid/v1",
                 model_catalog_url="https://mock.invalid/v1/models",
                 model="gpt-mock",

@@ -282,7 +282,7 @@ Phục vụ tối ưu hóa trực tiếp theo ràng buộc vận hành:
 
 | Hạng mục | Trạng thái hiện tại | Yêu cầu để khép lại |
 |---|---|---|
-| Thu thập nhãn `LABEL-01` | Sau chunk 66, **512 / 2.995** câu hỏi có nhãn định tuyến (`512 train`, `0 val`, `0 test`; `0: 275 / 1: 230 / 2: 6 / 3: 1`, `manual_blocked: false`). Còn `2.483` câu chưa có nhãn xác định. | Tiếp tục thu và kiểm tra nhãn cho cả ba tập. |
+| Thu thập nhãn `LABEL-01` | Sau chunk 95, **698 / 2.995** câu hỏi có nhãn định tuyến (`698 train`, `0 val`, `0 test`; `0: 372 / 1: 316 / 2: 7 / 3: 3`, `manual_blocked: false`, `2` slot đã defer có kiểm toán). Còn `2.297` câu chưa có nhãn xác định. | Làm mới Free-plan evidence (sau `21:50+07` ngày 13/12) và tiếp tục thu/kiểm tra nhãn cho cả ba tập. |
 | Khung mã nguồn Tuần 3–7 | Toàn bộ khung đã được triển khai và kiểm thử offline. Các kết quả chẩn đoán định tuyến hiện chỉ thuộc `train`. | Đánh giá trên dữ liệu có nhãn theo từng giai đoạn. |
 | Router R1–R7 | Chưa có checkpoint PhoBERT thực từ Kaggle. Chưa đánh giá trên `val`, kể cả R5 trực tiếp. | Huấn luyện R4, so sánh các biến thể và chọn siêu tham số, ngưỡng $\tau$ trên `val` khi đủ nhãn. |
 | Chuỗi suy luận, proxy và benchmark | Chưa chạy trực tiếp chuỗi, proxy hoặc benchmark. | Đo trên `val`, gồm thí nghiệm chuỗi cho nhãn 2–3. Cố định cấu hình trước khi dùng `test`. |
