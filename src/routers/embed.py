@@ -10,7 +10,9 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import StandardScaler
@@ -22,6 +24,7 @@ TIERS = ("local", "flash", "pro")
 TARGET_COLUMNS = tuple("correct_" + tier for tier in TIERS)
 HEADS = ("logreg", "mlp", "knn")
 KNN_WEIGHTS = ("uniform", "distance")
+CALIBRATIONS = (None, "sigmoid", "isotonic")
 
 
 def _question_list(questions):
@@ -139,6 +142,8 @@ class EmbeddingRouter(Router):
         mlp_max_iter: int = 500,
         n_neighbors: int = 15,
         knn_weights: str = "distance",
+        calibration: str | None = None,
+        calibration_cv: int = 3,
         random_state: int = 42,
         model_name: str | None = None,
     ):
@@ -186,6 +191,14 @@ class EmbeddingRouter(Router):
             raise ValueError("n_neighbors must be a positive integer")
         if knn_weights not in KNN_WEIGHTS:
             raise ValueError(f"knn_weights must be one of {KNN_WEIGHTS}, got {knn_weights!r}")
+        if calibration not in CALIBRATIONS:
+            raise ValueError(f"calibration must be one of {CALIBRATIONS}, got {calibration!r}")
+        if (
+            isinstance(calibration_cv, (bool, np.bool_))
+            or not isinstance(calibration_cv, Integral)
+            or calibration_cv < 2
+        ):
+            raise ValueError("calibration_cv must be an integer >= 2")
         if isinstance(random_state, (bool, np.bool_)) or not isinstance(random_state, Integral):
             raise ValueError("random_state must be an integer")
         if model_name is not None and (not isinstance(model_name, str) or not model_name.strip()):
@@ -202,6 +215,8 @@ class EmbeddingRouter(Router):
         self.mlp_max_iter = int(mlp_max_iter)
         self.n_neighbors = int(n_neighbors)
         self.knn_weights = knn_weights
+        self.calibration = calibration
+        self.calibration_cv = int(calibration_cv)
         self.random_state = int(random_state)
         self.model_name = model_name
 
@@ -334,11 +349,27 @@ class EmbeddingRouter(Router):
         estimators = {}
         for tier in TIERS:
             target = targets[tier]
-            unique_classes = np.unique(target)
+            unique_classes, class_counts = np.unique(target, return_counts=True)
             if unique_classes.size == 1:
                 estimators[tier] = float(unique_classes[0])
                 continue
-            estimator = self._build_estimator(n_train_samples)
+            minority_count = int(class_counts.min())
+            if self.calibration is not None and minority_count >= 2:
+                cv = min(self.calibration_cv, minority_count)
+                inner_train_samples = max(1, n_train_samples - ((n_train_samples + cv - 1) // cv))
+                base_est = self._build_estimator(inner_train_samples)
+                cv_splitter = StratifiedKFold(
+                    n_splits=cv,
+                    shuffle=True,
+                    random_state=self.random_state,
+                )
+                estimator = CalibratedClassifierCV(
+                    estimator=base_est,
+                    method=self.calibration,
+                    cv=cv_splitter,
+                )
+            else:
+                estimator = self._build_estimator(n_train_samples)
             estimator.fit(features, target)
             estimators[tier] = estimator
 
@@ -387,6 +418,8 @@ class EmbeddingRouter(Router):
                 "mlp_max_iter": self.mlp_max_iter,
                 "n_neighbors": self.n_neighbors,
                 "knn_weights": self.knn_weights,
+                "calibration": self.calibration,
+                "calibration_cv": self.calibration_cv,
                 "random_state": self.random_state,
                 "model_name": self.model_name,
             },

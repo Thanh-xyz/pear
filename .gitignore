@@ -10,3 +10,4 @@ data/processed/
 data/responses/
 *.log
 .secrets/
+models/

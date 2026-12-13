@@ -1,6 +1,16 @@
 # Tuần 3 (07/12 – 13/12): Khung đánh giá offline + Router cổ điển (R1–R3)
 
 <!-- R2-TFIDF-BEGIN -->
+**`ROUTER-02/R2-VI-TOKENIZER` & `ROUTER-03/DIAGNOSTIC-MODEL-EXPORT` — DONE scoped `train394` (173/173 pytest PASS, QA độc lập PASS), 12/12/2026.** Bổ sung `word_tokenizer="pyvi"` vào `TfidfRouter` (`pyvi` tăng token ghép `_` từ `161 -> 2.781`, cải thiện nhẹ `Acc@30%B2` `82,23% -> 83,25%` binary & `CPT-50` `0,2228 -> 0,2193`, còn `raw` giữ `Local AUC 0,6785` & `APGR 0,7646`); thêm `models/` vào `.gitignore` và xuất 5 file `models/*.joblib` chẩn đoán trên `train394` (`all_roundtrip_parity_ok=true`, `0 val/test`). [Report](../../2026-12-12/reports/220142-685129-r2-vi-tokenizer-and-diagnostic-models-train394.md).
+
+**`ROUTER-03/R3-MLP-CALIBRATION` — DONE scoped train366 (185/185 pytest PASS), 10/12/2026.** Bổ sung `calibration="sigmoid"|"isotonic"` vào `EmbeddingRouter`; Platt scaling giảm Local ECE **16,4×** (`0,3035 -> 0,0185`), Brier `-29,0%` (`0,3322 -> 0,2359`), nâng APGR `+0,0578` (`0,6861 -> 0,7439`) và mở khóa **CPT-80 tốt nhất `0,3829`** (vs `None` uncal, `0,4349` R2, `0,4390` R3-knn20). Đã cập nhật [methods.md](../notes/methods.md). [Report](../../2026-12-10/reports/111520-088782-r3-mlp-calibration-train366.md).
+
+**`ROUTER-03/R3-BGE-M3-BENCHMARK` — DONE scoped train358 (161/161 pytest PASS), 10/12/2026.** Đã chạy `scripts/audit_r3_embed.py` trên `emb_bge-m3.npy` thực (2.995×1.024, Kaggle T4 p50 `20,98 ms` / CPU `332,89 ms`) so sánh 8 router cùng 5-fold GroupKFold OOF (`n=358` train, 0 val/test): `R3_bge_knn20` dẫn đầu Pareto (**APGR `0,7601`**, **CPT-80 `0,3699`**), `R3_bge_mlp` dẫn đầu AUC cả 3 tầng (`0,6832 / 0,5985 / 0,6610`) & Acc@0.5 (**80,73%**), `R2_tfidf_binary` (`0,7562` / `83,24%`), `R1_tree` (`0,7161`). [Report](../../2026-12-10/reports/104928-297630-r3-bge-m3-benchmark-train358.md).
+
+**`KAGGLE-PREP-01` — DONE scoped (161/161 pytest PASS), 10/12/2026.** Tạo `scripts/prepare_kaggle_bundle.py` (9/9 tests PASS), gói `data/processed/audits/2026-12-10/kaggle-bundle-v1/` (2.995 câu hỏi metadata-only + 344 train diagnostic, 0 val/test) và 2 notebook GPU Kaggle (`notebooks/kaggle_encode_bge_m3.ipynb`, `notebooks/kaggle_train_phobert_template.ipynb`). [Report](../../2026-12-10/reports/100545-544809-kaggle-prep-and-local-http500-defer.md).
+
+**ROUTER-02/R2-MULTICLASS-COMPARISON & DOCS-01/METHODS-NOTES-R1-R3 — DONE scoped (151/151 pytest PASS), 10/12/2026.** Đã bổ sung `mode="multiclass"` vào `src/routers/tfidf.py` và đối chiếu 5-fold GroupKFold OOF 344 train (`binary` APGR `0,7537` / `CPT80 0,4364` / `Acc@30%B2 82,27%` vs `multiclass` APGR `0,7513` / `CPT80 0,3980` / `Acc@30%B2 80,81%`), hoàn tất [methods.md](../notes/methods.md) (227 dòng). [Report](../../2026-12-10/reports/095630-830794-r2-multiclass-and-methods-notes.md).
+
 **ROUTER-03/R3-EMBED-PREP & EVAL-01/PARETO-PLOTS-V1 — DONE scoped (136/136 pytest PASS, QA PASS_WITH_WARNINGS), 10/12/2026.** Đã triển khai `src/routers/embed.py` (`EmbeddingRouter` với `logreg`/`mlp`/`knn`, 22 features, offline cache/encoder, 47 tests) và `eval/plots.py` (7 tests) + tạo bộ artifact Pareto v1 chẩn đoán trên 344 train OOF (`APGR=0,7537`, `CPT50=0,2896`, `CPT80=0,4364`, `Acc@30%B2=82,27%`, `Oracle=343/344 = 99,71%`, modeled `$0,0390`, 0 val/test). [Report R3+Pareto](../../2026-12-10/reports/094832-865349-r3-embed-and-pareto-v1-prep.md).
 
 **ROUTER-02/R2-TFIDF-DEVELOPMENT — DONE scoped train344 (QA PASS), 10/12/2026.** `TfidfRouter` (`word` 1–2 gram + `char_wb` 2–5 gram + 3 `LogisticRegression` nhị phân độc lập, `C=1.0`, `seed=42`, `tau=0.5`) trên 344 nhãn train / 335 nhóm (5-fold GroupKFold OOF, 0 val/test, 0 rò rỉ nhóm): **256/344 (74,42%)**, modeled cost **$0,02975** vs R1-tree `241/344 (70,06%)`, B0 `186/344 (54,07%)`, B1 `338/344 (98,26%, $0,06738)`, B2 `340/344 (98,84%, $0,13936)`; Local AUC **0,6343**, Flash `0,3368`, Pro `0,6140`; CPU latency p50 `1,50 ms`. **141/141 pytest PASS**, QA độc lập **PASS** (0 CRITICAL/HIGH/MEDIUM). Còn tách từ tiếng Việt, so sánh đa lớp (a) và tune `val`. [Plan](../plans/r2-tfidf-development.md) · [Report](../../2026-12-10/reports/093416-658707-r2-tfidf-development-train344.md).
@@ -77,15 +87,15 @@ eval/plots.py              # Pareto, latency
 - [ ] TF-IDF word (1–2 gram) + char (2–5 gram, `analyzer="char_wb"`) + Logistic Regression.
   Hai cách: (a) đa lớp nhãn 0/1/2/3; (b) một bộ phân loại nhị phân cho mỗi tầng: "tầng t có đúng không".
   **(b) tốt hơn** cho routing có ngưỡng, nên làm (b) làm chính, (a) để so sánh.
-- [ ] Tách từ tiếng Việt: thử `underthesea` / `pyvi` cho word n-gram, so với không tách. Nối được với kiến thức các Lab trước.
+- [x] Tách từ tiếng Việt: đã thử `pyvi` cho word n-gram so với không tách trên `train394` OOF (`word_tokenizer="pyvi"` trong `TfidfRouter`); còn tùy chọn `underthesea` nếu cần.
 - [ ] Tune `C`, class_weight trên val. Báo cáo AUC từng tầng.
 
 ## Ngày 4 (T5 10/12): R3 Embedding
 
-- [ ] Encode toàn bộ câu một lần bằng `BAAI/bge-m3` (đa ngữ, hiểu tiếng Việt tốt; CPU ~3.000 câu mất vài phút), cache ra `data/processed/emb_bge-m3.npy`. Thử thêm `intfloat/multilingual-e5-base`.
-- [ ] Trên embedding: LogReg, MLP (1 lớp ẩn), kNN (k = 10–30, P(đúng) = tỉ lệ hàng xóm mà tầng đó đúng).
-- [ ] Ghép embedding + feature thủ công rồi so sánh.
-- [ ] Đo **thời gian router** (encode 1 câu trên CPU), quan trọng cho latency end-to-end.
+- [x] Encode toàn bộ câu một lần bằng `BAAI/bge-m3` (đa ngữ, hiểu tiếng Việt tốt; Kaggle Tesla T4 52,02s cho 2.995 câu), cache ra `data/processed/emb_bge-m3.npy`. (Còn tùy chọn `intfloat/multilingual-e5-base`.)
+- [x] Trên embedding: LogReg, MLP (1 lớp ẩn), kNN (`k=20`) — đã benchmark 5-fold GroupKFold OOF trên 358 train.
+- [x] Ghép embedding + 22 feature thủ công rồi so sánh (`+feat` giảm nhẹ APGR/AUC trên `n=358`).
+- [x] Đo **thời gian router** (encode 1 câu trên GPU T4 p50 `20,98 ms` / CPU p50 `332,89 ms`, classifier CPU `0,47–4,21 ms`).
 
 ## Ngày 5 (T6 11/12): Pareto v1
 
@@ -95,8 +105,8 @@ eval/plots.py              # Pareto, latency
 
 ## Ngày 6–7 (T7–CN 12–13/12): Củng cố
 
-- [ ] Viết ghi chú phương pháp R1–R3 vào `docs/templates/notes/methods.md` (dùng lại cho chương 5 của báo cáo).
-- [ ] Lưu model đã train (`joblib`) vào `models/` (gitignore) để proxy dùng ở tuần 6.
+- [x] Viết ghi chú phương pháp R1–R3 vào `docs/templates/notes/methods.md` (dùng lại cho chương 5 của báo cáo).
+- [x] Lưu model đã train (`joblib`) vào `models/` (gitignore) — đã xuất 5 file chẩn đoán trên `train394` kèm `models/manifest.json` (sẽ re-export bản chính thức sau khi tune `val`).
 - [ ] Chuẩn bị dữ liệu cho PhoBERT trên Kaggle: upload `labels.jsonl` (train/val) thành Kaggle Dataset (private).
 - [ ] docs/templates/progress.md.
 

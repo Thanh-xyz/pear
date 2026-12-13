@@ -1,7 +1,7 @@
 # Tuần 2 (30/11 – 06/12): Chạy 3 tầng → Tạo nhãn → Baseline
 
 <!-- CHUNK19-20261209-BEGIN -->
-**LABEL-01/FULL-DATASET — CHUNKS 32–36 DONE (**344 / 2.995 nhãn**); BLOCKED_LOCAL_HTTP_500, 10/12/2026.** Thu thêm +114 responses / +30 nhãn: **344 / 2.995 nhãn** (`0:186 / 1:154 / 2:3 / 3:1`, `2.651 unknown`), **969 completed responses / 1.665 HTTP / 7.805 pending slots**, `83 findings`, `label_sha256=2c75dc8a...`, `worker_reaped=true`. Dừng fail-closed ở chunk 36 do local Ollama `http_500` (`attempt=c6f0ab81...`, `vimathqa-vimathqa_train_v1-755/local`, 0 lỗi cloud/429). [Report](../../2026-12-10/reports/092506-919360-label-collection-chunks-32-36.md).
+**LABEL-01/FULL-DATASET — CHUNKS 51–53 DONE sạch (`438/2.995` nhãn, `manual_blocked: false`, 0 task nền); `EDA-01-ROUTING/TRAIN-DIAGNOSTIC-AND-BASELINES` DONE scoped `train419` (176/176 targeted pytest PASS), 13/12/2026.** Đã gỡ chặn chunk 50 (`recover-chunk50-6ccf7f00.json`, `proposal_sha256: fe1c4b91...`) và chạy xong sạch **chunks 51–53 (`3/3 rc=0`, +71 responses / +19 nhãn)**: đạt **438/2.995 nhãn** (`0: 236 / 1: 196 / 2: 5 / 3: 1`, `2.557 unknown`, `1.301` complete / `1` `deferred_local_http_500` / `7.473` pending, `109 findings`, snapshot `a26e9eaf...`, `label_sha256: cf8568f4bb50...`, `worker_reaped=true`). Đã hoàn tất EDA routing + non-monotonicity (`local_ok_pro_wrong = 2/419 = 0,48%`) + baselines B0–B3/Oracle (`B* Oracle` tiết kiệm tối đa **71,29%** modeled cost so với B2) trên `train419` (`0 val/test`, `diagnostic_only=true`). Tuần 2 vẫn PARTIAL (chờ phủ đủ nhãn và baseline `val`/`test`). [Report 13/12](../../2026-12-13/reports/132550-995979-eda-baselines-train419-and-chunk51-resume.md).
 <!-- CHUNK19-20261209-END -->
 
 <!-- CONTINUOUS-FULL-BEGIN -->
