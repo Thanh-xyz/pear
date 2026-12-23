@@ -24,6 +24,12 @@ def test_membership_and_full_groups():
     report = example.run_example()
     train = pd.DataFrame(report["fixture"]["train"])
     evaluation = pd.DataFrame(report["fixture"]["evaluation"])
+    plans = example.schedules(train.group_id.unique())["independent"]
+    removed = set(plans[0]) - set(plans[1])
+    assert set(train.loc[train.coordinate_scale == 8.0, "group_id"]) == removed
+    assert train.groupby("group_id").coordinate_scale.nunique().eq(1).all()
+    assert train.loc[~train.group_id.isin(removed), "coordinate_scale"].eq(1).all()
+    assert evaluation.coordinate_scale.eq(1).all()
     for name in ("nested", "independent"):
         levels = [m for m in report["manifests"] if m["schedule"] == name]
         assert [m["n_train_groups"] for m in levels] == [2, 5, 10, 20]

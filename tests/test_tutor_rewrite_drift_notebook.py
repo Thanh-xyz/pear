@@ -2,6 +2,7 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+import re
 import socket
 
 import pandas as pd
@@ -13,17 +14,33 @@ ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = ROOT / 'notebooks/90_tutor_rewrite_drift_offline.ipynb'
 
 
-@pytest.fixture(scope='module')
-def executed():
+def _isolated_notebook(artifact):
+    """Execute a memory-only copy without overwriting the shared AP264 figure."""
     import nbformat
+    nb = nbformat.read(NOTEBOOK, as_version=4)
+    replacements = 0
+    for cell in nb.cells:
+        if cell.cell_type == 'code':
+            cell.outputs, cell.execution_count = [], None
+            cell.source, count = re.subn(
+                r"ARTIFACT = ROOT / '[^']+'",
+                lambda _: f'ARTIFACT = Path({str(artifact)!r})', cell.source)
+            replacements += count
+    assert replacements == 1
+    return nb
+
+
+@pytest.fixture(scope='module')
+def executed(tmp_path_factory):
     from nbclient import NotebookClient
-    return NotebookClient(nbformat.read(NOTEBOOK, as_version=4), timeout=120,
+    artifact = tmp_path_factory.mktemp('tutor-rewrite-kernel')
+    return NotebookClient(_isolated_notebook(artifact), timeout=120,
                           kernel_name='python3',
                           resources={'metadata': {'path': str(ROOT / 'notebooks')}}).execute()
 
 
 @pytest.fixture
-def namespace(monkeypatch):
+def namespace(monkeypatch, tmp_path):
     calls = []
     original = harness.run_example
 
@@ -39,9 +56,9 @@ def namespace(monkeypatch):
     monkeypatch.setattr(socket, 'getaddrinfo', deny)
     monkeypatch.chdir(ROOT / 'notebooks')
     ns = {}
-    for cell in json.loads(NOTEBOOK.read_text())['cells']:
+    for cell in _isolated_notebook(tmp_path).cells:
         if cell['cell_type'] == 'code':
-            exec(compile(''.join(cell['source']), str(NOTEBOOK), 'exec'), ns)
+            exec(compile(cell.source, str(NOTEBOOK), 'exec'), ns)
     ns['_calls'] = calls
     yield ns
     ns['plt'].close('all')

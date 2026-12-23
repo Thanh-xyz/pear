@@ -32,3 +32,16 @@ inside that guard. These guards are regression checks, not an OS sandbox.
 This closes only synthetic offline contract evidence for week04. Real CPU
 checkpoint latency, simulator accuracy and R2/R3 comparison remain **unknown**.
 Do not tick the real PhoBERT acceptance checkboxes based on this notebook.
+
+## AP7028 provenance repair of AP476
+
+The historical AP476 report's claim of unchanged production hashes is not
+established: its result recorded a different PhoBERT hash, and overlapping
+writers prevent reliable attribution. That historical report is not rewritten.
+The notebook output is regenerated against the current implementation, not the
+historical one. `run_demo` rejects changes to its three recorded source files
+during execution; regression tests require both saved and fresh notebook source
+hashes to equal the current files, rather than merely checking output markers.
+The AP7028 artifact records full before/after hashes across the complete Run All
+and test window. These checks establish this run's provenance only: they neither
+attribute historical changes nor certify any real checkpoint or model quality.

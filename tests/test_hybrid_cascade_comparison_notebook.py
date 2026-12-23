@@ -141,3 +141,18 @@ def test_one_harness_execution_and_shared_tables():
         assert sum(isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
                    and n.func.id == name for n in ast.walk(tree)) == 1
     assert 'run_hybrid_cascade(' not in source and 'run_self_verify_cascade(' not in source
+
+
+def test_presentation_owned_by_notebook_not_external_ap291_helper():
+    """AP7013: FIX scope by owning presentation here; keep accounting shared."""
+    nb = json.loads(NOTEBOOK.read_text())
+    source = '\n'.join(''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'code')
+    tree = ast.parse(source)
+    assert 'hybrid_cascade_comparison_view' not in source
+    definitions = {node.name for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}
+    assert {'build_views', 'filter_cached', 'draw_charts'} <= definitions
+    assert not {'reconcile', 'ledger_totals', 'total', 'run_example', 'comparison_tables'} & definitions
+    imported = {alias.name for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
+                and node.module == 'examples.hybrid_cascade_comparison_offline'
+                for alias in node.names}
+    assert {'reconcile', 'ledger_totals', 'total', 'run_example', 'comparison_tables'} <= imported

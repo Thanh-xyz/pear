@@ -12,7 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = ROOT / "notebooks/ablation_winner_optimism_offline.ipynb"
-NOTEBOOK_HASH = "c12a434eebb0771c39a34fa2b3941a955e02a37487010bc4b2eafd24b1e20b82"
+NOTEBOOK_HASH = "b42f9d534b76e4546468a0ad767d3298c9627b115f16ec48c926c834fac06870"
 HARNESS_HASH = "d8db41ee771cb4a9ed7bb63e228c39b1c0edf8ae4deb77309f9c9fee5c9bf0e8"
 MIME = "application/vnd.ap649+json"
 ORDER = ["x_stump", "y_stump", "xy_stump", "xy_depth3"]

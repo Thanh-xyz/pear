@@ -38,6 +38,8 @@ ví dụ gọi trực tiếp `scripts.check_report_numbers.run_report_check`.
    `report/slides_outline.md` **bên trong scratch root**, không điền metric tay.
    Accuracy là correct/n × 100; cost là tổng/n quan sát chứ không cost mỗi câu;
    latency là trung bình trên cùng n, không phải p50. Scope ghi ngay cạnh bảng.
+   Ô latency dùng suffix liền số (`3.000s`), đúng định dạng checker hiện hỗ trợ;
+   không chèn khoảng trắng trước `s` (`3.000 s` không parse được).
 4. `metrics_map.json` ánh xạ n và ba metric cho mỗi tài liệu (8 ô).
    Accuracy scale=100; sai số cho phép lần lượt n=0, accuracy=0.005 điểm phần
    trăm, cost=0.00005 USD, latency=0.0005 s theo độ làm tròn hiển thị.

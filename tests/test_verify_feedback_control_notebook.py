@@ -30,6 +30,11 @@ def test_clean_kernel_and_saved_outputs(executed):
         assert any('text/html' in o.get('data', {}) for o in outputs)
         for marker in ('fixture_sha256', 'scoring_sha256', 'not_reviewed', harness.LIMITATION):
             assert marker in json.dumps(outputs)
+        # Provenance must be readable in full, not only in truncated DataFrame cells.
+        streams = ''.join(o.get('text', '') for o in outputs if o.output_type == 'stream')
+        for name, value in (('fixture_sha256', harness.fixed_fixture()),
+                            ('scoring_sha256', harness.GOLD)):
+            assert f'{name}: {harness.fixture_hash(value)}' in streams
 
 
 @pytest.fixture

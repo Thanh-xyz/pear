@@ -96,8 +96,8 @@ def run_example(fixture: dict | None = None) -> dict:
                      "precision_denominator": hits,
                      "correct_hit_precision": counts["correct_entry_hits"] / hits if hits else None})
         for entry in loaded["entries"]:
-            # Casing/whitespace changes exercise exact normalized lookup, separately.
-            result = cache.get("  " + entry["text"].upper() + "\n")
+            # Exact keys collapse whitespace only, preserving letter/symbol case.
+            result = cache.get("  " + entry["text"].replace(" ", "  \t") + "\n")
             exact_controls.append({
                 "require_same_numbers": guard, "expected_entry_id": entry["entry_id"],
                 "returned_entry_id": result.entry.metadata["entry_id"] if result.entry else None,

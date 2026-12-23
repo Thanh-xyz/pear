@@ -44,7 +44,7 @@ Khoảng 15–18 slide cho 15 phút:
 ## Ngày 6–7 (T7–CN 16–17/01): Tập thuyết trình
 
 - [ ] Tập nói 2 lần, canh giờ.
-- [ ] Chuẩn bị câu hỏi phản biện có thể gặp:
+- [x] Chuẩn bị câu hỏi phản biện có thể gặp: _(đóng offline 23/12/2026, review AP5005 CLOSE: `report/slides_outline.md:392-432` đủ năm chủ đề; chưa tập nói)_
   - "Nhãn dựa trên 1 lần sinh (temperature 0) có ổn định không?" → nêu kết quả kiểm tra hoặc hạn chế
   - "Vì sao không dùng luôn Flash cho mọi câu?" → chỉ ra bảng acc của Flash trên câu khó
   - "Router có tổng quát hóa sang môn khác không?" → kết quả leave-one-source-out, hướng phát triển

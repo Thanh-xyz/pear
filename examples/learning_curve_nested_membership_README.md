@@ -18,7 +18,15 @@ uses separate SeedSequence child streams for each level; independence does not
 guarantee a dropped group, so the locked fixture explicitly tests the witness.
 The adversarial fixture predeclares that the first five nested groups and the
 first two independent groups follow the evaluation rule; all other groups
-reverse it. This is an intentionally
+reverse it. The groups dropped from the first independent subset at 25% have
+all three toy coordinates multiplied by a locked factor of eight (recorded as
+`coordinate_scale`); all other training and evaluation rows retain scale one.
+Their aligned, high-leverage signal changes the separately fitted union's
+ranking; removing those groups leaves the next subset's reversed signal.
+Equal-sized groups with unit-scale coordinates had identical union/next AUCs
+and did not establish the required composition witness. No estimator setting,
+metric threshold, seed, row count or evaluation target is changed by this control.
+This is an intentionally
 constructed design counterexample, not an estimate of real source frequencies.
 Neither seeds nor regimes are chosen by an evaluation-score search.
 

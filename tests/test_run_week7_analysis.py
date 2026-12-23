@@ -44,12 +44,14 @@ def _make_three_tier_bundle(
 
             easy = (i % 2 == 0)
             non_mono = (split == "val" and i in (2, 6))
+            # Distinct mathematical content, not just split-specific IDs/groups.
+            n = i + {"train": 0, "val": 1000, "test": 2000}[split]
             if easy:
-                q = f"Tính tổng đơn giản {i} + {i + 1} bằng bao nhiêu?"
+                q = f"Tính tổng đơn giản {n} + {n + 1} bằng bao nhiêu?"
             elif i % 4 == 1:
-                q = f"Giải phương trình bậc nhất {i + 2}x + 3 = {i + 7}"
+                q = f"Giải phương trình bậc nhất {n + 2}x + 3 = {n + 7}"
             else:
-                q = f"Chứng minh tích phân phức tạp \\int_0^1 x^{i + 2} dx"
+                q = f"Chứng minh tích phân phức tạp \\int_0^1 x^{n + 2} dx"
 
             dataset_rows.append({
                 "id": rid,
@@ -128,14 +130,15 @@ def _make_cascade_bundle(
             rid = f"{split}-{i:03d}"
             gid = f"g-{split}-{i}"
             lbl = i % 4
+            n = i + {"train": 0, "val": 1000, "test": 2000}[split]
             if lbl == 0:
-                q = f"Tính nhẩm nhanh {i} + {i + 2}"
+                q = f"Tính nhẩm nhanh {n} + {n + 2}"
             elif lbl == 1:
-                q = f"Giải phương trình bậc nhất {i + 1}x + 4 = 10"
+                q = f"Giải phương trình bậc nhất {n + 1}x + 4 = 10"
             elif lbl == 2:
-                q = f"Tính tích phân \\int_0^1 x^{i + 2} dx"
+                q = f"Tính tích phân \\int_0^1 x^{n + 2} dx"
             else:
-                q = f"Chứng minh bất đẳng thức nâng cao bậc {i + 3}"
+                q = f"Chứng minh bất đẳng thức nâng cao bậc {n + 3}"
 
             dataset_rows.append({
                 "id": rid,
@@ -170,6 +173,16 @@ def _make_cascade_bundle(
     ds_path = _write_jsonl(tmp_path / "dataset.jsonl", dataset_rows)
     lbl_path = _write_jsonl(tmp_path / "labels-cascade.jsonl", label_rows)
     return ds_path, lbl_path
+
+
+@pytest.mark.parametrize("builder", [_make_three_tier_bundle, _make_cascade_bundle])
+def test_synthetic_bundle_questions_are_disjoint_across_splits(tmp_path, builder):
+    dataset, _ = builder(tmp_path)
+    frame = pd.read_json(dataset, lines=True)
+    questions = {split: set(rows.question) for split, rows in frame.groupby("split")}
+    assert set(questions) == {"train", "val", "test"}
+    for left, right in (("train", "val"), ("train", "test"), ("val", "test")):
+        assert questions[left].isdisjoint(questions[right])
 
 
 def test_source_identity_survives_week7_csv_export(tmp_path, monkeypatch):

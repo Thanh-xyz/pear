@@ -151,7 +151,7 @@ def test_failure_on_retry_does_not_reuse_previous_solution(step):
 
 
 @pytest.mark.parametrize("step", ["solve", "verify", "tutor"])
-@pytest.mark.parametrize("cost", [None, 0.12])
+@pytest.mark.parametrize("cost", [None, 0.0, 0.12])
 def test_llm_response_missing_usage_does_not_report_default_zero_tokens(step, cost):
     responses = [reply(ANALYSIS)]
     if step != "solve":
@@ -168,12 +168,12 @@ def test_llm_response_missing_usage_does_not_report_default_zero_tokens(step, co
     assert failed.step == step and failed.error == "failed"
     assert failed.input_tokens is failed.output_tokens is failed.thinking_tokens is None
     assert result.input_tokens is result.output_tokens is result.thinking_tokens is None
-    assert failed.cost_usd == cost and failed.latency_s == 1.25
+    # AP393: usage_missing overrides even an explicit cost, since it cannot
+    # establish the complete spend. Known latency and prior traces survive.
+    assert failed.cost_usd is None
+    assert failed.latency_s == 1.25
     assert result.latency_s == 0.5 * (len(responses) - 1) + 1.25
-    if cost is None:
-        assert result.cost_usd is None
-    else:
-        assert result.cost_usd == pytest.approx(0.02 * (len(responses) - 1) + cost)
+    assert result.cost_usd is None
     for trace in result.traces[:-1]:
         assert (trace.input_tokens, trace.output_tokens, trace.thinking_tokens) == (7, 3, 1)
         assert trace.cost_usd == 0.02 and trace.latency_s == 0.5

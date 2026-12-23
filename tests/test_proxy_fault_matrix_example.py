@@ -1,4 +1,4 @@
-"""Characterization tests: passing does not resolve reported production findings."""
+"""Offline regression tests for sanitized dependency failure rejection."""
 import asyncio
 from pathlib import Path
 import runpy
@@ -44,29 +44,30 @@ def test_matrix_existing_contract_and_post_fault_health():
 
 
 @pytest.mark.parametrize("case", ["generation_error", "generation_missing_content"])
-def test_reproducer_dependency_failure_is_not_safety_signoff(case):
+def test_dependency_failure_is_rejected_without_disclosure(case):
     with offline_guard():
         row = asyncio.run(run_case(case))
-    assert row["status"] == 200
-    assert row["has_completion"]
+    assert row["status"] == 502
+    assert row["envelope"] == "error"
+    assert not row["has_completion"]
     assert row["stats_delta"] == {"total_requests": 1, "cache_hits": 0,
                                   "unknown_cost_requests": 1}
-    assert "dependency_failure_is_success_completion" in row["violations"]
-    assert row["unresolved"]
-    assert row["private_marker_present"] is (case == "generation_error")
-    assert row["completion_nonempty"] is (case == "generation_error")
+    assert not row["violations"]
+    assert not row["unresolved"]
+    assert not row["private_marker_present"]
+    assert not row["completion_nonempty"]
 
 
 def test_pipeline_exception_is_not_completion_and_is_sanitized():
     with offline_guard():
         row = asyncio.run(run_case("pipeline_exception"))
-    assert row["status"] == 500
-    assert row["envelope"] == "plain_text"
+    assert row["status"] == 502
+    assert row["envelope"] == "error"
     assert not row["has_completion"]
     assert not row["private_marker_present"]
     assert not row["violations"]
     assert row["stats_delta"]["total_requests"] == 0
-    assert row["unresolved"]
+    assert not row["unresolved"]
 
 
 def test_guard_rejects_network_dns_and_default_factory():

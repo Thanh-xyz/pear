@@ -187,8 +187,12 @@ def _reconcile(capture):
     bottom = [0.] * 4
     assert len(left['heights']) == len(components)
     for i, component in enumerate(components):
-        assert left['heights'][i] == pytest.approx(ordered[component].tolist())
-        assert left['bottoms'][i] == pytest.approx(bottom)
+        heights = ordered[component].tolist()
+        assert left['heights'][i] == pytest.approx(heights)
+        # Pandas stacks strictly positive values on the positive cumulative
+        # total, but puts zero-height bars on its (here empty) negative stack.
+        expected_bottom = [b if h > 0 else 0. for b, h in zip(bottom, heights)]
+        assert left['bottoms'][i] == pytest.approx(expected_bottom)
         bottom = [b + h for b, h in zip(bottom, left['heights'][i])]
     assert bottom == [525, 851, 2100, 1001]
     assert len(right['heights']) == 2
@@ -205,12 +209,19 @@ def test_clean_kernel_display_reconciliation(captured):
     _reconcile(captured)
 
 
-@pytest.mark.parametrize('mutation', ['event_duration', 'duration_units'])
+@pytest.mark.parametrize('mutation', [
+    'event_duration', 'duration_units', 'zero_bar_baseline', 'positive_bar_baseline',
+])
 def test_negative_controls_reject_duration_or_unit_drift(captured, mutation):
     changed = copy.deepcopy(captured)
     if mutation == 'event_duration':
         changed['result']['paired'][0]['on']['event_ledger'][0]['assumed_exclusive_ms'] += 1
-    else:
+    elif mutation == 'duration_units':
         changed['tables']['durations']['columns'][1] = 'assumed_exclusive_seconds_per_event'
+    else:
+        # The put component has empty off bars and positive on bars. Reject
+        # baseline drift in both cases rather than skipping empty rectangles.
+        position = 0 if mutation == 'zero_bar_baseline' else 1
+        changed['plots'][0][0]['bottoms'][4][position] += 1
     with pytest.raises(AssertionError):
         _reconcile(changed)

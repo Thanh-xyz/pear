@@ -81,7 +81,15 @@ for name, v in cached['ablation'].variants.items():
     else:
         np.testing.assert_array_equal(X, v.eval_features)
 assert by_source.n_eval.tolist() == [4] * 6
-assert by_source.changed_predictions.tolist() == [0, 0, 0, 0, 4, 4]
+# groupby sorts variant labels by default, not by the ablation insertion order.
+# Check every source transition by its identity rather than its display position.
+assert not by_source.duplicated(['variant', 'source_before', 'source_after']).any()
+assert by_source.set_index(['variant', 'source_before', 'source_after']).changed_predictions.to_dict() == {
+    (name, f'toy_source_{source}', f'toy_source_{1 - source}'):
+        (4 if name == 'embedding_manual_source' else 0)
+    for name in cached['ablation'].variants
+    for source in (0, 1)
+}
 assert by_source.n_eval.sum() == 24
 assert sample.review_status.eq('not_reviewed').all() and len(sample) == 8
 _before = paired.copy(deep=True)

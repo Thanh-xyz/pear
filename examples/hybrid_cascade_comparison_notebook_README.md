@@ -2,9 +2,11 @@
 
 [Notebook](../notebooks/hybrid_cascade_comparison_offline.ipynb) gọi đúng một lần
 `run_example()` và `comparison_tables(payload)` của
-[AP147](hybrid_cascade_comparison_README.md). Module
-[`hybrid_cascade_comparison_view.py`](../notebooks/hybrid_cascade_comparison_view.py)
-chỉ tạo view, đối soát bằng helper harness và vẽ; không triển khai lại router,
+[AP147](hybrid_cascade_comparison_README.md). Các hàm presentation
+`build_views`, `filter_cached`, `draw_charts` nằm trực tiếp trong cell thiết lập
+của notebook (sửa AP7013 theo kết luận FIX AP291); không còn import helper
+`notebooks/hybrid_cascade_comparison_view.py` ngoài hợp đồng AP291 cũ.
+Chúng chỉ tạo view, đối soát bằng helper harness và vẽ; không triển khai lại router,
 quy tắc chấp nhận, gold hay threshold. Năm ID cố định không dùng RNG (seed null),
 hash fixture và từng scenario hiển thị cùng branch của cả hai policy.
 

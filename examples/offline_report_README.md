@@ -44,3 +44,11 @@ nhãn synthetic/diagnostic từ bản nháp.
   số liệu mới, không xác minh nguồn trích dẫn, metric hoặc nội dung báo cáo.
 - Cần người rà trực quan bảng rộng, ngắt trang, hình, công thức và trích dẫn;
   PDF và số trang/mục lục PDF vẫn chưa thực hiện. Không coi test pass là đã rà mắt.
+
+## Đính chính kiểm chứng AP385
+
+Bộ `tests/test_offline_report_image_budget.py` có **21 trường hợp**, không phải
+23 như prose trong report AP385 ban đầu. Tổng ba bộ kiểm renderer/budget/provenance
+là **75 passed**; đây là kiểm thử offline, không phải nghiệm thu PDF.
+Đối chiếu phạm vi và attribution xem
+[đính chính AP6003](../data/processed/autopilot/20261222-sol2/artifacts/AP6003/report.md).

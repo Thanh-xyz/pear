@@ -170,7 +170,7 @@ def test_figure_object_heights_and_labels_match_displayed_table(notebooks, versi
         assert ax.get_xlabel() and "unitless" in ax.get_ylabel()
         assert [t.get_text() for t in ax.get_xticklabels()] == list(rows.index)
         assert [t.get_text() for t in ax.get_legend().texts] == [
-            *TIERS, "illustrative threshold = 0.8"]
+            "illustrative threshold = 0.8", *TIERS]
         for container, tier in zip(ax.containers, TIERS):
             assert container.get_label() == tier
             np.testing.assert_allclose([p.get_height() for p in container],
@@ -189,7 +189,7 @@ def test_actual_kernel_figure_matches_its_displayed_table(notebooks):
     figure = payloads[0]
     assert figure["bar_count"] == 9
     assert figure["labels"] == list(TIERS)
-    assert figure["legend"] == [*TIERS, "illustrative threshold = 0.8"]
+    assert figure["legend"] == ["illustrative threshold = 0.8", *TIERS]
     assert figure["ticks"] == list(rows.index)
     assert figure["threshold"] == [.8, .8]
     assert np.shape(figure["heights"]) == (3, 3)

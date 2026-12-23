@@ -28,9 +28,20 @@ This is distinct from notebook 95 / AP095 Analyze on/off ablation and AP470
 repeated Verify acceptance risk: here the question is separation of structural,
 semantic-design and acceptance gates, not comparative model performance.
 
-Artifacts: `data/processed/autopilot/20261222-sol2/artifacts/AP491/` contains
+Artifacts default to `data/processed/audits/AP7026/chain_analysis_schema_control/`:
 fixture, full synthetic call/trace replay, gate table and stopping-gate figure.
-Notebook tests launch a fresh kernel, compare saved outputs and check trace parity.
+Set `AP491_OUTPUT_DIR` to an explicit writable directory to isolate each replay;
+relative paths resolve from the kernel working directory. The historical AP491
+artifact directory is no longer written by default. Notebook tests redirect output
+to pytest's temporary directory, launch a fresh kernel, compare saved outputs,
+check artifact contents and check trace parity. AP7026 records a separate current
+hash manifest without rewriting the historical AP491 report/manifest.
+
+```bash
+AP491_OUTPUT_DIR="$PWD/data/processed/audits/AP7026/chain_analysis_schema_control" \
+  .venv/bin/python -m jupyter nbconvert --to notebook --execute --inplace \
+  --ExecutePreprocessor.timeout=120 notebooks/chain_analysis_schema_control_offline.ipynb
+```
 
 ```bash
 .venv/bin/python -m pytest tests/test_chain_analysis_schema_control_notebook.py tests/test_chain_analyze_contract.py

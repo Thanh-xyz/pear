@@ -20,7 +20,9 @@ chia sẻ giữa 4 noise levels. Mỗi level tự tính 96 quyết định và 2
 sigmoid vô hướng; eligibility xét dấu logits độc lập với router. Đối soát HTML
 thực display: summary, mẫu số, toàn bộ transitions, selected summary/transitions,
 12 hàng mẫu (kể cả phần hiển thị của danh sách xác suất; pandas mặc định cắt
-chuỗi dài ở 50 ký tự nên không chứng nhận phần bị ẩn). Bảng chi tiết toàn bộ 384 hàng không được
+chuỗi dài trong cột rộng 50 ký tự, gồm một khoảng trắng căn lề bị HTML loại bỏ:
+phần còn hiển thị là 46 ký tự danh sách và `...`, tổng 49 ký tự;
+không chứng nhận phần bị ẩn). Bảng chi tiết toàn bộ 384 hàng không được
 notebook hiển thị: oracle dùng chúng để tính tổng hợp, không giả vờ đã kiểm HTML
 cho những hàng không hiển thị. Kiểm 2 panel qua artists capture ngay `display(fig)`,
 không lấy namespace hoặc marker PASS làm expected. HTML chấp nhận làm tròn pandas;

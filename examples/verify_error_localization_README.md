@@ -14,6 +14,20 @@ chứng nhận chất lượng Verify, không có API, nhãn thật hay sửa h�
   unknown là `null`; bảng pandas dùng missing/NaN, không fill thành 0. Biểu đồ
   chỉ vẽ hai verifier có annotation, ghi rõ mẫu số và lý do bỏ unannotated.
 
+### Phạm vi bàn giao AP7033 và QA ảnh
+
+README này được kiểm và cập nhật trong write_scope tường minh của AP7033.
+Đây là bàn giao bổ sung cho thay đổi README đã bị gate AP579 chặn; không miễn
+hoặc viết lại kết quả scope lịch sử của AP579, cũng không quy thay đổi cho task khác.
+Chi tiết đối chiếu và lệnh kiểm nằm trong
+[report AP7033](../data/processed/autopilot/20261222-sol2/artifacts/AP7033/report.md).
+
+AP6057 phát hiện nhãn trục Y dài bị cắt ở mép ảnh cũ. AP7033 tăng canvas từ
+8×4 lên 10×6 inch, giữ nguyên nhãn/mẫu số và thêm regression kiểm bounding box
+của trục, title, legend trong canvas thực. Output được lưu bằng nbconvert Run All
+từ kernel sạch, không sửa tay; PNG nhúng được trích riêng để QA trực tiếp.
+Kết quả và giới hạn QA ghi trong report AP7033; không thay annotation `not_reviewed`.
+
 Fixture có ID chuỗi, câu hỏi, danh sách bước đánh số từ 1, tập bước sai khai báo
 sẵn; bao gồm đúng hoàn toàn, sai đầu, sai giữa, sai nhiều bước. Quy ước đánh dấu
 mọi phát biểu sai, kể cả hệ quả sai; không chỉ đánh dấu nguyên nhân đầu tiên.

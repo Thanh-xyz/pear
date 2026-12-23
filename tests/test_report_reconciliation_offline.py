@@ -33,6 +33,8 @@ def test_walkthrough_pass_negative_control_and_pending(tmp_path):
         assert text.count(example.PENDING) == 3
         assert "75.00%" in text
         assert "76.00%" not in text
+        assert "3.000s" in text
+        assert "3.000 s" not in text
     telemetry = json.loads((root / "report/results/telemetry.json").read_text())
     assert all(value is None for value in telemetry["heldout"].values())
     assert run_report_check(root)["overall_status"] == "PASS"
@@ -41,7 +43,7 @@ def test_walkthrough_pass_negative_control_and_pending(tmp_path):
 
 @pytest.mark.parametrize("report", example.REPORTS)
 @pytest.mark.parametrize("before,after", [
-    ("75.00%", "76.00%"), ("0.1000", "0.2000"), ("3.000 s", "4.000 s"),
+    ("75.00%", "76.00%"), ("0.1000", "0.2000"), ("3.000s", "4.000s"),
 ])
 def test_each_metric_is_reconciled_in_each_document(tmp_path, report, before, after):
     root = example.create_example(tmp_path / "scratch")

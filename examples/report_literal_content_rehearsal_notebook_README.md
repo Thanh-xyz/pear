@@ -6,6 +6,18 @@ gọi CLI renderer thật trên file synthetic trong thư mục tạm tự xoá;
 cáo thật, prompt/trace người dùng, không gọi API, mở browser hay tải tài nguyên.
 Oracle và ngữ cảnh được tái sử dụng từ suite content safety, không chép quy tắc.
 
+## Phạm vi helper và bàn giao AP6084
+
+Notebook và regression cùng phụ thuộc vào
+`notebooks/report_literal_content_rehearsal_view.py`; đây là helper của AP707,
+không phải thay đổi của task chạy song song. Brief AP6084 cấp tiền tố
+`notebooks/`, bao gồm helper này. Khi coordinator đối soát queue/gate AP707,
+cần liệt kê chính xác helper trên trong write_scope; tài liệu này không thay
+đổi hay bỏ qua gate lịch sử. Các helper `cache_upsert_snapshot_view.py` (AP706)
+và `chain_response_failure_matrix_view.py` (liên hệ AP704) không thuộc bản sửa
+AP6084; không xoá hoặc sửa chúng để làm sạch shared working tree. Bằng chứng
+kiểm lại và hash nằm trong artifact AP6084 của run `20261222-sol2`.
+
 ## Bằng chứng và cách chạy
 
 ```bash

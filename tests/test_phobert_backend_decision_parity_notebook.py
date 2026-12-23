@@ -82,5 +82,15 @@ def test_notebook_and_readme_contract():
     assert "run_demo()" in code and "select_rows" in code
     assert "sigmoid" not in code and "exp(" not in code
     readme = (ROOT / "examples/phobert_backend_decision_parity_README.md").read_text()
-    assert readme.index("-m pytest") < readme.index("nbconvert")
+    # Match executable lines, not the earlier jupyter/nbconvert prerequisite.
+    commands = readme.splitlines()
+    pytest_command = (
+        ".venv/bin/python -m pytest "
+        "tests/test_phobert_backend_decision_parity_notebook.py"
+    )
+    nbconvert_command = (
+        ".venv/bin/jupyter nbconvert --to notebook --execute --inplace "
+        "notebooks/phobert_backend_decision_parity_offline.ipynb"
+    )
+    assert commands.index(pytest_command) < commands.index(nbconvert_command)
     assert "synthetic" in readme and "checkpoint" in readme

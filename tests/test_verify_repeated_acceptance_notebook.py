@@ -104,6 +104,9 @@ def _execute_notebook(tmp_path, mutation=None):
     setup = f'''
 import sys, socket, json, io
 from pathlib import Path
+# Select notebook rendering explicitly before any pyplot import; headless
+# kernels may otherwise inherit a non-inline backend and emit no PNG MIME.
+get_ipython().run_line_magic('matplotlib', 'inline')
 sys.path.insert(0, {str(ROOT)!r})
 import src.chains.chain as chain
 def denied(*args, **kwargs):

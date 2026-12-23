@@ -11,10 +11,26 @@ from typing import Any, Literal
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, StrictBool
 
 _TIERS = ("local", "flash", "pro")
 _MODELS = ("auto", *_TIERS)
+
+
+class PipelineFailure(Exception):
+    """A dependency failed; its private payload must not become a completion."""
+
+
+def _reject_failed_result(res: Any) -> None:
+    if not isinstance(res, dict):
+        raise PipelineFailure
+    answer = res.get("answer")
+    error = res.get("error")
+    if (error is not None and not (type(error) is str and error == "")) or (
+        not isinstance(answer, str) or not answer.strip()
+    ):
+        raise PipelineFailure
 
 
 class ChatMessage(BaseModel):
@@ -94,6 +110,7 @@ def _completion_measurement(value: Any) -> int | float | None:
 
 
 def _completion(req: ChatCompletionRequest, res: dict[str, Any]) -> dict[str, Any]:
+    _reject_failed_result(res)
     cached = res.get("cached", False)
     # Cache telemetry is a boolean contract, not Python truthiness. Reject
     # malformed pipeline output before building or exposing the completion.
@@ -171,6 +188,13 @@ def create_app(
 
     app = FastAPI(lifespan=lifespan)
 
+    @app.exception_handler(PipelineFailure)
+    async def pipeline_failure_handler(request: Any, exc: PipelineFailure) -> JSONResponse:
+        return JSONResponse(status_code=502, content={"error": {
+            "message": "The answer dependency failed to produce a valid response.",
+            "type": "upstream_error", "param": None, "code": "pipeline_failed",
+        }})
+
     def resolve_store() -> Any | None:
         return store if store is not None else getattr(pipeline, "store", None)
 
@@ -242,7 +266,11 @@ def create_app(
             raise HTTPException(status_code=400, detail="mode must be full or hint")
         question = _last_user_question(req.messages)
         force_tier = None if req.model == "auto" else req.model
-        res = get_pipeline().answer(question, mode=req.mode, force_tier=force_tier)
+        try:
+            res = get_pipeline().answer(question, mode=req.mode, force_tier=force_tier)
+        except Exception:
+            # Do not serialize exception messages, provider text or private trace.
+            raise PipelineFailure from None
         return _completion(req, res)
 
     return app

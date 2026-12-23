@@ -64,7 +64,7 @@ def render_documents(root: Path) -> None:
         "| Scope | n | Accuracy (%) | Total cost (USD) | Mean latency (s) |\n"
         "|---|---:|---:|---:|---:|\n"
         f"| synthetic-only | {int(row['n'])} | {row['accuracy'] * 100:.2f}% | "
-        f"{row['cost_usd']:.4f} | {telemetry['latency_mean_s']:.3f} s |\n"
+        f"{row['cost_usd']:.4f} | {telemetry['latency_mean_s']:.3f}s |\n"
         f"| held-out (not measured) | unknown | {PENDING} | {PENDING} | {PENDING} |\n"
     )
     rules = []

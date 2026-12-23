@@ -16,7 +16,10 @@ Run All works from the repository or notebook directory, offline. Outputs includ
 panel SHA-256 for every fit, 24 source coverage records, and a four-axis chart
 showing train rows and groups with explicit zero bars/labels for absent sources.
 Budget denominators are available groups per branch; synthetic source accuracy
-uses that source's 15 evaluation rows (45 overall), not train counts.
+uses that source's actual evaluation rows (source A: 12, B: 15, C: 18;
+45 overall), not train counts. A real PNG of the four-axis chart is saved
+alongside the tables; tests require it and check plotted counts/zero labels,
+axis units, budget ticks and source legends against the shared result.
 
 Source discovery exposes 1/1/2/3 sources at 10/25/50/100% groups; same-source
 growth keeps source A. Evaluation IDs/content stay fixed in both branches.

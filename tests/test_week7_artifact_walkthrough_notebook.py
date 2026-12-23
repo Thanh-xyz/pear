@@ -52,8 +52,16 @@ for name in ('create_connection', 'getaddrinfo', 'gethostbyname'):
 ''')
     nb.cells.insert(0, guard)
     setup = next(c for c in nb.cells if c.cell_type == 'code' and 'new_report_run' in c.source)
+    # Imports/kernel cwd use the repo, but generated artifacts and their display
+    # paths belong to the same isolated test workspace (outside the repo).
+    for snippet in ('root=ROOT)', 'OUT = collect(run.artifact_dir)', 'OUT.relative_to(ROOT)'):
+        assert snippet in setup.source
+    workspace = f'Path({str(tmp_path)!r})'
+    setup.source = setup.source.replace('root=ROOT)', f'root={workspace})')
     setup.source = setup.source.replace('OUT = collect(run.artifact_dir)',
-                                        f'OUT = collect(Path({str(tmp_path)!r}))')
+                                        f'OUT = collect({workspace})')
+    setup.source = setup.source.replace('OUT.relative_to(ROOT)',
+                                        f'OUT.relative_to({workspace})')
     nb.cells.append(nbformat.v4.new_code_cell('''
 import pandas as pd
 pd.testing.assert_frame_equal(confusion_matrix, pd.read_csv(OUT / 'confusion_matrix.csv', index_col=0))

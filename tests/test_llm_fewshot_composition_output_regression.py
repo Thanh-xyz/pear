@@ -2,6 +2,7 @@
 from copy import deepcopy
 from hashlib import sha256
 from html.parser import HTMLParser
+import ast
 import json
 from pathlib import Path
 
@@ -11,7 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = ROOT / 'notebooks/llm_fewshot_composition_offline.ipynb'
-ARTIFACT = ROOT / 'data/processed/autopilot/20261222-sol2/artifacts/AP641'
+ARTIFACT = ROOT / 'data/processed/autopilot/20261222-sol2/artifacts/AP6068'
 ARMS = {'balanced_222': (1, 2, 3, 4, 5, 6), 'easy_heavy_411': (1, 2, 3, 7, 5, 8)}
 RATINGS = (1, 2, 3, 3, 4, 5, 1, 2)
 NAMES = ('within', 'cross', 'broken', 'client', 'recovered', 'stable')
@@ -144,30 +145,40 @@ def _check_artists(figures):
 
 GUARD = '''
 import builtins, socket, json
+_ap641_originals = []
+def _ap641_patch(obj, name, replacement):
+    _ap641_originals.append((obj, name, getattr(obj, name)))
+    setattr(obj, name, replacement)
+def _ap641_restore():
+    for obj, name, original in reversed(_ap641_originals):
+        setattr(obj, name, original)
+    _ap641_originals.clear()
 def _ap641_block(*args, **kwargs):
     raise AssertionError('AP641 forbids network/DNS/live backends')
 for _name in ('connect', 'connect_ex', 'sendto', 'sendmsg'):
     if hasattr(socket.socket, _name):
-        setattr(socket.socket, _name, _ap641_block)
+        _ap641_patch(socket.socket, _name, _ap641_block)
 for _name in ('create_connection', 'getaddrinfo', 'gethostbyname', 'gethostbyname_ex', 'gethostbyaddr'):
-    setattr(socket, _name, _ap641_block)
+    _ap641_patch(socket, _name, _ap641_block)
 _ap641_import = builtins.__import__
-def _ap641_offline(name, *args, **kwargs):
+def _ap641_offline(name, *args, _original_import=_ap641_import, _block=_ap641_block, **kwargs):
     if name.split('.')[0] in {'openai', 'anthropic', 'requests', 'httpx', 'urllib3', 'transformers', 'huggingface_hub'}:
-        _ap641_block()
-    return _ap641_import(name, *args, **kwargs)
-builtins.__import__ = _ap641_offline
+        _block()
+    return _original_import(name, *args, **kwargs)
+_ap641_patch(builtins, '__import__', _ap641_offline)
 from src.routers import llm_router as _ap641_router
-_ap641_router._default_client_factory = _ap641_block
+_ap641_patch(_ap641_router, '_default_client_factory', _ap641_block)
 import IPython.display as _ap641_display
 _ap641_htmls = []
 _ap641_original_display = _ap641_display.display
 def _ap641_capture_display(*objects, **kwargs):
     for obj in objects:
         if hasattr(obj, '_repr_html_'):
-            _ap641_htmls.append(obj._repr_html_())
+            html = obj._repr_html_()
+            if html is not None:
+                _ap641_htmls.append(html)
     return _ap641_original_display(*objects, **kwargs)
-_ap641_display.display = _ap641_capture_display
+_ap641_patch(_ap641_display, 'display', _ap641_capture_display)
 import matplotlib.pyplot as _ap641_plt
 _ap641_figures = []
 _ap641_show = _ap641_plt.show
@@ -181,8 +192,55 @@ def _ap641_capture_show(*args, **kwargs):
             texts=[[t.get_text(), list(t.get_position())] for t in a.texts])
             for a in _ap641_plt.figure(number).axes])
     return _ap641_show(*args, **kwargs)
-_ap641_plt.show = _ap641_capture_show
+_ap641_patch(_ap641_plt, 'show', _ap641_capture_show)
 '''
+
+# Kernel shutdown clears the interactive namespace while background threads may
+# still import. Keep hooks' globals in a private namespace, and restore every
+# patched entry point before normal kernel teardown.
+GUARD = "_ap641_state = {}\nexec(" + repr(GUARD) + ", _ap641_state)"
+
+
+def _guard_function(name, namespace):
+    """Exercise the actual injected hook without patching the pytest process."""
+    source = ast.literal_eval(ast.parse(GUARD).body[1].value.args[0])
+    node = next(node for node in ast.parse(source).body
+                if isinstance(node, ast.FunctionDef) and node.name == name)
+    exec(compile(ast.Module(body=[node], type_ignores=[]), '<AP641 hook>', 'exec'), namespace)
+    return namespace[name]
+
+
+def test_capture_ignores_none_html_but_preserves_display():
+    class Representation:
+        def __init__(self, html):
+            self.html = html
+
+        def _repr_html_(self):
+            return self.html
+
+    calls, htmls = [], []
+    def display(*objects, **kwargs):
+        calls.append((objects, kwargs))
+        return 'display-result'
+
+    capture = _guard_function('_ap641_capture_display', {
+        '_ap641_htmls': htmls, '_ap641_original_display': display})
+    objects = (Representation(None), Representation('<table></table>'), object())
+    assert capture(*objects, metadata={'test': True}) == 'display-result'
+    assert htmls == ['<table></table>']
+    assert calls == [(objects, {'metadata': {'test': True}})]
+
+
+def test_import_guard_survives_namespace_clear():
+    def block(*args, **kwargs):
+        raise AssertionError('AP641 forbids network/DNS/live backends')
+
+    namespace = {'_ap641_import': __import__, '_ap641_block': block}
+    offline = _guard_function('_ap641_offline', namespace)
+    namespace.clear()  # Simulate shutdown while a thread retains the hook.
+    assert offline('json') is json
+    with pytest.raises(AssertionError, match='AP641 forbids'):
+        offline('httpx')
 
 
 @pytest.fixture(scope='module')
@@ -194,8 +252,13 @@ def presentation():
             cell.outputs, cell.execution_count = [], None
     nb.cells.insert(0, nbformat.v4.new_code_cell(GUARD))
     nb.cells.append(nbformat.v4.new_code_cell(
-        "print('AP641_CAPTURE=' + json.dumps(dict(html=_ap641_htmls, figures=_ap641_figures, "
-        "ledger=result['ledger'], observations=result['observations']), default=float))"))
+        "try:\n"
+        "    print('AP641_CAPTURE=' + _ap641_state['json'].dumps(dict("
+        "html=_ap641_state['_ap641_htmls'], figures=_ap641_state['_ap641_figures'], "
+        "ledger=result['ledger'], observations=result['observations']), default=float))\n"
+        "finally:\n"
+        "    _ap641_state['_ap641_restore']()\n"
+        "assert not _ap641_state['_ap641_originals']"))
     try:
         NotebookClient(nb, timeout=120, kernel_name='python3', resources={
             'metadata': {'path': str(ROOT)}}).execute()

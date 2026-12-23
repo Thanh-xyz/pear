@@ -117,15 +117,28 @@ def _check_records(actual, expected):
                 assert float(row[key]) == pytest.approx(value, abs=5.1e-7, rel=5.1e-6)
             elif isinstance(value, list):
                 if row[key].endswith('...'):
-                    # Default pandas max_colwidth truncates object-valued lists.
-                    # Check every visible byte; do not invent hidden values.
-                    assert len(row[key]) == 50
-                    assert row[key] == str(value)[:47] + '...'
+                        # pandas reserves one leading alignment space inside the
+                        # default 50-character column width. HTML strips it, so
+                        # 46 list characters + the ellipsis remain visible.
+                        # Check every visible byte; do not invent hidden values.
+                        assert len(row[key]) == 49
+                        assert row[key] == str(value)[:46] + '...'
                 else:
                     np.testing.assert_allclose(ast.literal_eval(row[key]), value,
                                                rtol=5.1e-6, atol=5.1e-7)
             else:
                 assert row[key] == value
+
+
+def test_truncated_list_checks_exact_visible_prefix():
+    value = [0.9820137900379085, 0.017986209962091555, 0.017986209962091555]
+    visible = '[0.9820137900379085, 0.017986209962091555, 0.0...'
+    _check_records([{'probabilities': visible}], [{'probabilities': value}])
+    # Neither a changed visible digit nor a different truncation boundary is OK.
+    for invalid in (visible.replace('982', '981'),
+                    str(value)[:45] + '...', str(value)[:47] + '...'):
+        with pytest.raises(AssertionError):
+            _check_records([{'probabilities': invalid}], [{'probabilities': value}])
 
 
 def _check_html(htmls):

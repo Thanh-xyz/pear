@@ -152,4 +152,64 @@ Bỏ Dockerfile và tab "So sánh". Benchmark live chỉ chạy 3 cấu hình: l
 | AP241 | Ước lượng bất định cache theo nhóm câu hỏi gốc | done, review PASS (AP241-R1) |
 | AP243 | Regression import sạch cho proxy và demo không cần backend nặng | done, review WARN (AP243-R1) |
 | AP279 | Notebook ảnh hưởng thứ tự request tới cache và kết quả pipeline | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP297 | Đo precision cache khi tỷ lệ paraphrase triển khai khác bộ kiểm | done, review PASS (AP297-R1) |
+| AP309 | Notebook tách latency thành công khỏi thời gian chờ timeout | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP314 | Đối soát lợi ích cache sau khi tính overhead encoder và lookup | done, review PASS (AP314-R1) |
+| AP317 | Đối soát cache stampede khi nhiều request trùng cùng miss | done, review PASS (AP317-R1) |
+| AP329 | Minh họa CI suy biến khi benchmark chỉ có một nhóm độc lập | done, review PASS (AP329-R1) |
+| AP330 | Đối soát p95 proxy khi gộp các batch kích thước lệch | done, review PASS (AP330-R1) |
+| AP340 | Đối chứng CI ghép nhóm khi một nhóm chiếm phần lớn số dòng | done, review PASS (AP340-R1) |
+| AP342 | Chặn tùy chọn OpenAI ngoài hợp đồng thay vì âm thầm bỏ qua | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP352 | Regression không cache phản hồi trực tiếp có lỗi nhưng còn text | done, review PASS (AP352-R1) |
+| AP357 | Từ chối trường message OpenAI chưa hỗ trợ trước khi proxy dispatch | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP363 | Notebook đối soát capacity cache bằng reuse distance và lịch FIFO–LRU | done, review PASS (AP363-R1) |
+| AP373 | Fault injection rollback SQLite khi ghi telemetry proxy thất bại | done, review PASS (AP373-R1) |
+| AP376 | Chặn verdict cascade không phải bool tại pipeline trước khi chấp nhận lời giải | done, review PASS (AP376-R1) |
+| AP381 | Giữ HTTP hint hoạt động khi metadata chứa số nguyên vượt miền float | done, review PASS (AP381-R1) |
+| AP382 | Công bố mẫu số latency hợp lệ trong thống kê proxy | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP395 | Notebook bootstrap khi nhiều ID nhưng nhóm độc lập tập trung | done, review PASS (AP395-R1) |
+| AP401 | Xác thực vai trò message HTTP trước khi tìm lượt user cuối | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP408 | Notebook đối soát cache stampede bằng lịch cold-miss có kiểm soát | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP415 | Notebook đối soát p50 p95 gộp từ dữ liệu request | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP431 | Giữ telemetry x_router hợp lệ JSON tại biên completion HTTP | done, review PASS (AP431-R1) |
+| AP437 | Chuẩn hóa lỗi giải mã JSON HTTP tại client demo mà không lộ nội dung response | done, review PASS (AP437-R1) |
+| AP452 | Preflight telemetry do router trả về trước khi proxy gọi tầng giải | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP454 | Xác thực tier mode và cached tại envelope client demo | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP460 | Chuẩn hóa token usage của client demo trước khi hiển thị | done, review PASS (AP460-R1) |
+| AP464 | Không công bố lượt hint rỗng hoặc phi văn bản như thành công tại proxy | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP468 | Không hiển thị message sai vai trò như đáp án assistant trong demo | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP479 | Preflight kiểu mode và force_tier trước cache của ProxyPipeline | done, review PASS (AP479-R1) |
+| AP480 | Giữ nested response error qua adapter proxy khi usage chưa biết | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP487 | Không ép truthiness trường cached tại envelope HTTP của proxy | done, review PASS (AP487-R1) |
+| AP490 | Notebook ma trận lỗi HTTP proxy và ranh giới bảo mật nội dung | done, review PASS (AP490-R1) |
+| AP502 | Xác thực timeout và transport của client demo trước mọi request | done, review PASS (AP502-R1) |
+| AP507 | Đối soát lợi ích cache khi câu hỏi có chi phí giải rất khác nhau | done, review WARN (AP507-R1) |
+| AP512 | Preflight kiểu mode và model đầu vào client demo trước transport | done, review PASS (AP512-R1) |
+| AP521 | Preflight cấu hình constructor proxy trước tải router và tạo cache | done, review PASS (AP521-R1) |
+| AP535 | Đối soát số lỗi gốc và số lượt bị ảnh hưởng khi cache phát lại đáp án sai | done, review PASS (AP535-R1) |
+| AP545 | Preflight trường văn bản telemetry SQLite trước INSERT | done, review PASS (AP545-R1) |
+| AP550 | Preflight base_url của client demo mà không tạo request | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP556 | Chặn cột DataFrame trùng trước khi bootstrap cache và benchmark | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP558 | Notebook giải thích CI cache khi nhiều replicate không có mẫu số | done, review WARN (AP558-R1) |
+| AP566 | Notebook ma trận cache theo full/hint và ép tầng | done, review PASS (AP566-R1) |
+| AP584 | Regression bảng ledger cache thay cho marker tiết kiệm hard-code | done, review PASS (AP584-R1) |
+| AP596 | Regression bảng HTTP fault matrix khớp JSON detail thực hiển thị | done, review PASS (AP596-R1) |
+| AP605 | Regression HTML precision cache dưới dịch chuyển prevalence | done, review PASS (AP605-R1) |
+| AP610 | Regression bảng cache theo thứ tự đến khóa lineage và đối chứng không cache | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP624 | Regression bảng p50 p95 proxy từ request gộp thay vì trung bình batch | done, review PASS (AP624-R1) |
+| AP637 | Regression output capacity cache từ từng sự kiện FIFO và LRU | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP642 | Regression output cache stampede từ barrier tới bảng request và cost | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP650 | Regression output CI benchmark khi số ID tăng nhưng vẫn chỉ ba nhóm | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP653 | Regression bảng cache namespace từ request tới HTML hiển thị | done, review PASS (AP653-R1) |
+| AP656 | Regression bảng CI cache khi bootstrap thiếu mẫu số thực hiển thị | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP669 | Regression HTML bounds thiếu outcome khóa mẫu số scope và dấu delta | done, review PASS (AP669-R1) |
+| AP685 | Regression HTML benchmark timeout giữ riêng latency censored và completion | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP689 | Notebook hội thoại nhiều lượt qua SDK OpenAI và proxy in-process | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP690 | Notebook đối soát trạng thái cold và warm cache giữa cấu hình benchmark | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP693 | Notebook rehearsal mười câu demo đối soát cache và dữ liệu công khai | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP697 | Notebook truy nguyên telemetry proxy qua các lần đóng mở SQLite | done, review PASS (AP697-R1) |
+| AP705 | Notebook preflight OpenAI proxy chứng minh request bị bác trước mọi side effect | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP711 | Notebook đối soát rollback telemetry SQLite và lần ghi phục hồi | done, review WARN (AP711-R1) |
+| AP713 | Notebook đối soát request proxy hoàn tất đảo thứ tự với stats | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP716 | Notebook diễn tập quyền sở hữu tài nguyên giữa hai app proxy | done, review PASS (AP716-R1) |
 <!-- AUTOPILOT-STATUS:END -->

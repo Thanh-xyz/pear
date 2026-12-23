@@ -1,15 +1,65 @@
 from copy import deepcopy
 from hashlib import sha256
+from decimal import Decimal
+from html.parser import HTMLParser
 from pathlib import Path
+import re
 
 import nbformat
 from nbclient import NotebookClient
 import pytest
 
-from notebooks.cache_benchmark_isolation_view import collect, tables, verify
+from notebooks.cache_benchmark_isolation_view import collect, tables, verify, provenance
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = ROOT / 'notebooks/cache_benchmark_isolation_walkthrough_offline.ipynb'
+
+
+class TableRows(HTMLParser):
+    """Read actual HTML cells, preserving headers, row order and empty cells."""
+
+    def __init__(self, html):
+        super().__init__(convert_charrefs=True)
+        self.rows, self.row, self.cell = [], None, None
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'tr':
+            self.row = []
+        elif tag in ('td', 'th'):
+            self.cell = []
+
+    def handle_data(self, text):
+        if self.cell is not None:
+            self.cell.append(text)
+
+    def handle_endtag(self, tag):
+        if tag in ('td', 'th'):
+            self.row.append(''.join(self.cell).strip())
+            self.cell = None
+        elif tag == 'tr':
+            self.rows.append(self.row)
+            self.row = None
+
+
+def assert_html_matches(html, expected):
+    rows = TableRows(html).rows
+    assert rows[0] == [''] + list(expected.columns)
+    assert len(rows) == len(expected) + 1
+    for actual, (index, values) in zip(rows[1:], expected.iterrows()):
+        assert actual[0] == str(index)
+        assert len(actual) == len(expected.columns) + 1
+        for text, value in zip(actual[1:], values):
+            if isinstance(value, float):
+                assert Decimal(text) == Decimal(str(value))
+            else:
+                assert text == str(value)
+
+
+@pytest.fixture(scope='module')
+def expected_tables():
+    result, observations = collect()
+    return [provenance(ROOT, result), *tables(result, observations)]
 
 
 @pytest.mark.parametrize('mutation', ['labels', 'backend_calls', 'denominator'])
@@ -27,7 +77,8 @@ def test_negative_controls(mutation):
         verify(result, obs)
 
 
-def test_clean_kernel_network_denied_displays_and_provenance():
+@pytest.fixture(scope='module')
+def executed_html():
     nb = nbformat.read(NOTEBOOK, as_version=4)
     guard = nbformat.v4.new_code_cell('''import socket
 def denied(*args, **kwargs):
@@ -68,12 +119,46 @@ assert provenance_table.iloc[-1].sha256 == result['fixture_sha256']
     outputs = [o for c in executed.cells if c.cell_type == 'code' for o in c.outputs]
     html = [o.data['text/html'] for o in outputs if o.output_type == 'display_data' and 'text/html' in o.data]
     assert len(html) == 4
-    for table, columns in zip(html, [
-        ['path', 'sha256'], ['initial_cache_size', 'final_hits', 'initial_store_requests'],
-        ['phase', 'fixture_id', 'generate_calls'],
-        ['evaluation_requests', 'evaluation_hit_rate', 'all_backend_calls']]):
-        assert '<table' in table and all(column in table for column in columns)
     assert not any(o.output_type == 'error' for o in outputs)
+    return html
+
+
+def test_clean_kernel_network_denied_displays_and_provenance(executed_html, expected_tables):
+    for html, expected in zip(executed_html, expected_tables):
+        assert_html_matches(html, expected)
+
+
+def test_saved_html_matches_replay(expected_tables):
+    nb = nbformat.read(NOTEBOOK, as_version=4)
+    html = [o.data['text/html'] for c in nb.cells if c.cell_type == 'code'
+            for o in c.outputs if o.output_type == 'display_data' and 'text/html' in o.data]
+    assert len(html) == len(expected_tables) == 4
+    for rendered, expected in zip(html, expected_tables):
+        assert_html_matches(rendered, expected)
+
+
+@pytest.mark.parametrize('table_index', range(4))
+def test_every_rendered_data_cell_mutation_is_rejected(table_index, executed_html, expected_tables):
+    html, expected = executed_html[table_index], expected_tables[table_index]
+    # Mutate only output, never the replay or DataFrame: includes hashes, arm
+    # labels, counters, denominators, costs and literal unknown/None cells.
+    cells = list(re.finditer(r'<td>.*?</td>', html, flags=re.S))
+    assert len(cells) == expected.size
+    for cell in cells:
+        mutated = html[:cell.start()] + '<td>999999</td>' + html[cell.end():]
+        with pytest.raises(AssertionError):
+            assert_html_matches(mutated, expected)
+
+
+@pytest.mark.parametrize('table_index', range(4))
+def test_rendered_row_loss_and_reordering_are_rejected(table_index, executed_html, expected_tables):
+    html, expected = executed_html[table_index], expected_tables[table_index]
+    body = re.search(r'<tbody>(.*?)</tbody>', html, flags=re.S)
+    rows = re.findall(r'<tr>.*?</tr>', body[1], flags=re.S)
+    for changed in (rows[:-1], [rows[1], rows[0], *rows[2:]]):
+        mutated = html[:body.start(1)] + ''.join(changed) + html[body.end(1):]
+        with pytest.raises(AssertionError):
+            assert_html_matches(mutated, expected)
 
 
 def test_observed_counters_and_denominators():

@@ -91,10 +91,17 @@ def summarize_route_error_impact(
             buckets = {"source": _source_bucket(row.get(source_col)),
                        "label": int(label) if _valid_code(label, LABELS) else "<unknown>"}
             groups[tuple(buckets[key] for key in keys)].append(row)
-        return pd.DataFrame(
-            [{**dict(zip(keys, values)), **summarize(group)} for values, group in groups.items()],
-            columns=[*keys, *overall], dtype=object,
-        )
+        output = []
+        for values, group in groups.items():
+            identity = dict(zip(keys, values))
+            if "source" in identity:
+                # Keep the tagged key for grouping, but expose the source name
+                # separately, just like error_analysis._summaries does.
+                missing, source = identity["source"]
+                identity.update(source=source, source_is_missing=missing)
+            output.append({**identity, **summarize(group)})
+        columns = [*keys, *(["source_is_missing"] if "source" in keys else []), *overall]
+        return pd.DataFrame(output, columns=columns, dtype=object)
 
     return {"overall": overall, "by_source": table(("source",)),
             "by_label": table(("label",)), "by_source_label": table(("source", "label"))}

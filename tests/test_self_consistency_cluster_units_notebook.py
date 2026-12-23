@@ -41,7 +41,17 @@ for _address in ("127.0.0.1", "example.invalid"):
 import pandas as pd
 from IPython.core.formatters import BaseFormatter
 get_ipython().run_line_magic("matplotlib", "inline")
-_formatter = BaseFormatter()
+class _DataFrameJSONFormatter(BaseFormatter):
+    # JSON bundles contain objects, not BaseFormatter's default text strings.
+    _return_type = dict
+
+    def __call__(self, obj):
+        # Do not fall back to another object's _repr_ (notably Figure).
+        if not isinstance(obj, pd.DataFrame):
+            return None
+        return super().__call__(obj)
+
+_formatter = _DataFrameJSONFormatter()
 _formatter.for_type(pd.DataFrame, lambda frame: json.loads(
     frame.to_json(orient="split", double_precision=15)))
 get_ipython().display_formatter.formatters[

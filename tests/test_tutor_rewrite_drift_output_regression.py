@@ -189,8 +189,9 @@ def _capture(*a, **kw):
     for number in _plt.get_fignums():
         _figures.append([dict(legend=[t.get_text() for t in ax.get_legend().get_texts()],
             ticks=[float(t) for t in ax.get_xticks()], labels=[t.get_text() for t in ax.get_xticklabels()],
-            ylim=list(ax.get_ylim()), xlabel=ax.get_xlabel(), ylabel=ax.get_ylabel(),
-            bars=[[b.get_x()+b.get_width()/2, b.get_width(), b.get_height()] for b in ax.patches])
+            ylim=[float(v) for v in ax.get_ylim()], xlabel=ax.get_xlabel(), ylabel=ax.get_ylabel(),
+            bars=[[float(b.get_x()+b.get_width()/2), float(b.get_width()), float(b.get_height())]
+                  for b in ax.patches])
             for ax in _plt.figure(number).axes])
     return _show(*a, **kw)
 _plt.show = _capture

@@ -31,10 +31,17 @@ class _AP597NoBackend(importlib.abc.MetaPathFinder):
             raise RuntimeError('AP597 real backend forbidden: ' + fullname)
 sys.meta_path.insert(0, _AP597NoBackend())
 # chain_eval imports chain constants; allow that module but forbid execution.
-from src.chains.chain import ChainRunner
-for _name in ('run', 'arun'):
-    if hasattr(ChainRunner, _name):
-        setattr(ChainRunner, _name, _ap597_denied)
+# Check the real module interfaces before patching: a stale name must fail closed.
+import src.chains.chain as _ap597_chain
+for _name in ('run_chain', '_default_client_factory'):
+    assert callable(getattr(_ap597_chain, _name)), _name
+    setattr(_ap597_chain, _name, _ap597_denied)
+    try:
+        getattr(_ap597_chain, _name)()
+    except RuntimeError as exc:
+        assert str(exc) == 'AP597 offline guard'
+    else:
+        raise AssertionError('missing chain guard: ' + _name)
 for _connect in (socket.create_connection, socket.socket().connect, socket.socket().connect_ex, socket.getaddrinfo):
     try:
         _connect('192.0.2.1', 443)

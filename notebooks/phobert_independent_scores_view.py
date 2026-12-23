@@ -21,6 +21,15 @@ FIXTURES = (
     ("synthetic-flash-high", (-3.0, 3.0, 3.0)),
 )
 TIERS = ("local", "Flash", "Pro")
+SOURCE_PATHS = ("src/routers/phobert.py", "src/routers/base.py",
+                "notebooks/phobert_independent_scores_view.py")
+
+
+def source_hashes():
+    """Identify the local implementation used by this synthetic witness."""
+    root = Path(__file__).resolve().parents[1]
+    return {p: hashlib.sha256((root / p).read_bytes()).hexdigest()
+            for p in SOURCE_PATHS}
 
 
 @contextmanager
@@ -46,6 +55,7 @@ class _ScoreReplay(Router):
 
 
 def run_demo():
+    before = source_hashes()
     ids = [key for key, _ in FIXTURES]
     lookup = dict(FIXTURES)
     calls = []
@@ -83,16 +93,15 @@ def run_demo():
                    wrong_softmax_tier=TIERS[wrong_routes[i]],
                    decision_changed=production[i] != wrong_routes[i])
         rows.append(row)
-    root = Path(__file__).resolve().parents[1]
+    if source_hashes() != before:
+        raise RuntimeError("Source changed during synthetic witness; rerun on stable files")
     spec = {"fixtures": FIXTURES, "seed": SEED, "threshold": ILLUSTRATIVE_THRESHOLD,
             "temperature": 1.0, "word_segment": False, "batch_size": 2}
     metadata = {
         "seed": SEED, "n_synthetic_ids": len(ids), "review_status": "not_reviewed",
         "illustrative_threshold": ILLUSTRATIVE_THRESHOLD,
         "fixture_sha256": hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest(),
-        "source_sha256": {p: hashlib.sha256((root / p).read_bytes()).hexdigest()
-                          for p in ("src/routers/phobert.py", "src/routers/base.py",
-                                    "notebooks/phobert_independent_scores_view.py")},
+        "source_sha256": before,
         "positive_control_matches": f"{sum(a == b for a, b in zip(production, positive))}/{len(ids)}",
         "wrong_softmax_decision_changes": f"{sum(a != b for a, b in zip(production, wrong_routes))}/{len(ids)}",
         "max_abs_oracle_error": float(np.max(np.abs(scores - oracle))),

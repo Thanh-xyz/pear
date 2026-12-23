@@ -46,7 +46,7 @@ src/routers/threshold.py            # R7: chọn τ theo ngân sách
 ## Ngày 5 (T6 18/12): R7 Ngưỡng & chọn router
 
 - [x] Hàm chọn τ theo ràng buộc: (a) "tối đa accuracy với ngân sách ≤ X$/1000 câu"; (b) "chi phí nhỏ nhất với acc ≥ 95% B2". _(đóng offline 23/12/2026, review AP5001 CLOSE: `data/processed/autopilot/20261222-sol2/artifacts/AP5001/`; không chứng nhận chạy thật/chất lượng model)_
-- [ ] Hiệu chỉnh xác suất (calibration: Platt / isotonic) trên val. Vẽ reliability diagram.
+- [ ] Hiệu chỉnh xác suất (calibration: Platt / isotonic) trên val. Vẽ reliability diagram. _(Ghi chú chẩn đoán 23/12/2026, CHƯA tick (yêu cầu trên val): train-CV lồng nhau, ECE gộp raw 0,0375 → Platt 0,0262, nhưng Brier và ECE trung bình theo fold không cải thiện; chưa có reliability diagram trên val)_
 - [ ] **Bảng tổng hợp trên val** (R1–R7): AUC, APGR, CPT50, CPT80, acc và cost ở τ tối ưu, latency router.
 - [ ] Chọn **router chính** (dự kiến R3 hoặc R4, kèm cascade C) cho proxy.
 
@@ -187,4 +187,152 @@ Bỏ R5 (giữ R6 vì là RQ2). PhoBERT có thể thay bằng fine-tune nhanh `b
 | AP273 | Notebook đối chiếu local và Flash làm router trên cùng ID synthetic | done, review PASS (AP273-R1) |
 | AP280 | Notebook đối chứng thứ tự sáu few-shot của router difficulty | blocked, chưa có phân xử độc lập (worker PASS) |
 | AP281 | Notebook truy nguyên fallback do định dạng JSON của router | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP286 | Notebook ablation số lượng few-shot với ledger prompt đã khóa | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP287 | Notebook đối chứng phiếu sai tương quan khi độ đúng biên bằng nhau | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP291 | Notebook đối soát hybrid direct-Pro và cascade thuần theo ledger | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP292 | Notebook phân biệt temperature, ngưỡng và fallback PhoBERT | done, review WARN (AP292-R1) |
+| AP294 | Kiểm độ nhạy reliability diagram theo số bin mà không đổi dự đoán | done, review PASS (AP294-R1) |
+| AP295 | Đối chứng dừng sớm self-consistency khi quyết định đã chắc chắn | done, review PASS (AP295-R1) |
+| AP299 | Phân biệt AUC gộp và AUC trong từng nguồn bằng nhân chứng synthetic | done, review PASS (AP299-R1) |
+| AP300 | Notebook phân biệt sai lệch calibration thật với hiệu ứng chia bin | done, review WARN (AP300-R1) |
+| AP301 | Notebook kiểm chứng dừng sớm cascade bằng prefix quan sát được | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP312 | Đối chứng lỗi liên tầng khi marginal accuracy của từng tầng không đổi | done, review PASS (AP312-R1) |
+| AP316 | Đối chứng isotonic tạo hòa điểm và làm đổi AUC dù ánh xạ đơn điệu | done, review PASS (AP316-R1) |
+| AP319 | Kiểm nghiệm tối ưu ngưỡng có phụ thuộc độ phủ lưới quét | done, review PASS (AP319-R1) |
+| AP322 | Đối chứng thiên lệch độ dài lời giải khi so ngân sách self-consistency | done, review PASS (AP322-R1) |
+| AP326 | Đối chứng điểm hòa vốn của LLM-router sau overhead và fallback | done, review PASS (AP326-R1) |
+| AP327 | Kiểm precision self-verify khi tỷ lệ lời giải sai triển khai thay đổi | done, review PASS (AP327-R1) |
+| AP332 | Chặn prompt cascade không hợp lệ trước mọi lượt sinh | done, review PASS (AP332-R1) |
+| AP336 | Cô lập tải lười PhoBERT khi nhiều request đầu tiên chạy đồng thời | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP338 | Notebook đối chiếu ngân sách số lượt với ngân sách token self-consistency | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP343 | Đối chứng self-consistency khi phiếu không trích được đáp án bị loại có chọn lọc | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP348 | Đối chứng optimism khi báo calibration trên chính các nhóm dùng để fit | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP351 | Từ chối tensor checkpoint PhoBERT không hữu hạn trước inference | done, review PASS (AP351-R1) |
+| AP356 | Chặn attention mask ONNX PhoBERT ngoài miền nhị phân trước inference | done, review PASS (AP356-R1) |
+| AP360 | Chặn token ID âm trước khi gọi ONNX PhoBERT | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP361 | Notebook phân biệt calibration in-sample, OOF và confirmation | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP366 | Khóa snapshot few-shot và xác thực prompt LLM-router trước dispatch | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP368 | Tôn trọng dtype khai báo của input ONNX PhoBERT | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP372 | Xác thực container metadata của generator cascade tại biên | done, review PASS (AP372-R1) |
+| AP374 | Notebook truy nguyên phiếu thiếu không ngẫu nhiên trong self-consistency | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP375 | Notebook precision self-verify dưới dịch chuyển tỷ lệ lời giải sai | done, review PASS (AP375-R1) |
+| AP377 | Chuẩn hóa telemetry router judge với số nguyên vượt miền float mà không làm mất  | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP379 | Notebook chỉ ra thiên lệch overhead router khi chi phí thiếu tập trung ở fallbac | done, review WARN (AP379-R1) |
+| AP380 | Chặn logits PhoBERT mất tính hữu hạn khi đổi sang float64 | done, review PASS (AP380-R1) |
+| AP384 | Notebook truy nguyên cascade khi độ đúng biên bằng nhau nhưng lỗi liên tầng khác | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP387 | Notebook truy nguyên hòa điểm isotonic và thay đổi AUC | done, review PASS (AP387-R1) |
+| AP388 | Notebook nhân chứng lưới ngưỡng bỏ sót chính sách khả thi | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP394 | Notebook điểm hòa vốn LLM-router có overhead và fallback | done, review WARN (AP394-R1) |
+| AP397 | Từ chối tên input ONNX PhoBERT trùng hoặc không hợp lệ trước inference | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP403 | Chặn tensor tokenizer ONNX vượt max_length trước inference PhoBERT | done, review PASS (AP403-R1) |
+| AP407 | Xác thực đầu ra segmenter PhoBERT trước khi đưa vào tokenizer | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP412 | Notebook kiểm padding PhoBERT bằng tokenizer và session ONNX giả | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP413 | Bảo toàn chi phí chưa biết từ metadata usage của cascade | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP416 | Notebook negative control chống dùng nhãn evaluation khi calibration | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP417 | Xác thực tensor tokenizer PyTorch PhoBERT trước khi gọi model | done, review PASS (AP417-R1) |
+| AP418 | Giữ verdict self-verify chưa biết khi verifier trả nội dung phi văn bản | blocked, chưa có phân xử độc lập (worker None) |
+| AP421 | Kiểm checkpoint PhoBERT sau khi nạp và chuyển dtype của tham số | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP424 | Chuẩn hóa lỗi số vượt miền biểu diễn ở bộ chọn ngưỡng offline | done, review PASS (AP424-R1) |
+| AP429 | Chuẩn hóa temperature PhoBERT tại biên chuyển sang float64 | done, review PASS (AP429-R1) |
+| AP433 | Từ chối temperature âm của self-consistency trước mọi lượt sinh | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP434 | Chặn metadata ONNX PhoBERT không khai báo input_ids trước tokenization | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP436 | Từ chối đầu ra ONNX PhoBERT nhiều tensor chưa có ánh xạ logits | blocked, chưa có phân xử độc lập (worker None) |
+| AP438 | Notebook liệt kê đầy đủ ảnh hưởng thứ tự phiếu khi self-consistency hòa | done, review PASS (AP438-R1) |
+| AP440 | Kiểm chiều tĩnh do ONNX khai báo trước inference PhoBERT | done, review PASS (AP440-R1) |
+| AP445 | Không dùng nội dung response có metadata lỗi làm phiếu self-consistency | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP448 | Bảo toàn cờ usage chưa biết của LLM-router khi extra là Mapping | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP449 | Không chấp nhận lời giải self-verify từ lượt sinh hoặc kiểm tra có metadata lỗi | blocked, chưa có phân xử độc lập (worker None) |
+| AP453 | Không công bố đáp án direct-Pro của hybrid khi metadata báo lỗi | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP459 | Không dùng difficulty từ response LLM-router có lỗi trong extra | done, review PASS (AP459-R1) |
+| AP462 | Chuẩn hóa telemetry từng lượt cascade khi số nguyên vượt miền float | done, review PASS (AP462-R1) |
+| AP465 | Xác thực cấu hình tách từ PhoBERT trước khi nạp backend | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP466 | Chuẩn hóa lỗi số vượt miền float tại hợp đồng Router dùng chung | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP471 | Xác thực logits PyTorch PhoBERT trước phép ép float32 | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP473 | Đồng bộ chẩn đoán self-consistency với phiếu lỗi và fallback Pro | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP476 | Notebook phân biệt ba xác suất correctness PhoBERT với softmax chọn tầng | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP477 | Preflight callable logits_fn PhoBERT trước tải backend hoặc tiền xử lý | done, review PASS (AP477-R1) |
+| AP485 | Preflight client_factory của LLM-router thay vì biến lỗi cấu hình thành fallback | done, review PASS (AP485-R1) |
+| AP486 | Xác thực generator của hai cascade trước khi thực thi | done, review PASS (AP486-R1) |
+| AP492 | Preflight kiểu router_tier của LLM-router mà không ép truthiness | done, review PASS (AP492-R1) |
+| AP497 | Preflight kiểu device PhoBERT trước so sánh và tải backend | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP498 | Chặn container phiếu sai tại helper majority_consensus | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP499 | Không cứu JSON difficulty nằm trong vỏ ngoặc nhọn hỏng | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP500 | Notebook PhoBERT phân biệt parity logits và parity quyết định routing | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP504 | Đối chứng độ bất định self-consistency khi nhiều phiếu cùng thuộc một câu | done, review PASS (AP504-R1) |
+| AP508 | Đối chứng ranking AUC không xác định chính sách routing tại ngưỡng cố định | done, review WARN (AP508-R1) |
+| AP513 | Chuẩn hóa marker error cấp cao của LLM-router không gọi truthiness tùy biến | done, review PASS (AP513-R1) |
+| AP515 | Đối chứng calibration PhoBERT theo từng tầng thay vì gộp ba đầu ra | done, review PASS (AP515-R1) |
+| AP516 | Đối chứng đồng thuận cascade giữa đáp án đúng phổ biến và nhiều đáp án sai phân  | done, review PASS (AP516-R1) |
+| AP522 | Đối chứng chọn cấu hình self-consistency trên selection rồi xác nhận độc lập | done, review PASS (AP522-R1) |
+| AP525 | Đối chứng sai số difficulty không đồng nghĩa sai quyết định routing | done, review PASS (AP525-R2) |
+| AP526 | Đối chứng calibration từng tầng dưới quan sát local-first bị chọn lọc | done, review PASS (AP526-R1) |
+| AP528 | Đối chứng thành phần mức khó của few-shot khi giữ nguyên số lượng ví dụ router | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP530 | Từ chối fold âm trong metadata checkpoint PhoBERT trước khi dựng encoder | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP531 | Từ chối provenance model_name rỗng trong checkpoint PhoBERT | blocked, chưa có phân xử độc lập (worker None) |
+| AP532 | Đối chứng đồng thuận self-consistency do chuẩn hóa đáp án làm nhập nhầm phiếu | done, review PASS (AP532-R1) |
+| AP533 | Đối chứng vai trò rationale few-shot khi giữ nguyên câu hỏi và difficulty | done, review PASS (AP533-R1) |
+| AP538 | Ưu tiên đúng tầng rẻ khi utility của CostAwareRouter hòa | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP539 | Đối chứng ảnh hưởng pos_weight lên xác suất correctness PhoBERT | done, review WARN (AP539-R1) |
+| AP540 | Negative control nhãn difficulty few-shot khi giữ nguyên histogram và đề | done, review PASS (AP540-R1) |
+| AP543 | Không gọi truthiness của cờ usage trong telemetry LLM-router | done, review PASS (AP543-R1) |
+| AP544 | Xác thực kiểu counter tại diagnostics self-consistency trước đối soát trace | done, review PASS (AP544-R1) |
+| AP546 | Đối chứng AUC PhoBERT suy giảm do sigmoid bão hòa số học | done, review PASS (AP546-R1) |
+| AP549 | Từ chối tensor phức trong checkpoint PhoBERT trước khi nạp trọng số | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP551 | Bảo toàn metadata Mapping falsey tại nhánh direct-Pro của hybrid | done, review PASS (AP551-R1) |
+| AP553 | Không để self-verify chấp nhận đáp án hoặc verdict mang response error | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP557 | Kiểm kiểu final answer tại biên chẩn đoán self-consistency | done, review PASS (AP557-R1) |
+| AP559 | Bảo toàn token nguyên cực lớn trong bảng chẩn đoán LLM-router | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP560 | Chặn cột trùng trước chuyển DataFrame thành bảng so sánh router | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP562 | Notebook giải thích score PhoBERT sau weighted BCE | done, review PASS (AP562-R1) |
+| AP563 | Notebook negative control nhãn few-shot của LLM-router | done, review WARN (AP563-R1) |
+| AP567 | Notebook phân biệt bất đồng difficulty với bất đồng tầng routing | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP568 | Notebook calibration từng tầng dưới mask quan sát cascade | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP569 | Notebook truy nguyên AUC PhoBERT khi sigmoid tạo hòa điểm số học | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP573 | Regression output notebook khóa selection và confirmation self-consistency | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP577 | Regression output notebook đồng thuận khi đáp án sai tập trung hoặc phân tán | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP578 | Regression notebook rationale few-shot bằng ledger bất biến của prompt | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP581 | Regression kernel sạch cho notebook đơn vị bootstrap self-consistency | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP586 | Regression bảng và hình notebook calibration riêng từng đầu PhoBERT | done, review PASS (AP586-R1) |
+| AP587 | Regression bảng hiển thị AUC và chính sách ngưỡng trong notebook router | done, review WARN (AP587-R1) |
+| AP590 | Regression bảng phiếu normalization collision thực được notebook hiển thị | done, review PASS (AP590-R2) |
+| AP591 | Regression bảng và hình weighted BCE PhoBERT qua output kernel sạch | done, review WARN (AP591-R1) |
+| AP599 | Regression bảng parity backend PhoBERT tách sai số số học và đổi tầng | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP600 | Regression bảng và hình ba score correctness PhoBERT độc lập | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP602 | Regression output PhoBERT temperature theo ngưỡng quy đổi thực hiển thị | done, review PASS (AP602-R1) |
+| AP603 | Regression bảng paraphrase router giữ riêng mẫu số cặp và fallback | done, review PASS (AP603-R1) |
+| AP607 | Regression bảng cắt token PhoBERT giữ đúng dữ kiện và tầng thực hiển thị | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP608 | Regression bảng thứ tự few-shot khớp thành viên và chuyển tầng được hiển thị | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP613 | Regression bảng PhoBERT cold-start và throughput từ output kernel sạch | done, review PASS (AP613-R1) |
+| AP614 | Regression bảng repeatability judge giữ riêng đồng thuận hợp lệ và fallback | done, review PASS (AP614-R1) |
+| AP618 | Regression bảng lưới threshold giữ nhân chứng policy và nghiệm không khả thi | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP619 | Regression bảng và hình PhoBERT sát ngưỡng từ các trial thực hiển thị | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP620 | Regression output self-verify giữ riêng prevalence sai và precision chấp nhận | done, review WARN (AP620-R1) |
+| AP625 | Regression bảng phiếu hòa self-consistency theo đầy đủ thứ tự và trace | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP626 | Regression bảng padding PhoBERT từ feed thực tới delta theo ID được hiển thị | done, review PASS (AP626-R1) |
+| AP628 | Regression bảng fallback JSON của LLM-router giữ riêng lỗi parse và thiếu overhe | done, review PASS (AP628-R1) |
+| AP630 | Regression bảng cascade lỗi liên tầng giữ riêng marginal và conditional accuracy | done, review PASS (AP630-R1) |
+| AP633 | Regression bảng calibration crossfit từ output kernel sạch | done, review PASS (AP633-R1) |
+| AP634 | Regression output số lượng few-shot đối soát prompt và mẫu số telemetry | done, review WARN (AP634-R1) |
+| AP641 | Regression output thành phần few-shot bằng prompt ledger và mẫu số cặp | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP645 | Regression output negative control nhãn few-shot đối soát histogram và prompt | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP654 | Regression bảng calibration dưới mask cascade thực hiển thị | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP655 | Regression bảng Styled HTML AUC PhoBERT khi sigmoid bão hòa | done, review PASS (AP655-R1) |
+| AP657 | Regression HTML router phân biệt sai difficulty với đổi tầng | done, review PASS (AP657-R1) |
+| AP658 | Regression HTML đối chiếu local và Flash judge giữ đúng fallback | done, review PASS (AP658-R1) |
+| AP659 | Regression HTML phiếu thiếu self-consistency khóa mẫu số quan sát | done, review WARN (AP659-R1) |
+| AP660 | Regression HTML ngân sách token self-consistency từ prefix thực | done, review PASS (AP660-R1) |
+| AP665 | Regression HTML reliability bins giữ riêng bin rỗng và dự đoán bất biến | done, review PASS (AP665-R1) |
+| AP666 | Regression HTML isotonic đối soát bốn cặp AUC và score hòa thực hiển thị | done, review PASS (AP666-R1) |
+| AP667 | Regression HTML risk–coverage cascade tách chấp nhận và correctness quan sát | done, review PASS (AP667-R1) |
+| AP671 | Regression HTML dừng sớm self-consistency đối soát chứng chỉ prefix và lời gọi t | done, review WARN (AP671-R1) |
+| AP677 | Regression HTML self-consistency phân biệt cùng sai với cùng đáp án sai | done, review PASS (AP677-R1) |
+| AP682 | Regression HTML few-shot overlap tách findings khỏi ID và provenance | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP686 | Regression HTML overhead router khi missing tập trung ở fallback | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP688 | Notebook truy nguyên tiền xử lý PhoBERT từ câu gốc đến batch inference giả | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP695 | Notebook phục hồi lazy loader PhoBERT bằng backend giả | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP699 | Notebook kiểm manifest PhoBERT bị từ chối trước khi nạp backend | done, review WARN (AP699-R1) |
+| AP700 | Notebook đối soát sáu few-shot với byte snapshot train | done, review PASS (AP700-R1) |
+| AP703 | Notebook đối soát chiều ONNX PhoBERT từ graph metadata tới batch bị từ chối | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP709 | Notebook truy nguyên tải PhoBERT đồng thời bằng lịch thread hữu hạn | done, review PASS (AP709-R1) |
+| AP714 | Notebook đối soát dtype ONNX PhoBERT từ metadata đến feed thực | done, review PASS (AP714-R1) |
 <!-- AUTOPILOT-STATUS:END -->

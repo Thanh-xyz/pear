@@ -16,6 +16,37 @@ CHAT = "/v1/chat/completions"
 QUESTION = {"role": "user", "content": "Tính 6 × 7"}
 
 
+@pytest.mark.parametrize("mode", ["full", "hint"])
+@pytest.mark.parametrize("result", [
+    {"answer": "private partial", "error": "PRIVATE_ERROR"},
+    {"answer": "private partial", "error": False},
+    {"answer": "private partial", "error": {}},
+    {"answer": None}, {"answer": " \t"}, {}, None,
+])
+def test_failed_pipeline_result_returns_sanitized_error(mode, result):
+    pipeline = Mock(spec=["answer"])
+    pipeline.answer.return_value = result
+    with TestClient(create_app(pipeline=pipeline)) as client:
+        response = client.post(CHAT, json={"messages": [QUESTION], "mode": mode})
+    assert response.status_code == 502
+    assert response.json() == {"error": {
+        "message": "The answer dependency failed to produce a valid response.",
+        "type": "upstream_error", "param": None, "code": "pipeline_failed",
+    }}
+    assert "private" not in response.text.lower()
+
+
+def test_pipeline_exception_returns_sanitized_error():
+    pipeline = Mock(spec=["answer"])
+    pipeline.answer.side_effect = RuntimeError("PRIVATE_EXCEPTION")
+    with TestClient(create_app(pipeline=pipeline)) as client:
+        response = client.post(CHAT, json={"messages": [QUESTION]})
+        assert client.get("/health").status_code == 200
+    assert response.status_code == 502
+    assert response.json()["error"]["code"] == "pipeline_failed"
+    assert "PRIVATE_EXCEPTION" not in response.text
+
+
 def test_default_health_and_empty_stats():
     with TestClient(app) as client:
         health = client.get("/health")

@@ -54,3 +54,16 @@ không tự đồng nghĩa synthetic. README không được sửa trong AP318 v
 Chỉ đóng phần rà tĩnh tuần 8; clone sạch/chạy thật vẫn pending. Khi README đổi,
 review commands và evidence rồi cập nhật inventory bằng writer có ownership;
 checker không có chế độ tự chấp nhận fingerprint mới.
+
+## Refresh AP6028 (AP318)
+
+Đã rà tĩnh README hiện hành, hash
+`5eee19963e321b157aa5d3cb64176d21fafb71fc3c038b1372658a7533e1658d`:
+18 shell blocks thay cho 11 blocks cũ. Cập nhật vị trí của 9 blocks không đổi
+body, rà lại quickstart/cài đặt đã đổi và 7 blocks thêm mới (Ollama probe,
+help tái tạo, proxy, HTTP, demo, Docker). Giữ 17 blocks `unknown`; block audit
+bộ chấm duy nhất giữ `offline` với body và source-evidence hash không đổi.
+Lý do riêng cho blocks mới ghi cả rủi ro Docker/loopback mà live veto không
+nhất thiết phát hiện. Không chạy command được trích, không mở file môi trường,
+không thay parser hoặc nới assertion. Checker không còn findings drift nhưng
+vẫn trả WARN/exit 2 do unknown; test pass không chứng nhận chạy thật README.

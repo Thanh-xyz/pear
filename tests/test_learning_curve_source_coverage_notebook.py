@@ -1,11 +1,14 @@
 """Fresh-kernel execution and saved-output parity for the AP542 notebook UI."""
 import json
+import base64
+from io import BytesIO
 from pathlib import Path
 
 import nbformat
 import pandas as pd
 import pytest
 from nbclient import NotebookClient
+from PIL import Image
 
 from examples.learning_curve_source_coverage_offline import SOURCES, run_example
 
@@ -18,9 +21,14 @@ def evidence(notebook):
     assert all(c.execution_count is not None for c in codes)
     outputs = [o for c in codes for o in c.outputs]
     assert not any(o.output_type == "error" for o in outputs)
-    # This notebook's saved artifact contains three HTML tables, not a PNG.
-    # Table/evidence reproducibility must not depend on an unrelated image MIME
-    # format; AP652 checks the actual rendered cells independently below.
+    # AP565 requires both the tables and a genuinely rendered coverage chart.
+    images = [o["data"]["image/png"] for o in outputs
+              if "image/png" in o.get("data", {})]
+    assert len(images) == 1
+    image = Image.open(BytesIO(base64.b64decode(images[0])))
+    assert image.format == "PNG"
+    assert image.width >= 1000 and image.height >= 600
+    image.verify()
     assert sum("text/html" in o.get("data", {}) for o in outputs) == 3
     lines = "\n".join(o.get("text", "") for o in outputs).splitlines()
     return json.loads(next(line.split("=", 1)[1] for line in lines
@@ -43,6 +51,24 @@ def executed():
         "    raise AssertionError('AP565 must stay offline')\n"
         "socket.socket.connect = _deny_network\n"
         "socket.create_connection = _deny_network\n"))
+    fresh.cells.append(nbformat.v4.new_code_cell(
+        "assert len(fig.axes) == 4\n"
+        "for row, branch in enumerate(report['branches']):\n"
+        "    for col, metric in enumerate(('n_train_rows', 'n_train_groups')):\n"
+        "        ax = axes[row, col]\n"
+        "        expected = coverage.loc[coverage.branch.eq(branch)].pivot(\n"
+        "            index='fraction', columns='source', values=metric).reindex(columns=SOURCES)\n"
+        "        assert len(ax.containers) == len(SOURCES)\n"
+        "        assert ax.get_ylim()[0] == 0\n"
+        "        assert ax.get_title() == branch\n"
+        "        assert ax.get_xlabel() == 'Requested train budget (% of branch pool groups)'\n"
+        "        assert ax.get_ylabel() == ('Train rows (distinct labels)' if col == 0 else 'Train groups')\n"
+        "        assert [t.get_text() for t in ax.get_legend().get_texts()] == list(SOURCES)\n"
+        "        assert [t.get_text() for t in ax.get_xticklabels()] == ['10%', '25%', '50%', '100%']\n"
+        "        for source, container in zip(SOURCES, ax.containers, strict=True):\n"
+        "            assert [p.get_height() for p in container] == expected[source].tolist()\n"
+        "        assert sorted(t.get_text() for t in ax.texts) == sorted(\n"
+        "            str(int(v)) for v in expected.to_numpy().ravel())\n"))
     NotebookClient(fresh, timeout=180, kernel_name="python3",
                    resources={"metadata": {"path": str(ROOT / "notebooks")}}).execute()
     return saved, fresh
