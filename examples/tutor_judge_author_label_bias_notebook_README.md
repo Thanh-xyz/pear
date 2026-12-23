@@ -6,6 +6,17 @@ Shared deterministic computation is in
 which imports existing packet, blind-review and rubric validators. No audit rule,
 real packet, gold, split or existing position-bias harness is modified.
 
+## Ownership follow-up (AP6042)
+
+AP435 originally created the shared helper outside its assigned write scope.
+The AP6042 repair brief explicitly includes
+`notebooks/tutor_judge_author_label_bias_view.py` alongside this README, the
+notebook and its tests. This follow-up records the helper as an explicitly
+assigned dependency; it does not rewrite AP435's historical scope or result.
+No helper logic, notebook content, gold or split is changed by this repair.
+Independent visual QA remains **pending**: successful execution, PNG presence
+and figure-data assertions are not a visual inspection or human review.
+
 Seed 435 fixes eight string solution IDs (four synthetic exercises × two modes).
 Every ID retains its payload hash, rubric and presentation position in all four
 condition/schedule combinations. Schedule B exchanges only author labels; hidden

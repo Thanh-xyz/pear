@@ -33,3 +33,17 @@ Check:
 
 Tests execute a clean kernel, inspect saved outputs, deny network/default clients,
 check parity, filters, null accounting, axes/legend and manifest payload hashes.
+
+## AP6022 — explicit helper scope follow-up
+
+AP4008 correctly attributed `notebooks/llm_format_fallback_view.py` to AP281:
+its creation was outside AP281's original scope, not a cross-task false positive.
+The AP6022 brief explicitly grants scope for that helper and its tests. The
+follow-up reviews `filter_cached` (line 12), `build_view` (line 20), and
+`export_view` (line 38), without changing routing rules or rewriting historical
+gate decisions. See `data/processed/autopilot/20261222-sol2/artifacts/AP6022/`
+for review evidence and check results; final acceptance remains coordinator-owned.
+Regression coverage also checks fresh export directories, unchanged prior exports,
+typed JSON parity, all payload hashes and source hashes. The missing historical
+AP281 artifact directory is not needed to review the helper: tests export into
+temporary directories and do not reconstruct historical run evidence.

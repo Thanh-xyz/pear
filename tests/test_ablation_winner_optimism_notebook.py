@@ -1,6 +1,6 @@
 """AP303: clean offline execution, harness parity and selector isolation."""
 from pathlib import Path
-from io import StringIO
+from html.parser import HTMLParser
 
 import nbformat
 from nbclient import NotebookClient
@@ -11,6 +11,38 @@ from examples import ablation_winner_optimism_offline as harness
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = ROOT / 'notebooks/ablation_winner_optimism_offline.ipynb'
+
+
+class _TableParser(HTMLParser):
+    """Read pandas' rendered cells without optional lxml/html5lib packages."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.rows = []
+        self.cell = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'tr':
+            self.rows.append([])
+        elif tag in ('th', 'td'):
+            self.cell = []
+
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell.append(data)
+
+    def handle_endtag(self, tag):
+        if tag in ('th', 'td'):
+            self.rows[-1].append(''.join(self.cell).strip())
+            self.cell = None
+
+
+def _rendered_table(html):
+    parser = _TableParser()
+    parser.feed(html)
+    header, *rows = parser.rows
+    assert rows and all(len(row) == len(header) for row in rows)
+    return pd.DataFrame(rows, columns=header)
 
 
 @pytest.fixture(scope='module')
@@ -36,18 +68,20 @@ def test_fresh_kernel_outputs_and_numerical_parity(executed):
         tables = [o['data']['text/html'] for o in outputs if 'text/html' in o.get('data', {})]
         assert len(tables) == 6
         html = ''.join(tables)
-        # pandas truncates long strings in HTML (including the saved notebook).
-        # AP649 separately captures the full displayed object before formatting
-        # and validates its complete fixture digest, not this visual prefix.
-        for marker in (expected['fixture_sha256'][:32], 'not_reviewed', 'n_groups',
+        # Full provenance must survive HTML formatting, not only capture hooks.
+        for marker in (expected['fixture_sha256'], 'not_reviewed', 'n_groups',
                        'confirmatory_delta_pp', 'predictions_sha256', 'negative_control'):
             assert marker in html
-        ledger = next(pd.read_html(StringIO(t))[0] for t in tables if 'selection_delta_pp' in t)
+        for record in expected['fit_ledger'] + expected['metrics']:
+            for key, value in record.items():
+                if key.endswith('_sha256'):
+                    assert value in html
+        ledger = next(_rendered_table(t) for t in tables if 'selection_delta_pp' in t)
         metrics = pd.DataFrame(expected['metrics'])
         for _, row in ledger.iterrows():
             for split, col in [('selection', 'selection_accuracy'), ('evaluation', 'confirmatory_accuracy')]:
                 score = metrics.loc[(metrics.variant == row.variant) & (metrics.split == split), 'accuracy'].item()
-                assert row[col] == pytest.approx(score, abs=1e-6)
+                assert float(row[col]) == pytest.approx(score, abs=1e-6)
 
 
 def test_code_imports_once_and_reporting_matches_harness(monkeypatch):

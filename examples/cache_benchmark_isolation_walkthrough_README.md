@@ -35,7 +35,14 @@ Reproduce locally from repo root:
 
 Tests run a fresh kernel with network denied, verify actual display payloads and
 hash/denominator reconciliation, and reject cold/warm relabeling or backend-call
-tampering. No plots are required: the three small tables preserve exact units.
+tampering. AP6076 explicitly includes/reviews the existing
+`notebooks/cache_benchmark_isolation_view.py` helper in its authorized scope;
+the helper delegates replay and phase aggregation to the existing AP140 harness.
+Regression checks parse all four actual HTML tables (including provenance),
+compare every header/index/value with replay evidence, and reject output-only
+mutation of every data cell, dropped rows and reordered rows. Saved HTML is
+checked too, independently of the fresh-kernel outputs. No plots are required:
+the three accounting tables and provenance table preserve exact units.
 
 Scope: closes only offline explanation/reproduction for week05:55,58 and prepares
 the initialization/denominator protocol for week06:49–54. Real latency/cost,

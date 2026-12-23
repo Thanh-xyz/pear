@@ -1,4 +1,10 @@
-"""AP451 synthetic witness, shared by notebook/tests; no production changes."""
+"""AP451 synthetic witness, shared by notebook/tests; no production changes.
+
+AP6044 explicitly includes this helper in its write/review scope.  This does
+not retroactively authorize AP451's original out-of-scope file creation.
+The fixed transforms below are an illustrative change of score scale, not
+calibration fitted using evaluation targets.
+"""
 from __future__ import annotations
 
 import numpy as np

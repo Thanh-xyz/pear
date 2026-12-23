@@ -40,8 +40,7 @@ def offline_guard():
 async def run_case(case: str) -> dict:
     """Return sanitized observations and explicit unmet safety requirements.
 
-    No new status/error envelope is specified for dependency failures: those
-    remain unresolved. HTTP observations describe current code only.
+    Dependency failures must return a sanitized 502 error, never a completion.
     """
     if case not in CASES:
         raise ValueError("Unknown matrix case")
@@ -97,6 +96,9 @@ async def run_case(case: str) -> dict:
                 "schema_missing_messages": {"status": 422, "envelope": "detail", "logged_delta": 0},
                 "invalid_model": {"status": 400, "envelope": "detail", "logged_delta": 0},
                 "success": {"status": 200, "envelope": "completion", "logged_delta": 1},
+                "generation_error": {"status": 502, "envelope": "error", "logged_delta": 1},
+                "generation_missing_content": {"status": 502, "envelope": "error", "logged_delta": 1},
+                "pipeline_exception": {"status": 502, "envelope": "error", "logged_delta": 0},
             }.get(case)
             return {
                 "case": case, "status": response.status_code, "envelope": envelope,

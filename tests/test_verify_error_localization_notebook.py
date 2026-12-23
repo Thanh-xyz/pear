@@ -101,6 +101,15 @@ def test_clean_namespace_offline_matches_saved(monkeypatch):
             assert [p.get_height() for p in container] == pivot[column].tolist()
         assert ax.get_ylim()[0] == 0
         assert [t.get_text() for t in ax.get_legend().get_texts()] == list(pivot.columns)
+        # AP7033: tight_layout cannot fit the long rotated label in the old 4-inch canvas.
+        # Check actual rendered extents rather than relaxing the denominator label.
+        figure = ax.figure
+        figure.canvas.draw()
+        renderer = figure.canvas.get_renderer()
+        for artist in (ax.yaxis.label, ax.xaxis.label, ax.title, ax.get_legend()):
+            bounds = artist.get_window_extent(renderer)
+            assert bounds.x0 >= 0 and bounds.y0 >= 0
+            assert bounds.x1 <= figure.bbox.width and bounds.y1 <= figure.bbox.height
     finally:
         plt.close('all')
 

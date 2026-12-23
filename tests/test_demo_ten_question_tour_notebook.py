@@ -1,6 +1,6 @@
 """AP693: clean-kernel HTML and accounting, with offline transport guards."""
 from copy import deepcopy
-from io import StringIO
+from html.parser import HTMLParser
 from pathlib import Path
 import json
 
@@ -46,6 +46,50 @@ def execute_clean():
     return nb
 
 
+class RenderedTableParser(HTMLParser):
+    """Read actual pandas-rendered cells without optional lxml/bs4 dependencies."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.rows = []
+        self.row = None
+        self.cell = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'tr':
+            self.row = []
+        elif tag in {'th', 'td'}:
+            self.cell = []
+
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell.append(data)
+
+    def handle_endtag(self, tag):
+        if tag in {'th', 'td'} and self.cell is not None:
+            assert self.row is not None
+            self.row.append(''.join(self.cell))
+            self.cell = None
+        elif tag == 'tr' and self.row is not None:
+            self.rows.append(self.row)
+            self.row = None
+
+    def frame(self):
+        assert self.rows, 'Rendered table must have a header'
+        header, *rows = self.rows
+        assert all(len(row) == len(header) for row in rows)
+        frame = pd.DataFrame(rows, columns=header)
+        # Preserve string IDs (01/10), unknown values and literal JSON/text.
+        for column in ('generator_calls_delta', 'requests_count',
+                       'cache_hits_count', 'generator_calls_count'):
+            if column in frame:
+                frame[column] = pd.to_numeric(frame[column], errors='raise')
+        if 'cached' in frame:
+            assert frame['cached'].isin(['True', 'False']).all()
+            frame['cached'] = frame['cached'].map({'True': True, 'False': False})
+        return frame
+
+
 def html_tables(nb):
     tables = {}
     for cell in nb.cells:
@@ -54,9 +98,29 @@ def html_tables(nb):
             html = out.get('data', {}).get('text/html', '')
             for table_id in ('tour-full', 'tour-hint', 'tour-summary', 'tour-repeat'):
                 if f'id="{table_id}"' in html:
-                    tables[table_id] = pd.read_html(StringIO(html), keep_default_na=False,
-                                                   converters={'id': str})[0]
+                    assert table_id not in tables, f'Duplicate table: {table_id}'
+                    parser = RenderedTableParser()
+                    parser.feed(html)
+                    parser.close()
+                    tables[table_id] = parser.frame()
     return tables
+
+
+def test_html_parser_preserves_rendered_values():
+    expected = pd.DataFrame([{
+        'id': '01', 'cached': False, 'generator_calls_delta': 2,
+        'trace_step_tier': '[{"step": "a < b & c", "tier": "flash"}]',
+        'cost_usd': 'unknown', 'review_status': 'not_reviewed',
+    }])
+    parser = RenderedTableParser()
+    parser.feed(expected.to_html(index=False, escape=True))
+    parser.close()
+    pd.testing.assert_frame_equal(parser.frame(), expected)
+    changed = RenderedTableParser()
+    changed.feed(expected.to_html(index=False).replace('<td>2</td>', '<td>3</td>'))
+    changed.close()
+    with pytest.raises(AssertionError):
+        pd.testing.assert_frame_equal(changed.frame(), expected)
 
 
 def test_clean_kernel_html_and_saved_output():

@@ -10,6 +10,40 @@ ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = ROOT / "notebooks/loso_fold_score_comparability_offline.ipynb"
 
 
+def test_fixed_transforms_preserve_all_within_fold_comparisons():
+    """Check the helper's fixed-scale contract, including ties, independently."""
+    from notebooks.loso_fold_score_comparability_view import TRANSFORMS, build_witness
+
+    expected = {
+        'synthetic-A': (0.1, 0.0),
+        'synthetic-B': (0.1, 0.25),
+        'synthetic-C': (0.1, 0.5),
+        'synthetic-D': (0.1, 0.75),
+    }
+    assert TRANSFORMS == expected
+    payload, scores, folds, summary, _ = build_witness()
+    assert payload['transforms'] == expected
+    assert scores.id.map(type).eq(str).all()
+    assert scores.groupby('fold').size().to_dict() == dict(zip(expected, (4, 6, 8, 10)))
+    for source, (slope, offset) in expected.items():
+        group = scores.loc[scores.source.eq(source)]
+        before = group.score_before.to_numpy()
+        after = group.score_after.to_numpy()
+        np.testing.assert_allclose(after, slope * before + offset, rtol=0, atol=1e-15)
+        np.testing.assert_array_equal(
+            np.sign(before[:, None] - before[None, :]),
+            np.sign(after[:, None] - after[None, :]),
+        )
+    for scenario in ('before', 'after'):
+        per_fold = folds.loc[folds.scenario.eq(scenario)]
+        row = summary.loc[summary.scenario.eq(scenario)].iloc[0]
+        assert np.isclose(row.macro_fold_auc, per_fold.auc.mean())
+        assert np.isclose(row.row_weighted_fold_auc,
+                          np.average(per_fold.auc, weights=per_fold.n_eval))
+        assert np.isclose(row.within_pair_weighted_auc,
+                          np.average(per_fold.auc, weights=per_fold.positive_negative_pairs))
+
+
 def test_independent_pairs_and_fitting():
     from notebooks.loso_fold_score_comparability_view import build_witness
     from examples.source_stratified_auc_offline import analyze_auc

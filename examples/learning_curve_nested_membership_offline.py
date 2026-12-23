@@ -10,10 +10,13 @@ import pandas as pd
 
 from eval.ablation import run_train_size_ablation
 from examples.learning_curve_seed_sensitivity_offline import FixedRouter, network_blocked
-from examples.train_size_learned_offline import FRACTIONS, TIERS, build_fixture as base_fixture, validate_scope
+from examples.train_size_learned_offline import (
+    FRACTIONS, TIERS, build_fixture as base_fixture, features, validate_scope,
+)
 from examples.train_size_manifest_offline import canonical_json, content_hash
 
 SAMPLING_SEED = 42
+REMOVAL_GROUP_SCALE = 8.0  # Locked synthetic leverage, never tuned on real data.
 
 
 def schedules(groups):
@@ -33,7 +36,9 @@ def build_fixture():
     """Adversarial, predeclared group regimes; not a representative data model.
 
     First five nested and first two independent groups follow evaluation's rule;
-    others reverse it.
+    others reverse it. Groups removed at the first independent transition have
+    coordinates scaled by eight: their aligned signal dominates the union's
+    feature/target covariance, but disappears entirely in the next subset.
     No evaluation score is used to select the fixture or sampling schedule.
     """
     train, evaluation = base_fixture(42)
@@ -42,6 +47,17 @@ def build_fixture():
     for tier in TIERS:
         mask = ~train.group_id.isin(aligned)
         train.loc[mask, f"correct_{tier}"] = ~train.loc[mask, f"correct_{tier}"]
+    # Equal row counts alone left the union and next fit with the same ranking
+    # (hence identical AUC). Predeclare a high-leverage removed regime instead;
+    # do not select seeds, scores, or evaluator thresholds to find a witness.
+    removed = set(plans["independent"][0]) - set(plans["independent"][1])
+    train["coordinate_scale"] = np.where(
+        train.group_id.isin(removed), REMOVAL_GROUP_SCALE, 1.0)
+    for index in train.index[train.group_id.isin(removed)]:
+        x, y, z = features([train.at[index, "question"]])[0] * REMOVAL_GROUP_SCALE
+        prefix = train.at[index, "question"].rsplit("x=", 1)[0]
+        train.at[index, "question"] = f"{prefix}x={x:.6f} y={y:.6f} z={z:.6f}"
+    evaluation["coordinate_scale"] = 1.0
     for frame in (train, evaluation):
         frame["review_status"] = "not_reviewed"
     train["regime"] = np.where(train.group_id.isin(aligned), "aligned", "reversed")

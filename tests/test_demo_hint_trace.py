@@ -53,6 +53,28 @@ def test_either_hint_mode_requires_public_allowlist(requested, reported):
     assert SECRET not in format_trace_markdown(trace)
 
 
+@pytest.mark.parametrize("requested", ["hint", "full"])
+def test_unexpected_response_mode_is_rejected_without_exposing_trace(requested):
+    # AP454's strict control contract rejects unknown modes; these are not
+    # successful sanitization cases. Valid/null modes remain covered above.
+    response = {
+        "choices": [{"message": {"content": ANSWER}}],
+        "x_router": {"mode": "unexpected", "trace": [{"text": SECRET}]},
+    }
+    original = deepcopy(response)
+
+    def transport(method, path, payload):
+        assert (method, path) == ("POST", "/v1/chat/completions")
+        assert payload["mode"] == requested
+        return response
+
+    with pytest.raises(ValueError) as caught:
+        ProxyDemoClient(transport=transport).ask("Give a hint", mode=requested)
+    assert str(caught.value) == "Invalid proxy response: mode must be full, hint or null"
+    assert SECRET not in str(caught.value)
+    assert response == original
+
+
 @pytest.mark.parametrize("trace", [None, {}, {"step": SECRET}, SECRET, 42, True, (SECRET,)])
 def test_malformed_trace_is_empty_and_safe_for_direct_formatter(trace):
     if trace is None:

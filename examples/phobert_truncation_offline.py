@@ -113,7 +113,10 @@ def fake_modules(directory, state):
             state["loads"].append("session")
 
         def get_inputs(self):
-            return [SimpleNamespace(name=name) for name in ("input_ids", "attention_mask")]
+            # Match the tokenizer's int64, rank-two arrays; production validates
+            # ONNX metadata before allowing inference.
+            return [SimpleNamespace(name=name, type="tensor(int64)", shape=[None, None])
+                    for name in ("input_ids", "attention_mask")]
 
         def run(self, outputs, feed):
             assert outputs is None

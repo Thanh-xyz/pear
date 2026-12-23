@@ -207,8 +207,11 @@ class CostAwareThresholdRouter(Router):
             raise ValueError("lambda_cost must be a finite non-negative number")
         probs = _probabilities(self.predict_proba(questions), len(questions))
         utilities = probs - lam * self.normalized_costs[None, :]
-        # Tie-break toward cheaper tier (np.argmax picks first maximum)
-        return [int(np.argmax(row)) for row in utilities]
+        # Only exact utility maxima qualify; among them prefer actual price,
+        # then tier index. Prices need not follow local/flash/pro order.
+        return [min(np.flatnonzero(row == np.max(row)),
+                    key=lambda tier: (self.tier_costs[tier], int(tier)))
+                .item() for row in utilities]
 
     def route(self, questions, threshold) -> list[int]:
         lam = validate_threshold(threshold)

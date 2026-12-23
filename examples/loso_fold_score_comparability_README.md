@@ -4,6 +4,11 @@ Notebook: [`../notebooks/loso_fold_score_comparability_offline.ipynb`](../notebo
 Logic trình bày dùng chung: `notebooks/loso_fold_score_comparability_view.py`.
 Import harness fit LOSO hiện hành và bộ phân rã cặp AP299; không sửa helper nào.
 
+AP6044 cấp phạm vi rõ ràng cho helper trình bày trên và review tĩnh toàn bộ helper;
+việc cấp phạm vi mới không hợp thức hóa hồi tố việc AP451 tạo file ngoài phạm vi.
+Regression bổ sung kiểm hệ số cố định, mọi so sánh cặp trong fold (kể cả tie),
+ID chuỗi và ba cách tổng hợp AUC từ bảng fold.
+
 Fixture cố định seed 451: 28 ID synthetic, bốn nguồn/fold kích thước 4/6/8/10,
 mỗi fold hai lớp. Bốn classifier thực sự fit độc lập. Nhân chứng ghép cùng ID
 trước/sau `t_f(s)=0.1*s+b_f`, với b khóa trước là 0/0.25/0.50/0.75.

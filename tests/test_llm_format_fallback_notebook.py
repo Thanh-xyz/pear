@@ -80,3 +80,54 @@ def test_helper_parity_filters_nulls_and_export(monkeypatch, tmp_path):
     for name, digest in ns['manifest']['files'].items():
         assert hashlib.sha256((ns['run_dir'] / name).read_bytes()).hexdigest() == digest
     assert 'parse_difficulty_json' not in ''.join(c.source for c in nbformat.read(NOTEBOOK, as_version=4).cells)
+
+
+def test_helper_export_is_fresh_typed_and_source_bound(monkeypatch, tmp_path):
+    """AP6022: review the explicitly scoped AP281 export helper, not just its UI."""
+    def forbidden(*args, **kwargs):
+        pytest.fail('Network/default client forbidden')
+    monkeypatch.setattr(socket.socket, 'connect', forbidden)
+    monkeypatch.setattr(socket, 'getaddrinfo', forbidden)
+    monkeypatch.setattr(socket, 'create_connection', forbidden)
+    monkeypatch.setattr('src.routers.llm_router._default_client_factory', forbidden)
+    result = harness.run_example()
+    original = {key: frame.copy(deep=True) for key, frame in result.items()
+                if hasattr(frame, 'to_dict')}
+    rows, summary, fig, _ = view.build_view(result)
+    try:
+        first, manifest = view.export_view(result, rows, summary, fig, ROOT,
+                                            artifact_root=tmp_path)
+        snapshot = {p.name: p.read_bytes() for p in first.iterdir()}
+        second, _ = view.export_view(result, rows, summary, fig, ROOT,
+                                    artifact_root=tmp_path)
+        assert first != second and first.parent == second.parent == tmp_path
+        assert snapshot == {p.name: p.read_bytes() for p in first.iterdir()}
+        tables = {'observations': rows, 'fallback_summary': summary,
+                  **{key: result[key] for key in ('transitions', 'comparisons', 'overhead')}}
+        expected_files = {f'{key}.{ext}' for key in tables for ext in ('csv', 'json')} | {'fallback.png'}
+        assert set(manifest['files']) == expected_files
+        for directory in (first, second):
+            saved = json.loads((directory / 'manifest.json').read_text())
+            assert saved['task_id'] == 'AP281'
+            # JSON object keys are strings (router summaries contain integer keys).
+            assert saved['metadata'] == json.loads(json.dumps(result['metadata'], allow_nan=False))
+            assert saved['review_status'] == 'not_reviewed'
+            assert saved['seed'] is None
+            assert set(saved['source_sha256']) == {
+                'examples/llm_router_format_sensitivity_offline.py',
+                'src/routers/llm_router.py', 'notebooks/llm_format_fallback_view.py'}
+            for name, digest in saved['source_sha256'].items():
+                assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest
+            assert set(saved['files']) == expected_files
+            for name, digest in saved['files'].items():
+                assert hashlib.sha256((directory / name).read_bytes()).hexdigest() == digest
+            for name, frame in tables.items():
+                records = json.loads((directory / f'{name}.json').read_text())
+                assert records == frame.to_dict('records')
+            observations = json.loads((directory / 'observations.json').read_text())
+            assert all(isinstance(row['id'], str) for row in observations)
+            assert (directory / 'fallback.png').read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
+        for key, frame in original.items():
+            assert frame.equals(result[key])
+    finally:
+        view.plt.close(fig)

@@ -21,11 +21,11 @@
 
 ## Ngày 2 (T3 05/01): Ablation
 
-- [ ] **Kích thước dữ liệu train:** train router với 10/25/50/100% train set → AUC/APGR. Tức là cần bao nhiêu nhãn là đủ?
-- [ ] **Feature:** embedding chỉ dùng một mình / + feature thủ công / + nguồn dữ liệu.
+- [ ] **Kích thước dữ liệu train:** train router với 10/25/50/100% train set → AUC/APGR. Tức là cần bao nhiêu nhãn là đủ? _(Ghi chú chẩn đoán 23/12/2026, CHƯA tick: đã chạy train-CV (n=724, nhãn `correct_local`, review AP8200): AUC OOF 0,545→0,605→0,635→0,670 ở 10/25/50/100% nhãn, chưa phẳng (không kết luận đủ nhãn); APGR null; chưa có số trên val)_
+- [ ] **Feature:** embedding chỉ dùng một mình / + feature thủ công / + nguồn dữ liệu. _(Ghi chú chẩn đoán 23/12/2026, CHƯA tick: train-CV AUC embedding 0,640 / +22 thủ công 0,637 / +nguồn 0,639 — không cải thiện; chưa có số trên val)_
   - 22/12 `AP030` (review `AP030-R1` PASS): helper `eval/feature_ablation.py` so embedding / +thủ công / +nguồn, cùng split/head/seed; chưa tick: chưa có kết quả ablation thật.
 - [ ] **Số tầng:** router 2 tầng (Flash/Pro) so với 3 tầng (local/Flash/Pro). Tầng local đóng góp bao nhiêu phần tiết kiệm?
-- [ ] **Tổng quát hóa giữa các nguồn:** train trên 3 nguồn, test trên nguồn còn lại (leave-one-source-out). Router có bị "học thuộc nguồn" không?
+- [ ] **Tổng quát hóa giữa các nguồn:** train trên 3 nguồn, test trên nguồn còn lại (leave-one-source-out). Router có bị "học thuộc nguồn" không? _(Ghi chú chẩn đoán 23/12/2026, CHƯA tick: LOSO AUC math_vi 0,597, vigsm8k 0,592, vimathqa 0,514, vnhsge 0,689 (CV thường 0,625); CI chênh lệch đều chứa 0; chỉ trên train)_
 - [ ] (Nếu có thời gian) Độ nhạy với giá: nếu giá Pro giảm 50% thì τ tối ưu thay đổi thế nào?
 
 ## Ngày 3–5 (T4–T6 06–08/01): Viết báo cáo
@@ -155,4 +155,95 @@ Dàn ý (tận dụng `docs/templates/notes/*`):
 | AP274 | Notebook độ nhạy tỷ lệ lỗi routing khi đổi tỷ trọng nguồn | blocked, chưa có phân xử độc lập (worker WARN) |
 | AP277 | Notebook nhân chứng leakage nhóm liên nguồn trong LOSO | blocked, chưa có phân xử độc lập (worker WARN) |
 | AP285 | Notebook phân biệt trọng số dòng và trọng số nhóm trong ablation | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP289 | Notebook learning curve dưới nhiễu nhãn train khóa trước | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP290 | Notebook negative control nguồn với classifier đóng băng | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP298 | Đối chứng thiên lệch chọn biến thể thắng trong feature ablation | done, review PASS (AP298-R1) |
+| AP299 | Phân biệt AUC gộp và AUC trong từng nguồn bằng nhân chứng synthetic | done, review PASS (AP299-R1) |
+| AP303 | Notebook phân biệt biến thể thắng trên selection với cải thiện xác nhận | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP304 | Notebook phân rã AUC trong nguồn và giữa nguồn bằng số cặp | done, review WARN (AP304-R1) |
+| AP310 | Notebook kiểm đóng góp tầng local trong cascade hai và ba tầng | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP311 | Notebook phân biệt packet review cân bằng với phân bố lỗi toàn tập | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP315 | Đối chứng kết luận feature ablation khi prevalence nhãn thay đổi | done, review PASS (AP315-R1) |
+| AP320 | Đối soát ma trận lỗi khi nhãn 3 khác nhãn thiếu | done, review PASS (AP320-R1) |
+| AP324 | Đối chứng lệch thứ tự chiều embedding trong feature ablation | done, review PASS (AP324-R1) |
+| AP328 | Đối chứng regularization khi tăng số chiều feature ablation | done, review PASS (AP328-R1) |
+| AP334 | Phân tích độ nhạy lỗi routing khi nhãn review còn bất đồng | done, review WARN (AP334-R1) |
+| AP337 | Từ chối khóa JSON trùng trong packet review lỗi router | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP349 | Đối chứng learning curve khi các mức train không lồng nhau về thành viên nhóm | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP353 | Kiểm ablation feature bất biến khi hoán vị dòng và thứ tự mapping | done, review PASS (AP353-R1) |
+| AP358 | Hợp nhất bản review lỗi router độc lập mà không ghi đè ý kiến | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP364 | Notebook đối chứng tăng chiều feature với regularization quy đổi | done, review PASS (AP364-R1) |
+| AP369 | Đối soát citation tác giả-năm của bản nháp bằng registry offline | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP371 | Chặn embedding mất tính hữu hạn khi đổi sang float64 trong ablation | done, review PASS (AP371-R1) |
+| AP378 | Giữ thành viên learning curve bất biến khi hoán vị dòng train | done, review WARN (AP378-R1) |
+| AP383 | Tách nguồn bị thiếu khỏi nguồn có tên literal missing trong phân tích lỗi | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP390 | Notebook tách thay đổi prevalence khỏi hiệu ứng feature ablation | done, review PASS (AP390-R1) |
+| AP391 | Notebook hiển thị biên lỗi routing khi review nhãn chưa thống nhất | done, review WARN (AP391-R1) |
+| AP396 | Notebook độ ổn định packet review lỗi theo seed và nguồn | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP398 | Chặn alias cột target thành feature trong ablation có cấu hình | done, review PASS (AP398-R1) |
+| AP405 | Notebook đối chiếu learning curve lồng nhau và thay thành viên nhóm | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP409 | Notebook truy nguyên hợp đồng tọa độ embedding trong feature ablation | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP410 | Notebook tách nhãn 3 khỏi nhãn thiếu trong ma trận lỗi router | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP414 | Notebook truy nguyên thiên lệch non-monotonic do quan sát cascade | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP419 | Đối chứng LOSO khi nguồn giữ lại chỉ có một lớp mục tiêu | done, review PASS (AP419-R1) |
+| AP423 | Chặn cột DataFrame trùng tên ở API ablation tổng quát trước fit | done, review PASS (AP423-R1) |
+| AP427 | Notebook LOSO hiển thị AUC không xác định khi nguồn chỉ có một lớp | done, review PASS (AP427-R1) |
+| AP443 | Notebook đối chứng permutation importance khi feature dư thừa tương quan | done, review PASS (AP443-R1) |
+| AP447 | Preflight tên và factory của feature ablation trước mọi lần fit | done, review PASS (AP447-R1) |
+| AP451 | Notebook LOSO phân biệt macro AUC với AUC gộp khi thang điểm giữa fold lệch | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP458 | Notebook phân biệt lỗi routing tổng thể với lỗi có điều kiện theo nhãn | done, review PASS (AP458-R1) |
+| AP469 | Notebook phân biệt đóng góp riêng và tương tác giữa hai nhóm feature | done, review PASS (AP469-R1) |
+| AP472 | Chặn tập rỗng tại API ablation trước khi tạo hoặc fit router | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP474 | Notebook đối soát nhiều bản review lỗi router mà không coi số bản là số người | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP482 | Preflight evaluator của feature ablation trước mọi lần fit | done, review PASS (AP482-R1) |
+| AP488 | Preflight seed tái lập của feature ablation trước mọi fit | done, review PASS (AP488-R1) |
+| AP489 | Notebook truy nguyên ID khi hoán vị dòng trong feature ablation | done, review WARN (AP489-R1) |
+| AP493 | Preflight container embedding của feature ablation trước truy cập dữ liệu | done, review PASS (AP493-R1) |
+| AP496 | Preflight seed của train-size ablation trước mọi thao tác lấy mẫu | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP501 | Preflight callback của ablation tổng quát trước khi tạo hoặc fit router | blocked, chưa có phân xử độc lập (worker None) |
+| AP505 | Đối chứng learning curve khi ngân sách nhãn đếm theo dòng hoặc nhóm bài | done, review PASS (AP505-R2) |
+| AP510 | Đối chứng khoảng tin cậy đồng thời khi báo nhiều delta feature ablation | done, review PASS (AP510-R1) |
+| AP514 | Preflight kiểu DataFrame tại API feature ablation trước truy cập thuộc tính | done, review PASS (AP514-R1) |
+| AP518 | Đối chứng AUC learning curve khi các mức train được chấm trên tập eval khác nhau | done, review PASS (AP518-R1) |
+| AP523 | Đối chứng lỗi router khi pool nhiều seed bị nhầm thành nhiều câu độc lập | done, review PASS (AP523-R1) |
+| AP524 | Preflight seed của sampler review lỗi trước khi duyệt dữ liệu | done, review WARN (AP524-R1) |
+| AP527 | Từ chối lịch tỷ lệ train rỗng trước khi chạy learning-curve ablation | done, review PASS (AP527-R1) |
+| AP536 | Đối chứng learning curve khi nhiều tỷ lệ train làm tròn về cùng tập nhóm | done, review PASS (AP536-R1) |
+| AP542 | Learning curve truy nguyên nguồn vắng mặt ở từng mức train | done, review PASS (AP542-R1) |
+| AP548 | Preflight DataFrame tại ba API ablation tổng quát | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP555 | Xác thực đầy đủ lịch hệ số giá trước chạy price-sensitivity ablation | blocked, chưa có phân xử độc lập (worker None) |
+| AP565 | Notebook bản đồ nguồn vắng mặt trên learning curve | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP575 | Regression notebook AUC learning curve theo membership panel | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP580 | Regression notebook learning curve plateau theo thành viên train thực | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP582 | Regression output learning curve theo ngân sách nhãn dòng và nhóm | done, review WARN (AP582-R1) |
+| AP583 | Regression notebook lỗi router khi gộp nhiều seed trên cùng câu | done, review PASS (AP583-R1) |
+| AP585 | Regression ngữ nghĩa bảng CI đồng thời của notebook feature ablation | done, review PASS (AP585-R1) |
+| AP593 | Regression bảng ablation trọng số dòng và nhóm thực hiển thị | done, review PASS (AP593-R1) |
+| AP594 | Regression bảng interaction feature từ bốn ô factorial thực hiển thị | done, review PASS (AP594-R1) |
+| AP606 | Regression output feature ablation khóa đối chứng regularization | done, review WARN (AP606-R1) |
+| AP611 | Regression bảng review lỗi giữ riêng prevalence và tỷ lệ packet được hiển thị | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP612 | Regression bảng LOSO giữ đúng thang điểm fold và mẫu số cặp AUC hiển thị | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP616 | Regression bảng feature nguồn chưa thấy khóa vocabulary và đối chứng known-sourc | done, review WARN (AP616-R1) |
+| AP622 | Regression bảng feature ablation giữ đúng ID qua mọi hoán vị | done, review PASS (AP622-R1) |
+| AP623 | Regression heatmap nhãn routing bất đồng không biến marginal bounds thành CI | done, review PASS (AP623-R1) |
+| AP629 | Regression bảng đóng góp tầng local đối soát lời gọi và delta hai nhánh | done, review PASS (AP629-R1) |
+| AP631 | Regression ma trận lỗi router hiển thị nhãn 3 tách khỏi nhãn thiếu | done, review WARN (AP631-R1) |
+| AP632 | Regression bảng feature ablation khi đổi hệ tọa độ embedding một phía | done, review PASS (AP632-R1) |
+| AP638 | Regression output feature ablation tách seed fit khỏi thành viên dữ liệu | done, review PASS (AP638-R1) |
+| AP643 | Regression bảng nhiễu nhãn train theo can thiệp và membership được hiển thị | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP644 | Regression bảng AUC phân nguồn từ credit cặp tới stacked bar thực | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP649 | Regression bảng và hình winner optimism giữ riêng selection và confirmation | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP652 | Regression bảng coverage nguồn thực hiển thị trên learning curve | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP663 | Regression HTML packet lỗi đối soát coverage nguồn và overlap seed | done, review WARN (AP663-R1) |
+| AP670 | Regression HTML non-monotonic đối soát mask quan sát với oracle đầy đủ | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP674 | Regression HTML permutation importance đối soát nhóm feature dư thừa và SD | done, review PASS (AP674-R1) |
+| AP678 | Regression HTML source-mix router giữ riêng tỷ lệ gộp và tái trọng số | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP679 | Regression HTML can thiệp feature nguồn đối soát donor và delta đúng | done, review PASS (AP679-R1) |
+| AP687 | Regression Styled HTML LOSO một lớp giữ riêng undefined AUC và coverage | done, review PASS (AP687-R1) |
+| AP694 | Notebook hợp nhất artifact phân tích tuần 7 trên bundle synthetic | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP701 | Notebook ma trận preflight leakage trước mọi lần fit ablation | done, review PASS (AP701-R1) |
+| AP7034 | Đóng ô tuần 7 dòng 53: hoàn thiện trích dẫn và bibliography trực tiếp trong báo  | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP707 | Notebook kiểm nội dung đề và trace giữ nguyên dạng chữ trong báo cáo HTML offlin | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP712 | Notebook chặn DataFrame mơ hồ trước callback fit ablation | done, review PASS (AP712-R1) |
+| AP717 | Notebook learning curve giữ thành viên nhóm khi đảo thứ tự train | done, review PASS (AP717-R1) |
 <!-- AUTOPILOT-STATUS:END -->

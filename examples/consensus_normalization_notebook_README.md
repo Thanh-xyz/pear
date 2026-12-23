@@ -5,6 +5,27 @@ The notebook calls AP235's `run_example()` once, then imports presentation helpe
 from `notebooks/consensus_normalization_offline.py`. No parser, normalization,
 oracle rule or consensus threshold is copied or changed.
 
+## AP6017 — explicit helper-scope exception for AP263
+
+AP263's independent adjudication marked the original delivery **WARN / FIX**:
+AP263 itself created `notebooks/consensus_normalization_offline.py` outside its
+original write scope. Passing tests do not retroactively authorize that write.
+The AP6017 coordinator brief now explicitly includes that exact helper path in
+its write scope and requests review/documentation of the exception. This is a
+task-specific authorization, not permission to write other notebook helpers.
+
+AP6017 reviewed `build_views` (line 13), `filter_pairs` (line 61), and
+`plot_pair_counts` (line 71): presentation of cached harness results, filtering,
+and plotting respectively. The helper is retained without code changes;
+no normalization rule, gold decision, or assertion is relaxed to close the
+scope finding. The reviewed helper SHA-256 is
+`96f89f75f08e3eb7c6b3064754b62e9ebb2b0d1fce10281beaece292c7ad1393`.
+
+Evidence and command results are recorded in
+[`AP6017/report.md`](../data/processed/autopilot/20261222-sol2/artifacts/AP6017/report.md).
+This records the current scope exception without rewriting AP263's historical
+scope violation; final acceptance and independent review remain coordinator-owned.
+
 ## Read the views
 
 - Provenance includes fixture version, full input SHA-256, k=3, min_votes=2;

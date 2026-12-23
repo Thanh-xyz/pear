@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "readme_sha256": "7faed657acd37fbf7eddcddb842a4769a83d7e4d6633be0fcc7e9cb9e3fa6aa9",
+  "readme_sha256": "5eee19963e321b157aa5d3cb64176d21fafb71fc3c038b1372658a7533e1658d",
   "verification_scope": "static_only; executed_verified unknown; no clean clone or Run All",
   "blocks": [
     {
-      "line": 5,
+      "line": 11,
       "anchor": "kiểm-liên-kết-tài-liệu-nội-bộ-offline",
       "sha256": "b5a1209af7e50431c323dcf0d7d5d04287183521be0f6b83715364eb9d567c0e",
       "classification": "unknown",
@@ -12,23 +12,79 @@
       "evidence": []
     },
     {
-      "line": 56,
+      "line": 77,
       "anchor": "lệnh-nhanh-cho-proxy-demo--kiểm-thử-offline",
-      "sha256": "276c0270b45bace1cdd9c8c61fc8705de237a386f8f36fd5430b1651797636e4",
+      "sha256": "470705acc9b1600ee4cdf0c1279861ee685dc23e065b31cc12a4079be86094dc",
       "classification": "unknown",
-      "reason": "Not execution-verified. Unsupported shell syntax/continuations or executable; mixed block requires per-command review. Live/network risk indicators: production_proxy_or_demo.",
+      "reason": "Not execution-verified. Unsupported shell syntax/continuations or executable; mixed block requires per-command review. Live/network risk indicators: production_proxy_or_demo, live_benchmark. Help/dry-run flags are not proof of offline safety.",
       "evidence": []
     },
     {
-      "line": 88,
+      "line": 120,
       "anchor": "cài-đặt",
-      "sha256": "c6fc5d39bae7e3cffe09c6db4b67f9984ff9dd677627b94374260ca0c56ec1fb",
+      "sha256": "b4bfd308e17330e33fd5074038034e6e36655a0d5d84e2636917682ee798e2ee",
+      "classification": "unknown",
+      "reason": "Not execution-verified. Environment creation, activation, package installation and conditional environment-file copy use unsupported shell operators/executables. Network/package installation requires separate approval; no environment file was read.",
+      "evidence": []
+    },
+    {
+      "line": 131,
+      "anchor": "cài-đặt",
+      "sha256": "e552ed56f1317c19ea422d9bd0616e0534b22da247596ea3001cbbd12eb4c1d8",
       "classification": "unknown",
       "reason": "Not execution-verified. Unsupported shell syntax/continuations or executable; mixed block requires per-command review. Live/network risk indicators: network_or_install, model_probe.",
       "evidence": []
     },
     {
-      "line": 106,
+      "line": 172,
+      "anchor": "tái-tạo-kết-quả-thứ-tự-và-điều-kiện-đầu-vào",
+      "sha256": "2c9ab2ba6cac8895d28e7f730c59c71be7ce91d50dd50341ef112c2cc944e0ed",
+      "classification": "unknown",
+      "reason": "Not execution-verified. Three module help commands; entrypoint existence only. Help flags do not establish offline behavior of imports or prove reproduction of results.",
+      "evidence": []
+    },
+    {
+      "line": 188,
+      "anchor": "chạy-proxy",
+      "sha256": "7f9f0c5c98ea2d7d730eec9b37b3a1cf1ff69477ec48dc0be7c7fbee4fb56b71",
+      "classification": "unknown",
+      "reason": "Not execution-verified. Python module uvicorn is outside the supported module subset. Starts a real proxy server; production_proxy_or_demo risk, requests may invoke inference. Loopback is not proof of offline safety.",
+      "evidence": []
+    },
+    {
+      "line": 194,
+      "anchor": "chạy-proxy",
+      "sha256": "cedb252dedd002c86ddd7a55103c5c0e8ceb2b159bf946e5781b67d7aceea570",
+      "classification": "unknown",
+      "reason": "Not execution-verified. Unsupported curl executable; real loopback HTTP health/stats requests require a running server. Conservative network_or_install risk; these commands do not certify inference readiness.",
+      "evidence": []
+    },
+    {
+      "line": 210,
+      "anchor": "chạy-demo-gradio",
+      "sha256": "4fcffe82f98009cb9174d201bf36a73bb791375103ffa97eb5c0d4ae650ee4d2",
+      "classification": "unknown",
+      "reason": "Not execution-verified. Mixed package installation and real demo startup; network_or_install and production_proxy_or_demo risks. UI requests can invoke real models; no reviewed offline source evidence.",
+      "evidence": []
+    },
+    {
+      "line": 229,
+      "anchor": "docker-proxy-không-kèm-demo-hoặc-dữ-liệu",
+      "sha256": "4f9509ec0c737a03bb79aaf4f93d3554d5d3d55faed9c61d0ef0d1ced3d7c55b",
+      "classification": "unknown",
+      "reason": "Not execution-verified. Unsupported Docker executable; builds an image and starts a real proxy container. Build may fetch images/packages; absent parser live indicators do not establish offline safety.",
+      "evidence": []
+    },
+    {
+      "line": 238,
+      "anchor": "docker-proxy-không-kèm-demo-hoặc-dữ-liệu",
+      "sha256": "690d5f6d941e9e30285877967841183765e60ecbde5e1b718e1cefdd4bdfcad4",
+      "classification": "unknown",
+      "reason": "Not execution-verified. Unsupported Docker executable starts a real proxy with environment-file configuration; inference requires separate approval. No environment file was opened and no container command was executed.",
+      "evidence": []
+    },
+    {
+      "line": 252,
       "anchor": "snapshot-nguồn-trước-khi-chuẩn-hóa",
       "sha256": "39cb295b68ff3ecac3a014d8e95b6667336932af171bc4ed9350e542ace3a2e1",
       "classification": "unknown",
@@ -36,7 +92,7 @@
       "evidence": []
     },
     {
-      "line": 117,
+      "line": 263,
       "anchor": "tái-tạo-dữ-liệu-tuần-1",
       "sha256": "b3076325a3b12afdb6f870d17804702cd95eba95d5cbdc81945cdf0eac233e10",
       "classification": "unknown",
@@ -44,7 +100,7 @@
       "evidence": []
     },
     {
-      "line": 126,
+      "line": 272,
       "anchor": "tái-tạo-dữ-liệu-tuần-1",
       "sha256": "51340ea6db2b19c546f3c0a62b6d24cda2e41a374e6eee1f634e23953c974141",
       "classification": "unknown",
@@ -52,7 +108,7 @@
       "evidence": []
     },
     {
-      "line": 148,
+      "line": 294,
       "anchor": "kiểm-chất-lượng-dữ-liệu-bằng-notebook",
       "sha256": "d043894b263c483f804bb30450824e6e985144e4239e412fa09f3f914916d224",
       "classification": "unknown",
@@ -60,7 +116,7 @@
       "evidence": []
     },
     {
-      "line": 157,
+      "line": 303,
       "anchor": "kiểm-chất-lượng-dữ-liệu-bằng-notebook",
       "sha256": "2555ef4fe0fef6c8a9f36e0fc2889b94420dc2bfc0ae371bf4a7ec339b389bbe",
       "classification": "unknown",
@@ -68,7 +124,7 @@
       "evidence": []
     },
     {
-      "line": 167,
+      "line": 313,
       "anchor": "eda-cấu-trúc-offline",
       "sha256": "4a1ec7394ee3d9cf7aeb76b66ffd2f64d83c1267269abb2990915c133f56c6ce",
       "classification": "unknown",
@@ -76,7 +132,7 @@
       "evidence": []
     },
     {
-      "line": 180,
+      "line": 326,
       "anchor": "baseline-offline-và-readiness",
       "sha256": "fbd99ae20c15d46eb04939120acb20c6a34aedffcedb2999a113df460a65ae96",
       "classification": "unknown",
@@ -84,7 +140,7 @@
       "evidence": []
     },
     {
-      "line": 198,
+      "line": 344,
       "anchor": "audit-bộ-chấm-offline",
       "sha256": "2e6daa1a486f053119f44be4b6ad7b04cb5ae926056c94ddc2eb687e5ee19b3d",
       "classification": "offline",

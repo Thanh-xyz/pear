@@ -120,7 +120,6 @@ def _check_artists(figures):
 
 GUARD = '''
 import socket, json
-get_ipython().run_line_magic('matplotlib', 'inline')
 def _ap639_block(*args, **kwargs):
     raise AssertionError('AP639 forbids network and DNS')
 for _name in ('connect', 'connect_ex', 'sendto', 'sendmsg'):
@@ -134,6 +133,12 @@ except AssertionError:
     pass
 else:
     raise AssertionError('network guard inactive')
+# The evaluator dependency sets matplotlib.use('Agg') on first import.
+# Load that dependency under the network guard BEFORE configuring notebook
+# display; otherwise it silently replaces inline after the capture is installed.
+# The notebook still executes its own imports and every presentation cell.
+import examples.chain_paired_quantile_estimands_offline
+get_ipython().run_line_magic('matplotlib', 'inline')
 import matplotlib.pyplot as _ap639_plt
 from matplotlib.container import BarContainer as _ap639_BarContainer
 _ap639_figures = []

@@ -203,6 +203,9 @@ def rendered_tables(result):
         {"metric": "output (tokens)", "known_requests": 6, "denominator_requests": 6,
          "known_subtotal": result["ledger"].tokens_out.sum(), "complete_total": result["ledger"].tokens_out.sum()},
     ])
-    return {name: frame.to_html(index=False, table_id=name, na_rep="unknown", float_format=lambda v: f"{v:.6g}")
+    # Object columns can render None literally despite to_html's na_rep.
+    # Normalize missing display values without changing the source frames/stats.
+    return {name: frame.astype(object).where(frame.notna(), "unknown").to_html(
+                index=False, table_id=name, na_rep="unknown", float_format=lambda v: f"{v:.6g}")
             for name, frame in (("identity-ledger", ledger), ("checkpoints", result["checkpoints"]),
                                 ("coverage", coverage), ("stats", pd.DataFrame([stats])))}

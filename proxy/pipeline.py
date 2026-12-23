@@ -238,6 +238,8 @@ class ProxyPipeline:
             thinking_tokens = chain._sum_optional([s.thinking_tokens for s in steps] + [c.get("thinking_tokens") for c in routing_calls])
             cost = chain._sum_optional([s.cost_usd for s in steps] + [c.get("cost_usd") for c in routing_calls])
             error = next((s.error for s in steps if s.error is not None), None)
+            if error is None and (not isinstance(answer, str) or not answer.strip()):
+                error = "generation_invalid_text"
             trace = [asdict(s) for s in steps]
             if self.enable_cache and error is None and answer.strip():
                 cache.put(question, answer, tier, embedding=embedding)

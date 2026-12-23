@@ -101,8 +101,9 @@ class CapacityCache:
                 evicted, _ = self.residents.popitem(last=False)
                 self.cache = self._empty()
                 for key, payload in self.residents.items():
-                    self.cache.put(QUESTIONS[key][0], payload, "synthetic")
-            self.cache.put(question, answer, "synthetic")
+                    self.cache.put(QUESTIONS[key][0], payload, "local")
+            # FakeClient is synthetic, but payload tier follows production's enum.
+            self.cache.put(question, answer, "local")
             self.residents[question_id] = answer
         assert len(self.cache) == len(self.residents) <= self.capacity
         return {"question_id": question_id, "hit": lookup.hit,

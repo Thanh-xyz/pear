@@ -1,11 +1,10 @@
 # AP678 — Oracle HTML cho source-mix (offline)
 
-**État kiểm chứng: BLOCKED.** Lượt chạy AP678 phát hiện regression hiện hữu:
-`eval.error_analysis._source_bucket` trả tagged tuple `(missing, source)` nhưng
-`eval.route_error_impact` hiển thị nguyên tuple như tên nguồn. Vì vậy source-mix
-không khớp raw weight keys, trả `not_computable` cho cả ba scenario. Oracle giữ
-assertion tên nguồn đúng, không chấp nhận tuple để làm test xanh. Cần sửa tương
-thích helper và chạy lại trước khi coi các kiểm chứng dưới đây là PASS.
+**Sửa regression AP6072 (AP678).** `eval.route_error_impact` giữ tagged tuple
+`(missing, source)` làm khóa nhóm nội bộ nhưng xuất tên nguồn ở `source` và cờ
+`source_is_missing` riêng, tương thích `eval.error_analysis`. Nguồn thiếu vẫn
+tách khỏi chuỗi literal `<missing>`. Oracle HTML giữ nguyên assertion tên nguồn
+và ba negative controls; không chấp nhận tuple để làm test xanh.
 
 Liên hệ [phân tích lỗi theo nguồn tuần 7](../docs/templates/weeks/week07.md)
 và [notebook source-mix](../notebooks/router_source_mix_offline.ipynb), các ô
@@ -42,5 +41,5 @@ A/B lần lượt 0.18/0.53 và 0.60/0.25. Không suy correctness loss từ unde
 
 Ba negative controls sửa trực tiếp một ô HTML và phải bị oracle phát hiện:
 normalized weight 0.8 → 0.7; pooled → equal-source average; valid pairs 20 → 22.
-Notebook/helper không đổi. Guard là regression harness Python, không phải sandbox
+Notebook/oracle không đổi; chỉ sửa helper xuất nguồn. Guard là regression harness Python, không phải sandbox
 hệ điều hành đối với code đối nghịch; không chứng nhận dữ liệu/nhãn thực sạch.

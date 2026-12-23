@@ -1,4 +1,5 @@
 """Offline production-call, independent-score and saved Run All evidence."""
+import ast
 import json
 from pathlib import Path
 import socket
@@ -10,7 +11,7 @@ import pytest
 from nbclient import NotebookClient
 
 from notebooks.phobert_independent_scores_view import (
-    FIXTURES, offline_only, plot_scores, run_demo, select_rows,
+    FIXTURES, offline_only, plot_scores, run_demo, select_rows, source_hashes,
 )
 from src.routers.phobert import PhoBERTRouter
 
@@ -69,6 +70,7 @@ def test_guard_restoration_and_figure():
 
 
 def test_clean_kernel_and_saved_outputs():
+    before = source_hashes()
     saved = nbformat.read(NOTEBOOK, as_version=4)
     executed = NotebookClient(nbformat.read(NOTEBOOK, as_version=4), timeout=120,
                               kernel_name="python3",
@@ -84,3 +86,17 @@ def test_clean_kernel_and_saved_outputs():
         for marker in ("not_reviewed", "synthetic-all-high", "score_sum", "wrong_softmax_tier",
                        "fixture_sha256", "source_sha256", "3/3", "2/3", "unknown"):
             assert marker in text
+        metadata_outputs = [o for o in code[0].outputs
+                            if "text/plain" in o.get("data", {})]
+        assert len(metadata_outputs) == 1
+        metadata = ast.literal_eval(metadata_outputs[0].data["text/plain"])
+        assert metadata["source_sha256"] == before
+    assert source_hashes() == before
+
+
+def test_source_change_rejected():
+    hashes = source_hashes()
+    with patch("notebooks.phobert_independent_scores_view.source_hashes",
+               side_effect=[hashes, {**hashes, "src/routers/phobert.py": "changed"}]):
+        with pytest.raises(RuntimeError, match="Source changed"):
+            run_demo()

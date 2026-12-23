@@ -131,7 +131,7 @@ Tuần 5 trùng dịp Giáng sinh: nên đặt các lượt chạy chain qua đ�
 | AP038 | Xác thực schema Analyze trước khi chuyển sang Solve | blocked, chưa có phân xử độc lập (worker PASS) |
 | AP039 | Bảo toàn tính nhất quán semantic cache khi ghi lỗi và chạy đồng thời | BLOCKED (AP092: sửa proxy/pipeline.py ngoài write_scope queue) |
 | AP040 | Ghép điểm Tutor theo định danh hai phía, không ghép ngầm theo vị trí | WARN (AP092) |
-| AP052 | Làm nghiêm JSON rubric Tutor trước khi tính độ đồng thuận | chờ chạy |
+| AP052 | Làm nghiêm JSON rubric Tutor trước khi tính độ đồng thuận | blocked, chưa có phân xử độc lập (worker None) |
 | AP055 | Bảng so sánh chain ghép cặp theo ID với mẫu số minh bạch | done, review PASS (AP055-R1) |
 | AP057 | Chặn chain tiếp tục khi Solve hoặc Verify lỗi dù response chứa nội dung hợp lệ | blocked, chưa có phân xử độc lập (worker PASS) |
 | AP061 | Làm nghiêm JSONL và vector đầu vào của cache evaluator | blocked, chưa có phân xử độc lập (worker PASS) |
@@ -198,4 +198,120 @@ Tuần 5 trùng dịp Giáng sinh: nên đặt các lượt chạy chain qua đ�
 | AP282 | Notebook phân biệt phát hiện lỗi, truyền feedback và sửa được lời giải | blocked, chưa có phân xử độc lập (worker WARN) |
 | AP283 | Notebook lợi ích biên của ngân sách retry Verify | blocked, chưa có phân xử độc lập (worker WARN) |
 | AP284 | Notebook kiểm khóa chính sách cache trên val synthetic trước replay | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP288 | Notebook ghép cặp Verify quan sát và oracle trên cùng tape Solve | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP293 | Notebook truy nguyên cache chọn sai entry khi corpus có distractor | done, review WARN (AP293-R1) |
+| AP296 | Đối chứng thiên lệch vị trí chấm Tutor bằng lịch rating synthetic | done, review PASS (AP296-R2) |
+| AP297 | Đo precision cache khi tỷ lệ paraphrase triển khai khác bộ kiểm | done, review PASS (AP297-R1) |
+| AP302 | Notebook precision cache khi tỷ lệ paraphrase triển khai thay đổi | done, review PASS (AP302-R1) |
+| AP305 | Notebook crossover thứ tự chấm Tutor với định danh che cấu hình | done, review PASS (AP305-R1) |
+| AP306 | Bảo toàn chữ hoa thường của ký hiệu toán trong khóa exact cache | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP307 | Kiểm solve_tier và aux_tier trước khi chain tạo client | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP308 | Notebook đối chiếu C2 và C2-mix bằng ledger gọi từng bước | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP313 | Đối chứng thiên lệch bỏ phiếu chấm Tutor thiếu theo mức bất đồng | done, review PASS (AP313-R1) |
+| AP321 | Tách thiên lệch chọn mẫu do Verify dừng sớm khỏi latency từng vòng | done, review PASS (AP321-R1) |
+| AP323 | Regression bảo toàn feedback Verify nhiều vòng trong prompt Solve | done, review PASS (AP323-R1) |
+| AP333 | Replay giới hạn dung lượng cache và working set bằng lịch offline | done, review PASS (AP333-R1) |
+| AP339 | Notebook độ nhạy đồng thuận Tutor khi thiếu điểm chấm có chọn lọc | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP344 | Đo tăng trưởng prompt retry Verify bằng ledger nội dung offline | done, review PASS (AP344-R1) |
+| AP346 | Chặn feedback Verify dạng object hoặc list trước khi ghép vào prompt Solve | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP347 | Đối chứng cache hòa cosine nhưng khác đáp án bằng hoán vị thứ tự chèn | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP350 | Làm nghiêm JSON đầu vào packet Tutor trước khi kiểm provenance | done, review PASS (AP350-R1) |
+| AP359 | Tính trung bình telemetry chain bền số học với giá trị hữu hạn cực lớn | done, review PASS (AP359-R1) |
+| AP362 | Notebook truy nguyên selection do Verify dừng sớm bằng paired tape | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP367 | Từ chối payload cache không hợp lệ trước encoder và trước upsert | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP370 | Nạp và khóa bộ prompt chain trước lượt gọi đầu tiên | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP386 | Không công bố final_text hợp lệ giả từ response lỗi hoặc phi văn bản của C0–C1 | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP389 | Notebook ledger hòa vốn cache gồm encoder lookup và ghi entry | done, review PASS (AP389-R1) |
+| AP392 | Notebook phân rã kích thước prompt qua vòng Verify retry | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP393 | Giữ chi phí chain chưa biết khi usage thiếu hoặc retry trước chưa rõ | done, review PASS (AP393-R1) |
+| AP400 | Từ chối embedding zero-norm trước khi đưa vào semantic cache | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP404 | Notebook rà ứng viên lộ đáp án Tutor hint với offset Unicode | done, review WARN (AP404-R1) |
+| AP411 | Notebook ledger chi phí chain khi thiếu usage ở một bước hoặc retry | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP422 | Từ chối embedding phức trước khi chuẩn hóa semantic cache | done, review PASS (AP422-R1) |
+| AP425 | Kiểm kiểu bộ đếm trace trước khi công bố coverage retry chain | done, review PASS (AP425-R1) |
+| AP426 | Cô lập response rubric phi văn bản trong Tutor judge replay | done, review PASS (AP426-R1) |
+| AP430 | Xác thực cờ bảo vệ và ngưỡng khi khởi tạo semantic cache | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP432 | Notebook truy nguyên cache hòa cosine nhưng khác đáp án | done, review PASS (AP432-R1) |
+| AP435 | Notebook đối chứng thiên lệch judge Tutor theo nhãn tác giả giả lập | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP439 | Notebook đo lookup cache theo kích thước với đồng hồ thật và đối chứng xác định | done, review PASS (AP439-R1) |
+| AP441 | Giữ usage chưa biết khi extra của chain là Mapping không phải dict | done, review PASS (AP441-R1) |
+| AP442 | Notebook tách tương quan Tutor trong nguồn khỏi tương quan do trộn nguồn | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP446 | Chuẩn hóa trường error của response chain thành marker an toàn và tuần tự hóa đư | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP450 | Chuẩn hóa lỗi chuyển embedding cache vượt miền float64 mà không đổi snapshot | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP456 | Giữ tổng token nguyên chính xác trong bảng phân rã bước chain | done, review WARN (AP456-R1) |
+| AP457 | Chặn semantic cache bỏ mất dấu âm Unicode trong chữ ký số | done, review PASS (AP457-R1) |
+| AP461 | Đối chứng đồng thuận Tutor khi trộn chế độ hint và full | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP463 | Chặn chain chấp nhận response có error nằm trong extra | done, review PASS (AP463-R1) |
+| AP467 | Giữ similarity cosine công bố bởi semantic cache trong miền hợp lệ | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP470 | Notebook rủi ro chấp nhận sai tích lũy qua nhiều vòng Verify | done, review WARN (AP470-R1) |
+| AP475 | Notebook truy nguyên dấu âm Unicode qua numeric guard và cache lookup | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP478 | Làm rõ hợp đồng kiểu config và tutor_mode tại API chain | done, review WARN (AP478-R1) |
+| AP481 | Không tự chọn client mặc định khi factory chain được truyền vào nhưng falsey | done, review PASS (AP481-R1) |
+| AP483 | Xác thực encoder semantic cache ngay tại constructor | done, review WARN (AP483-R1) |
+| AP491 | Notebook phân biệt Analyze đúng schema với kế hoạch đúng và Verify chấp nhận | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP494 | Notebook phân biệt đồng thuận điểm Tutor tổng hợp với bất đồng từng tiêu chí | done, review WARN (AP494-R1) |
+| AP495 | Notebook nhân chứng biên ngưỡng cache giữa cosine tính được và score công bố | done, review PASS (AP495-R1) |
+| AP503 | Xác thực định danh lịch judge Tutor trước khi replay fixture | done, review PASS (AP503-R1) |
+| AP506 | Đối chứng tương quan Tutor khi cùng một bài được chấm ở nhiều cấu hình | done, review WARN (AP506-R1) |
+| AP511 | Đối chứng kappa có trọng số và tương quan khi chấm rubric Tutor thứ bậc | done, review PASS (AP511-R1) |
+| AP517 | Phân biệt delta p95 giữa cấu hình với p95 chênh lệch latency ghép cặp | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP529 | Đối chứng độ nghiêm người chấm bị lẫn với hiệu ứng cấu hình Tutor | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP534 | Đối chứng phát hiện lỗi và định vị đúng bước sai của Verify | done, review PASS (AP534-R1) |
+| AP535 | Đối soát số lỗi gốc và số lượt bị ảnh hưởng khi cache phát lại đáp án sai | done, review PASS (AP535-R1) |
+| AP537 | Đối chứng điều kiện có đáp án tham khảo trong prompt judge Tutor | done, review PASS (AP537-R1) |
+| AP541 | Đối chứng bất định delta cost chain phụ thuộc covariance ghép cặp | done, review PASS (AP541-R1) |
+| AP547 | Preflight lịch cấu hình cache evaluator trước khi tạo cache | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP552 | Preflight mode và đáp án tham khảo tại builder prompt judge Tutor | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP554 | Preflight trường text và error của toàn bộ fixture judge Tutor | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP556 | Chặn cột DataFrame trùng trước khi bootstrap cache và benchmark | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP558 | Notebook giải thích CI cache khi nhiều replicate không có mẫu số | done, review WARN (AP558-R1) |
+| AP564 | Notebook trực quan covariance của delta cost chain | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP570 | Xác thực selector của bảng chain phân tầng mà không lọc nhầm âm thầm | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP571 | Kiểm biến hình bảo toàn mẫu số và phân tầng chẩn đoán Verify | done, review PASS (AP571-R1) |
+| AP572 | Regression cô lập snapshot và lịch sử gọi của Tutor judge replay | done, review PASS (AP572-R1) |
+| AP574 | Regression notebook cache đối soát nguồn lỗi và request bị ảnh hưởng | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP576 | Regression output notebook đối chứng reference của Tutor judge | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP579 | Regression notebook Verify giữ riêng detection và localization unknown | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP588 | Regression bảng ordinal Tutor theo ma trận nhầm lẫn thực sự hiển thị | done, review PASS (AP588-R1) |
+| AP589 | Regression bảng CI Tutor khi nhiều cấu hình cùng thuộc một bài | done, review PASS (AP589-R1) |
+| AP592 | Regression output Tutor attrition khóa bảng coverage và cổng incomplete | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP595 | Regression output Verify lặp lại từ tape đến bảng và histogram | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP597 | Regression bảng Tutor triệt tiêu sai lệch giữa các tiêu chí thực hiển thị | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP598 | Regression bảng biên cosine cache bảo toàn độ chính xác hiển thị | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP601 | Regression bảng cổng Analyze giữ riêng schema kế hoạch và verdict Verify | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP604 | Regression bảng chain theo nguồn từ delta ghép cặp tới hình thực hiển thị | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP609 | Regression bảng prompt retry chain đối soát từng thành phần byte được hiển thị | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP610 | Regression bảng cache theo thứ tự đến khóa lineage và đối chứng không cache | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP615 | Regression bảng tail latency chain giữ đúng tổng request và coverage thiếu | done, review PASS (AP615-R1) |
+| AP617 | Regression bảng drift encoder cache giữ riêng semantic và exact controls | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP621 | Regression bảng stopping chain phân biệt nhóm dừng và vòng còn quan sát | done, review PASS (AP621-R1) |
+| AP627 | Regression bảng chi phí chain giữ tổng unknown khác subtotal và zero | done, review PASS (AP627-R1) |
+| AP635 | Regression bảng Tutor rewrite giữ riêng đáp án Solve và đáp án cuối | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP636 | Regression output phân công người chấm Tutor khi không có cặp chung | done, review PASS (AP636-R1) |
+| AP639 | Regression bảng phân vị chain phân biệt hai estimand từ output thực | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP640 | Regression bảng crossover nhãn tác giả Tutor và đường biểu diễn thực | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP646 | Regression bảng và histogram cơ chế feedback Verify từ ledger thực hiển thị | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP647 | Regression output hòa vốn cache từ sự kiện exclusive tới stacked bar | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP648 | Regression output crossover vị trí chấm Tutor từ lịch mù tới đường delta | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP651 | Regression bảng covariance chain từ HTML thực hiển thị | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP656 | Regression bảng CI cache khi bootstrap thiếu mẫu số thực hiển thị | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP661 | Regression HTML retry Verify giữ coverage và delta có dấu | done, review PASS (AP661-R1) |
+| AP662 | Regression Styled HTML C2-mix đối soát tầng gọi và tổng unknown | done, review PASS (AP662-R1) |
+| AP668 | Regression HTML Tutor trộn nguồn giữ sáu cặp duy nhất sau tái trọng số | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP672 | Regression HTML cache hòa cosine khóa bảng ứng viên và đối chứng exact | done, review PASS (AP672-R1) |
+| AP673 | Regression HTML Tutor hint giữ riêng số item số span và offset Unicode | done, review PASS (AP673-R1) |
+| AP675 | Regression HTML lookup cache đối soát phân vị từ mẫu thời gian và control clock | done, review PASS (AP675-R1) |
+| AP676 | Regression HTML Verify oracle đối soát đáp án được giao và Solve cuối | done, review PASS (AP676-R1) |
+| AP680 | Regression HTML cache đổi nghĩa giữ nguyên số đối soát hit sai và exact control | blocked, chưa có phân xử độc lập (worker BLOCKED) |
+| AP681 | Regression HTML cache dấu Unicode từ chữ ký số tới bộ đếm lookup | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP683 | Regression HTML chu kỳ Solve tách số finding khỏi coverage quan sát | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP684 | Regression HTML Tutor trộn hint/full đối soát cặp rubric và tương quan | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP690 | Notebook đối soát trạng thái cold và warm cache giữa cấu hình benchmark | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP691 | Notebook ghép cặp C3 hint–full từ ledger trước và sau Tutor | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP692 | Notebook resume chain từ checkpoint bền vững đến ledger lời gọi | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP698 | Notebook kiểm bàn giao feedback Verify nguyên văn qua nhiều lượt chain | done, review PASS (AP698-R1) |
+| AP704 | Notebook ma trận response lỗi qua bốn bước chain và ranh giới công bố kết quả | blocked, chưa có phân xử độc lập (worker WARN) |
+| AP706 | Notebook cache upsert đối soát snapshot trước lỗi và vùng lân cận sau thay thế | blocked, chưa có phân xử độc lập (worker PASS) |
+| AP710 | Notebook kiểm cache không bị đổi payload qua object trả về | done, review PASS (AP710-R1) |
+| AP715 | Notebook đối chứng tái sử dụng chain với lần chạy mới độc lập | done, review PASS (AP715-R1) |
 <!-- AUTOPILOT-STATUS:END -->

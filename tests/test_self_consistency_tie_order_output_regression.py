@@ -105,7 +105,9 @@ def check_witness(html, trace_html, keys):
         e = expected[row['row_id']]
         for field in ('scenario', 'answer', 'final_tier', 'review_status'):
             assert row[field] == e[field]
-        assert ast.literal_eval(row['order']) == e['order']
+        # Pandas displays tuple members without string quotes in HTML.
+        # Compare their displayed values, preserving order and multiplicity.
+        assert tuple(str(v) for v in ast.literal_eval(row['order'])) == e['order']
         assert row['local_consensus'] == str(e['local_consensus'])
         for field in ('calls_count', 'tier_transitions'):
             assert int(row[field]) == e[field]
@@ -137,7 +139,10 @@ def check_artists(figures):
         for i, scenario in enumerate(names):
             n = sum(v['answer'] == answer and v['scenario'] == scenario for v in expected.values())
             x, y, w, h = left['bars'][ai * 4 + i]
-            assert [x, y, w, h] == pytest.approx([i - .25, bottoms[i], .5, n])
+            # Pandas anchors zero-height stacked rectangles at zero; only
+            # nonempty segments start at the accumulated stack height.
+            baseline = bottoms[i] if n else 0
+            assert [x, y, w, h] == pytest.approx([i - .25, baseline, .5, n])
             bottoms[i] += n
     assert bottoms == [3, 4, 6, 6]
     for j in range(2):

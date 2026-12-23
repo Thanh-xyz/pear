@@ -18,7 +18,14 @@ def table():
 def test_metamorphic_contract(case, table):
     row = table.set_index("id").loc[case["id"]]
     assert bool(row.observed_hit) == case["expected_hit"]
-    assert row.observed_match == case["expected_match"]
+    # Legacy example fixtures predate case-preserving exact keys. Identical
+    # synthetic embeddings still produce semantic hits for changed case.
+    case_changed = case["transformation"] in ("case", "case_whitespace")
+    expected_match = "semantic" if case_changed else case["expected_match"]
+    assert row.observed_match == expected_match
+    if case_changed:
+        assert " ".join(case["before"].split()) != " ".join(case["after"].split())
+        assert row.similarity == pytest.approx(1.0)
     assert row.before_signature == tuple(case["base_signature"])
     changed = "one_number" in case["transformation"] or not case["guard"]
     if changed:
@@ -36,7 +43,8 @@ def test_metamorphic_contract(case, table):
         assert row.before_signature == row.after_signature
         assert not bool(row.rejected_number_mismatch)
         assert row.returned_answer == "synthetic-stored-answer:" + case["id"]
-    if case["expected_match"] == "exact":
+    if expected_match == "exact":
+        assert " ".join(case["before"].split()) == " ".join(case["after"].split())
         assert row.normalized_before == row.normalized_after
 
 

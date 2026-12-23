@@ -1,6 +1,5 @@
 """AP644: display-layer regression against raw positive/negative pair credits."""
 import copy
-import hashlib
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -219,10 +218,7 @@ def presentation():
     text = "".join(o.get("text", "") for o in nb.cells[-1].outputs)
     captured = json.loads(text.split("AP644_CAPTURE=", 1)[1])
     assert captured["raw"] == [raw_rows(s) for s in SCENARIOS]
-    target = ROOT / "data/processed/autopilot/20261222-sol2/artifacts/AP644"
-    target.mkdir(parents=True, exist_ok=True)
-    (target / "presentation.json").write_text(json.dumps(dict(
-        source_sha256=hashlib.sha256(original).hexdigest(), html=htmls, **captured), indent=2))
+    # Keep captures in memory: pytest must not overwrite shared review artifacts.
     return htmls, captured["figures"]
 
 

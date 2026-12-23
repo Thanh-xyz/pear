@@ -27,7 +27,7 @@ def build_bundle(workspace):
             correctness = [label <= tier for tier in range(3)]
             if split == 'val' and i == 0:
                 correctness = [True, False, False]
-            labels.append(dict(common, label_status='assigned', label=str(label),
+            labels.append(dict(common, label_status='assigned', label=label,
                                correct_local=correctness[0], correct_flash=correctness[1],
                                correct_pro=correctness[2], cost_usd_local=0.0,
                                cost_usd_flash=0.001, cost_usd_pro=0.004))

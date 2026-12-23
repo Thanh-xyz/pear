@@ -17,6 +17,8 @@ The notebook resolves imports from root or `notebooks/`. It saves provenance
 (fixture/source SHA-256, seed 541, 2,000 bootstrap draws), an eight-family manifest,
 four-row marginal table, variance/covariance reconciliation and percentile-CI table.
 Two figures show question-level pairings and mean-delta CIs. Two variants per
+The setup explicitly selects the Jupyter inline Matplotlib backend so both
+`plt.show()` calls persist PNG outputs even when the environment defaults to Agg.
 family overlap in the scatter. Resample **8 whole families, not 16 independent IDs**.
 Cost units are hypothetical synthetic USD/question; variance/covariance use
 synthetic USD². Review status is `not_reviewed`.

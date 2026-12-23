@@ -19,6 +19,12 @@ cho cả ba tầng, có encoder, embedding tường minh và exact-only.
 
 Lệnh kiểm:
 
+AP6021: phạm vi giao lại đã bao gồm `tests/test_cache_entry_isolation.py`.
+Hai fixture case-preserving mà AP367 đã sửa (`Sum 7` trong helper exact;
+` seed   7 ` trong upsert) được giữ nguyên, không thay validator/assertion.
+Baseline AP6021 chạy lại toàn bộ test isolation và payload không có failure
+trong hai module này. Coordinator vẫn là bên xác nhận ownership lịch sử.
+
 ```bash
 .venv/bin/python -m pytest tests/test_cache.py tests/test_cache_upsert.py tests/test_cache_consistency.py tests/test_cache_entry_isolation.py tests/test_cache_payload_validation.py
 git diff --check

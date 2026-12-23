@@ -5,7 +5,7 @@ and harness are read-only. Numeric tolerance follows pandas' six-decimal HTML.
 """
 import ast
 from copy import deepcopy
-from io import StringIO
+from html.parser import HTMLParser
 from pathlib import Path
 import statistics
 
@@ -20,6 +20,73 @@ from examples.chain_cost_pair_covariance_offline import fixed_fixture, run_examp
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = ROOT / "notebooks/chain_cost_pair_covariance_offline.ipynb"
 PANELS = ("neighbor_pairs", "reverse_pairs")
+
+
+class _RenderedTableParser(HTMLParser):
+    """Read pandas' flat HTML table without optional lxml/html5lib packages."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.rows = []
+        self.headers = []
+        self.in_header = False
+        self.row = None
+        self.cell = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "thead":
+            self.in_header = True
+        elif tag == "tr":
+            self.row = []
+        elif tag in ("th", "td"):
+            self.cell = []
+
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "thead":
+            self.in_header = False
+        elif tag in ("th", "td") and self.cell is not None:
+            self.row.append("".join(self.cell).strip())
+            self.cell = None
+        elif tag == "tr" and self.row is not None:
+            (self.headers if self.in_header else self.rows).append(self.row)
+            self.row = None
+
+
+def _read_table(html):
+    parser = _RenderedTableParser()
+    parser.feed(html)
+    parser.close()
+    header = parser.headers[0]
+    rows = parser.rows
+    assert len(parser.headers) in (1, 2)
+    if len(parser.headers) == 2:
+        # pandas emits the named index as a separate header, not a data row.
+        assert all(value == "" for value in parser.headers[1][1:])
+    assert rows and all(len(row) == len(header) for row in rows)
+    table = pd.DataFrame([row[1:] for row in rows],
+                         columns=header[1:], index=[row[0] for row in rows])
+    # Match pandas' numeric inference without changing tuple/ID text columns.
+    for column in table:
+        try:
+            table[column] = pd.to_numeric(table[column], errors="raise")
+        except ValueError:
+            pass
+    return table
+
+
+def test_stdlib_parser_preserves_named_index_values_and_escaped_text():
+    original = pd.DataFrame({"value": [1.25, -2.5],
+                             "ids": ["('a', 'b')", "x < y & z"]},
+                            index=pd.Index(["first", "second"], name="panel"))
+    parsed = _read_table(original.to_html())
+    assert list(parsed.index) == list(original.index)
+    assert list(parsed.columns) == list(original.columns)
+    assert parsed.value.tolist() == original.value.tolist()
+    assert parsed.ids.tolist() == original.ids.tolist()
 
 
 @pytest.fixture(scope="module")
@@ -76,7 +143,7 @@ for _probe in (lambda: socket.create_connection(('192.0.2.1', 443)),
 
 
 def _tables(html):
-    tables = [pd.read_html(StringIO(text), index_col=0)[0] for text in html]
+    tables = [_read_table(text) for text in html]
     manifest, marginal, variance, interval = tables[2:]
     assert list(variance.index) == list(interval.index) == list(PANELS)
     assert len(manifest) == 8 and len(marginal) == 4
@@ -171,7 +238,7 @@ def test_rendered_values_match_manifest_independent_pairing_and_harness(rendered
 def test_validator_rejects_corrupted_rendered_output(rendered, mutation):
     corrupted = deepcopy(rendered)
     index = 5 if mutation == "n_groups" else 4
-    table = pd.read_html(StringIO(corrupted[index]), index_col=0)[0]
+    table = _read_table(corrupted[index])
     if mutation == "covariance":
         table.loc["neighbor_pairs", "sample_covariance"] += 1
     elif mutation == "n_groups":

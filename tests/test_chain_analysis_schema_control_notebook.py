@@ -73,7 +73,9 @@ def output_signature(nb):
             if 'image/png' not in o.get('data', {})]
 
 
-def test_clean_kernel_and_saved_outputs(replay):
+def test_clean_kernel_and_saved_outputs(replay, tmp_path, monkeypatch):
+    output_dir = tmp_path / 'ap491-replay'
+    monkeypatch.setenv('AP491_OUTPUT_DIR', str(output_dir))
     saved = nbformat.read(NOTEBOOK, as_version=4)
     nbformat.validate(saved)
     clean = nbformat.reads(nbformat.writes(saved), as_version=4)
@@ -83,6 +85,14 @@ def test_clean_kernel_and_saved_outputs(replay):
             cell.execution_count = None
     executed = NotebookClient(clean, timeout=120, kernel_name='python3',
                               resources={'metadata': {'path': str(ROOT)}}).execute()
+    assert {p.name for p in output_dir.iterdir()} == {
+        'stopping_gates.png', 'fixture.json', 'replay.json', 'gates.json',
+    }
+    assert json.loads((output_dir / 'fixture.json').read_text()) == replay['spec']
+    assert json.loads((output_dir / 'replay.json').read_text()) == replay['records']
+    gates = json.loads((output_dir / 'gates.json').read_text())
+    assert len(gates) == 16 and sum(row['calls'] for row in gates) == 40
+    assert (output_dir / 'stopping_gates.png').read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
     assert output_signature(saved) == output_signature(executed)
     for nb in [saved, executed]:
         code = [c for c in nb.cells if c.cell_type == 'code']

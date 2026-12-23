@@ -19,6 +19,13 @@ The execution test denies socket networking and runs cells in an empty temporary
 working directory, with an explicit repository-root override. Notebook execution
 does not write datasets or additional artifacts.
 
+The plot explicitly displays the figure and registers IPython's PNG formatter
+when absent: the Agg backend alone can otherwise save only a text representation.
+An existing formatter (including the export-regression instrumentation) is kept.
+Clean-kernel execution must save exactly one PNG; tests retain that assertion.
+The locked switching witness is 0.2; 0.25 and its next representable float have
+the same dispatch and must not be presented as a switching boundary.
+
 ## Evidence and limits
 
 - Grid × constraint table: reference 15 thresholds / 5 policies versus sparse
