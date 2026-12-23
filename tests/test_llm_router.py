@@ -217,3 +217,64 @@ def test_qa_regressions_zero_threshold_fallback_strict_json_and_bad_extra():
     assert bad_extra_router.route(["Q3"], threshold=0.5) == [2]
     assert len(bad_extra_router.telemetry) == 1
     assert bad_extra_router.telemetry[0]["error"] == "client_error"
+
+
+AMBIGUOUS_JSON = [
+    '{"difficulty": 1, "difficulty": 5}',
+    '{"difficulty": 5, "difficulty": 1}',
+    '{"difficulty": 1, "reason": "a", "reason": "b"}',
+    '{"difficulty": 1, "extra": {"x": 1, "x": 2}}',
+    '{"difficulty": 1, "difficu\\u006cty": 5}',
+    '{"difficulty": 1}{"difficulty": 5}',
+    '{} puis {"difficulty": 1}',
+    '```json\n{"difficulty": 1}\n```\n```json\n{"difficulty": 5}\n```',
+    '```json\n{"difficulty": 5}\n```\n```json\n{"difficulty": 1}\n```',
+    '{"difficulty": 5}\n```json\n{"difficulty": 1}\n```',
+    '```json\n{"difficulty": 1}\n```\n{"difficulty": 5}',
+    '{}\n```json\n{"difficulty": 1}\n```',
+    '```json\n{"difficulty": 1}\n```\n{}',
+    '```json\n{"difficulty": 1}{"difficulty": 5}\n```',
+    '```json\n{"difficulty": 1}\n```\n```text\nother\n```',
+    '```json\n{"difficulty": 1}\n```\n```',
+    *[
+        '{"difficulty": 1, "extra": ' + value + '}'
+        for value in ("NaN", "Infinity", "-Infinity")
+    ],
+    *['{"difficulty": ' + value + '}' for value in ("NaN", "Infinity", "-Infinity")],
+]
+
+
+@pytest.mark.parametrize("text", AMBIGUOUS_JSON)
+@pytest.mark.parametrize("fenced", [False, True])
+def test_ambiguous_json_fails_closed_and_preserves_known_telemetry(text, fenced):
+    if fenced:
+        text = f"```json\n{text}\n```"
+    assert parse_difficulty_json(text) == (None, None)
+    factory = _factory({
+        "text": text, "input_tokens": 31, "output_tokens": 8,
+        "thinking_tokens": 2, "cost_usd": 0.03, "latency_s": 0.6,
+    })
+    router = LLMRouter(client_factory=factory, examples=())
+    assert router.route(["Đề bài"], threshold=0.0) == [2]
+    factory.return_value.generate.assert_called_once()
+    assert router.telemetry == [{
+        "router_tier": "flash", "difficulty": None, "reason": None,
+        "parse_error": True, "input_tokens": 31, "output_tokens": 8,
+        "thinking_tokens": 2, "cost_usd": 0.03, "latency_s": 0.6, "error": None,
+    }]
+    summary = router.telemetry_summary()
+    assert summary["n_calls"] == summary["n_parse_errors"] == 1
+    assert summary["n_client_errors"] == summary["unknown_cost_calls"] == 0
+    assert summary["total_router_cost_usd"] == summary["known_router_cost_usd"] == pytest.approx(0.03)
+    assert summary["mean_router_latency_s"] == pytest.approx(0.6)
+    assert summary["difficulty_counts"] == {}
+
+
+@pytest.mark.parametrize("text", [
+    'Kết quả: ```JSON\n{"difficulty": 2, "reason": "Có {ẩn} và [x]"}\n``` Hết.',
+    '```\n{"difficulty": 2, "reason": "Có {ẩn} và [x]"}\n```',
+    '{"difficulty": 2, "reason": "Có {ẩn} và [x]"}',
+    r'Với $\frac{a}{b}$: ```json' + '\n{"difficulty": 2, "reason": "Có {ẩn} và [x]"}\n```',
+])
+def test_single_json_keeps_prose_fences_and_string_braces(text):
+    assert parse_difficulty_json(text) == (2, "Có {ẩn} và [x]")

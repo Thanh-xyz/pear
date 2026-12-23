@@ -332,3 +332,69 @@ def test_invalid_plan_never_registers(tmp_path, caps):
     with pytest.raises(ValueError):
         setup_job(tmp_path, **caps)
     assert not (tmp_path / "registry.json").exists()
+
+
+@pytest.mark.parametrize("reason,expected_reason", [
+    ("proof_expired", "proof_expired"),
+    ("cascade_low_ram", "cascade_low_ram"),
+    ("cascade_local_digest_drift", "cascade_local_digest_drift"),
+    (None, "not_sent"),
+])
+@pytest.mark.parametrize("with_metadata", [False, True])
+def test_pre_dispatch_uncertain_records_not_sent_without_manual_block(tmp_path, reason, expected_reason, with_metadata):
+    case = setup_job(tmp_path)
+    slot = case[3][0]
+    with opened(case) as ledger:
+        attempt = ledger.begin_attempt(slot["slot_key"], "chunk-1")
+        if with_metadata:
+            meta = ledger.reserve_http(attempt, "metadata")
+            ledger.http_result(meta, 200)
+        ledger.finish_attempt(attempt, "uncertain", reason=reason)
+        snap = ledger.snapshot()
+        assert not snap["manual_blocked"]
+        assert snap["slot_counts"] == {"pending": 3}
+        assert snap["generation_attempts"] == 0
+        assert ledger.attempt_records()[0]["state"] == "not_sent"
+        assert ledger.attempt_records()[0]["reason"] == expected_reason
+        with pytest.raises(LedgerBlocked, match="chunk_already_stopped"):
+            ledger.begin_attempt(slot["slot_key"], "chunk-1")
+    with opened(case) as ledger:
+        assert not ledger.snapshot()["manual_blocked"]
+        assert len(ledger.pending()) == 3
+        resumed = post(ledger, slot, chunk="chunk-2")
+        ledger.finish_attempt(resumed, "complete", response(slot))
+        assert len(ledger.responses()) == 1
+
+
+def test_pre_dispatch_uncertain_after_rejected_metadata_still_blocks(tmp_path):
+    case = setup_job(tmp_path)
+    with opened(case) as ledger:
+        attempt = ledger.begin_attempt(case[3][0]["slot_key"], "chunk-1")
+        meta = ledger.reserve_http(attempt, "metadata")
+        ledger.http_result(meta, 401)
+        ledger.finish_attempt(attempt, "uncertain", reason="cascade_error")
+        assert ledger.snapshot()["manual_blocked"]
+        assert ledger.attempt_records()[0]["state"] == "blocked"
+        with pytest.raises(LedgerBlocked, match="unresolved_attempts"):
+            ledger.begin_attempt(case[3][1]["slot_key"], "chunk-2")
+
+
+@pytest.mark.parametrize("status_code", [None, 500, 200])
+def test_post_dispatch_uncertain_remains_manual_blocked(tmp_path, status_code):
+    case = setup_job(tmp_path)
+    with opened(case) as ledger:
+        attempt = ledger.begin_attempt(case[3][0]["slot_key"], "chunk-1")
+        http = ledger.reserve_http(attempt, "generation", output_tokens=100, cost_usd=.25)
+        if status_code is not None:
+            ledger.http_result(http, status_code)
+        ledger.finish_attempt(attempt, "uncertain", reason="client_or_transport_error")
+        snap = ledger.snapshot()
+        assert snap["manual_blocked"]
+        assert snap["slot_counts"] == {"uncertain": 1, "pending": 2}
+        assert snap["generation_attempts"] == 1
+        assert ledger.attempt_records()[0]["state"] == "uncertain"
+        assert ledger.attempt_records()[0]["reason"] == "client_or_transport_error"
+    with opened(case) as ledger:
+        assert ledger.snapshot()["manual_blocked"]
+        with pytest.raises(LedgerBlocked, match="unresolved_attempts"):
+            ledger.begin_attempt(case[3][1]["slot_key"], "chunk-2")

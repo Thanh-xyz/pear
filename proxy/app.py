@@ -1,43 +1,112 @@
 """FastAPI interface for the three-tier math tutor proxy."""
 from __future__ import annotations
 
+import math
+import sys
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from threading import Lock
-from typing import Any
+from typing import Any, Literal
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, StrictBool
 
 _TIERS = ("local", "flash", "pro")
 _MODELS = ("auto", *_TIERS)
 
 
 class ChatMessage(BaseModel):
-    role: str
+    # Only role/content are supported; never silently discard tool metadata.
+    model_config = ConfigDict(extra="forbid")
+
+    # Tool/function conversations are unsupported; validate before dispatch.
+    role: Literal["system", "user", "assistant"]
     content: str
 
 
 class ChatCompletionRequest(BaseModel):
+    # Reject unknown top-level options before the handler resolves lazy state.
+    model_config = ConfigDict(extra="forbid")
+
     model: str = "auto"
     messages: list[ChatMessage]
     mode: str = "full"
     temperature: float | None = None
     max_tokens: int | None = None
+    stream: StrictBool = False
 
 
 def _last_user_question(messages: list[ChatMessage]) -> str:
     for message in reversed(messages):
-        if message.role == "user" and (question := message.content.strip()):
-            return question
+        if message.role == "user":
+            if question := message.content.strip():
+                return question
+            # The latest user turn is authoritative, even when it is empty.
+            break
     raise HTTPException(status_code=400, detail="A non-empty user message is required.")
 
 
+def _hint_trace_metadata(trace: Any) -> list[dict[str, Any]]:
+    """Copy only public scalar metadata; never expose internal chain content.
+
+    This is an allowlist, not a content-key denylist: future trace fields and
+    nested values must not silently become part of the hint HTTP contract.
+    Free-form errors and parsed model outputs are deliberately not public.
+    """
+    if not isinstance(trace, list):
+        return []
+    labels = {"step", "tier", "match_type"}
+    counts = {"attempt", "input_tokens", "output_tokens", "thinking_tokens"}
+    measurements = {"cost_usd", "latency_s", "latency_ms", "similarity"}
+    public = []
+    for step in trace:
+        if not isinstance(step, dict):
+            continue
+        metadata = {}
+        for key, value in step.items():
+            if key in labels and isinstance(value, str):
+                metadata[key] = value
+            elif key in counts | measurements:
+                if value is None:
+                    metadata[key] = None
+                elif key in counts and type(value) is int and value >= 0:
+                    metadata[key] = value
+                elif (key in measurements and type(value) in (int, float)
+                      # Compare before isfinite: converting an unbounded int
+                      # to float inside isfinite can raise OverflowError.
+                      and 0 <= value <= sys.float_info.max
+                      and math.isfinite(value)):
+                    metadata[key] = value
+        public.append(metadata)
+    return public
+
+
+def _completion_measurement(value: Any) -> int | float | None:
+    """Keep measured nonnegative finite numbers; unknown is not zero."""
+    # Check the range before isfinite, which can overflow on unbounded ints.
+    if (type(value) in (int, float)
+            and 0 <= value <= sys.float_info.max
+            and math.isfinite(value)):
+        return value
+    return None
+
+
 def _completion(req: ChatCompletionRequest, res: dict[str, Any]) -> dict[str, Any]:
+    cached = res.get("cached", False)
+    # Cache telemetry is a boolean contract, not Python truthiness. Reject
+    # malformed pipeline output before building or exposing the completion.
+    if type(cached) is not bool:
+        raise HTTPException(status_code=500, detail="Invalid pipeline cache metadata.")
     prompt_tokens = res.get("tokens_in")
     completion_tokens = res.get("tokens_out")
+    # Injected pipelines are not a trusted telemetry source. Do not coerce
+    # strings/floats/bools, or turn unknown/invalid usage into a measured zero.
+    if type(prompt_tokens) is not int or prompt_tokens < 0:
+        prompt_tokens = None
+    if type(completion_tokens) is not int or completion_tokens < 0:
+        completion_tokens = None
     total_tokens = None
     if prompt_tokens is not None and completion_tokens is not None:
         total_tokens = prompt_tokens + completion_tokens
@@ -63,12 +132,16 @@ def _completion(req: ChatCompletionRequest, res: dict[str, Any]) -> dict[str, An
             "requested_model": req.model,
             "tier": res["tier"],
             "route_reason": res.get("route_reason"),
-            "cached": bool(res.get("cached", False)),
-            "cost_usd": res.get("cost_usd"),
-            "latency_ms": res.get("latency_ms"),
-            "router_ms": res.get("router_ms"),
+            "cached": cached,
+            "cost_usd": _completion_measurement(res.get("cost_usd")),
+            "latency_ms": _completion_measurement(res.get("latency_ms")),
+            "router_ms": _completion_measurement(res.get("router_ms")),
             "mode": res.get("mode", req.mode),
-            "trace": res.get("trace", []),
+            "trace": (
+                _hint_trace_metadata(res.get("trace"))
+                if req.mode == "hint" or res.get("mode") == "hint"
+                else res.get("trace", [])
+            ),
         },
     }
 
@@ -145,6 +218,24 @@ def create_app(
 
     @app.post("/v1/chat/completions")
     def chat_completions(req: ChatCompletionRequest) -> dict[str, Any]:
+        if req.stream:
+            raise HTTPException(
+                status_code=400,
+                detail="Streaming is not supported. Omit stream or set stream=false.",
+            )
+        unsupported = [
+            name for name in ("temperature", "max_tokens")
+            if getattr(req, name) is not None
+        ]
+        if unsupported:
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    f"Unsupported generation options: {', '.join(unsupported)}. "
+                    "Omit these fields or set them to null; the proxy uses "
+                    "server-configured generation settings."
+                ),
+            )
         if req.model not in _MODELS:
             raise HTTPException(status_code=400, detail=f"model must be one of {', '.join(_MODELS)}")
         if req.mode not in ("full", "hint"):

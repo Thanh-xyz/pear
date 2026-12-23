@@ -4,6 +4,7 @@ Plan dùng chung có vị trí cố định trong thư mục này. Trạng thái
 
 | Plan | Phạm vi |
 |---|---|
+| [autopilot](autopilot.md) | DeepSeek điều phối, 3 worker `agy` chạy liên tục đến hết quota, cổng kiểm + review (18/12/2026) |
 | [baseline-preparation](baseline-preparation.md) | BASELINE-01-PREP — chuẩn bị baseline offline |
 | [data-completion](data-completion.md) | Hoàn tất các task DATA còn mở |
 | [data-pipeline](data-pipeline.md) | Pipeline dữ liệu dùng chung |

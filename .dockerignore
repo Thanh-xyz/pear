@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+.secrets
+.venv
+data/responses
+data/processed/autopilot
+docs
+tests
+__pycache__
+**/__pycache__
+*.pyc
+**/*.pyc
+*.pyo
+.pytest_cache
+.mypy_cache

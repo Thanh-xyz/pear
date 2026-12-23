@@ -1,0 +1,121 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "hms/deepseek-v4.1-flash-free",
+  "default_agent": "hms-coordinator",
+  "permissions": [
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "*.env",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": ".secrets/*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git push *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git reset *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git clean *",
+      "effect": "deny"
+    }
+  ],
+  "agents": {
+    "hms-coordinator": {
+      "description": "Điều phối DeepSeek HMS: tóm tắt cho người đọc, chọn worker, giao brief, kiểm kết quả và cập nhật templates",
+      "mode": "primary",
+      "model": "hms/deepseek-v4.1-flash-free",
+      "permissions": [
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "skill",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "docs/templates/progress.md",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "docs/templates/next-steps.md",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "docs/templates/weeks/*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "docs/*/reports/*",
+          "effect": "allow"
+        }
+      ]
+    },
+    "source_curator": {
+      "description": "Nguồn/provenance: Hugging Face, schema, revision, license, snapshot và manifest bất biến",
+      "mode": "subagent",
+      "model": "worker2/gpt-6.3-astra#medium"
+    },
+    "data_engineer": {
+      "description": "Pandas và dataset: schema, correction có bằng chứng, dedup, grouped split, audit logic",
+      "mode": "subagent",
+      "model": "worker2/gpt-6.3-astra#medium"
+    },
+    "math_reviewer": {
+      "description": "Reviewer toán học chỉ đọc: kiểm đề, gold, lời giải, LaTeX theo ID và hash",
+      "mode": "subagent",
+      "model": "worker4/gpt-6.3-astra#medium"
+    },
+    "notebook_analyst": {
+      "description": "Notebook và trực quan: bảng, biểu đồ, filter, Run All từ kernel sạch",
+      "mode": "subagent",
+      "model": "worker3/gpt-6.3-astra#medium"
+    },
+    "model_engineer": {
+      "description": "Client/API, prompt, retry, usage và cost; test mock, live call chỉ khi có hợp đồng",
+      "mode": "subagent",
+      "model": "worker3/gpt-6.3-astra#medium"
+    },
+    "qa_reviewer": {
+      "description": "Reviewer độc lập chỉ đọc: correctness, regression, leakage, test gaps, đối chiếu bằng chứng",
+      "mode": "subagent",
+      "model": "worker5/gpt-6.3-astra#high"
+    },
+    "research_reader": {
+      "description": "Nghiên cứu nguồn sơ cấp: paper, API docs, dataset card; ghi nguồn và ngày truy cập",
+      "mode": "subagent",
+      "model": "worker6/gpt-6.3-astra#medium"
+    },
+    "report_writer": {
+      "description": "Tổng hợp report có bằng chứng vào một file theo run-id; không chạy lại pipeline",
+      "mode": "subagent",
+      "model": "worker1/gpt-6.3-astra#medium"
+    }
+  }
+}

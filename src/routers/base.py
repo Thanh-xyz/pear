@@ -9,8 +9,9 @@ import numpy as np
 
 
 def validate_threshold(threshold):
+    # Check the interval before math.isfinite coerces an unbounded int to float.
     if (isinstance(threshold, (bool, np.bool_)) or not isinstance(threshold, Real)
-            or not math.isfinite(threshold) or not 0 <= threshold <= 1):
+            or not 0 <= threshold <= 1 or not math.isfinite(threshold)):
         raise ValueError("Routing threshold must be a finite number in [0,1]")
     return float(threshold)
 
@@ -29,7 +30,7 @@ def _probabilities(values, rows):
     if values.shape != (rows, 3):
         raise ValueError("Correctness probabilities must have shape (n_questions,3)")
     if any(isinstance(value, (bool, np.bool_)) or not isinstance(value, Real)
-           or not math.isfinite(value) or not 0 <= value <= 1 for value in values.flat):
+           or not 0 <= value <= 1 or not math.isfinite(value) for value in values.flat):
         raise ValueError("Correctness probabilities must be finite numbers in [0,1]")
     return values.astype(float)
 

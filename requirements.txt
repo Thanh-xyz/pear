@@ -1,16 +1,30 @@
 # Tuần 1-2: dữ liệu + gọi model
-google-genai>=1.0
-datasets>=2.19
-pillow
-requests
-pyyaml
-python-dotenv
-tqdm
-pandas
-pytest
-tomli; python_version < "3.11"  # đọc cấu hình agent TOML trên Python 3.10
-# math-verify        # (tuỳ chọn) so khớp đáp án LaTeX chặt chẽ hơn cho MATH
+google-genai==2.33.0
+datasets==5.2.0
+pillow==12.3.0
+requests==2.34.2
+pyyaml==6.0.4
+python-dotenv==1.2.4
+tqdm==4.70.1
+pandas==2.3.3
+pytest==9.2.0
+tomli==2.5.0; python_version < "3.11"  # đọc cấu hình agent TOML trên Python 3.10
 
-# Tuần 3+ (cài khi cần):
-scikit-learn>=1.4,<2
-# matplotlib sentence-transformers fastapi uvicorn gradio
+# Tuần 3+ (cài đặt cốt lõi đang dùng trong codebase):
+scikit-learn==1.7.2
+packaging==26.3
+fastapi==0.162.5
+uvicorn==0.54.0
+matplotlib==3.10.9
+httpx==0.28.1
+joblib==1.6.0
+pydantic==2.14.4
+numpy==2.2.6
+
+# Tuỳ chọn nặng (cài khi cần):
+# math-verify        # (tuỳ chọn) so khớp đáp án LaTeX chặt chẽ hơn cho MATH
+# gradio             # (tuỳ chọn) giao diện demo
+# sentence-transformers  # (tuỳ chọn) embedding/retrieval
+# torch              # (tuỳ chọn) deep learning backend
+# transformers       # (tuỳ chọn) mô hình HuggingFace cục bộ
+# pyvi               # (tuỳ chọn) tách từ tiếng Việt

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "slide_ids": ["S01", "S02", "S03", "S04"],
+  "claims": [
+    {
+      "claim_id": "synthetic-accuracy", "slide_id": "S01", "metric": "accuracy",
+      "source": "synthetic.csv", "row": {"run_id": "fixture-01", "model": "toy-accuracy"},
+      "unit": "fraction", "display_value": "0.92",
+      "rounding": {"mode": "half_even", "decimals": 2}, "evidence_kind": "synthetic"
+    },
+    {
+      "claim_id": "synthetic-latency", "slide_id": "S02", "metric": "latency_ms",
+      "source": "synthetic.csv", "row": {"run_id": "fixture-01", "model": "toy-latency"},
+      "unit": "ms", "display_value": "12.35",
+      "rounding": {"mode": "half_up", "decimals": 2}, "evidence_kind": "synthetic"
+    },
+    {
+      "claim_id": "synthetic-cost", "slide_id": "S03", "metric": "cost",
+      "source": "synthetic.csv", "row": {"run_id": "fixture-01", "model": "toy-cost"},
+      "unit": "USD/request", "display_value": "0.0012",
+      "rounding": {"mode": "half_even", "decimals": 4}, "evidence_kind": "synthetic"
+    }
+  ]
+}

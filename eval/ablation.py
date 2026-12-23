@@ -3,13 +3,27 @@
 Pass offline router factories. The default evaluator predicts from questions
 only. Use a custom evaluator for source-aware diagnostic variants. Replay
 uses positional row order, full-scope accuracy and logged costs in USD.
+
+When supplied, IDs must be unique nonempty strings, disjoint across train/eval.
+IDs are compared exactly (no coercion or normalization). Legacy paired frames
+may both omit ``id``; one-sided omission is rejected. LOSO may omit ``id`` but
+otherwise validates the whole input before group purging or fold construction.
+All three fitting APIs require pandas DataFrames (including subclasses), checking
+every input's type before accessing any frame attributes. They reject non-frames
+with TypeError naming the argument, without coercion.
+They reject duplicate column names, including unused columns,
+in every input frame before extracting columns or creating any router.
+After column validation, they reject zero-row inputs with the empty side named
+before identity/group checks or any caller-supplied factory/evaluator runs.
 """
 from __future__ import annotations
 
 import math
+import unicodedata
+from collections.abc import Iterable, Mapping
 from numbers import Real
 from pathlib import Path
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any, Callable, Sequence
 
 import matplotlib
 
@@ -50,6 +64,28 @@ def _table(records):
     return frame
 
 
+def _validate_frame_types(**frames):
+    """Check all containers before column, row or copy access on any input."""
+    for argument, frame in frames.items():
+        if not isinstance(frame, pd.DataFrame):
+            raise TypeError(f"{argument} must be a pandas DataFrame")
+
+
+def _validate_unique_columns(**frames):
+    """Reject ambiguous pandas column selection before any extraction or fit."""
+    for context, frame in frames.items():
+        if not frame.columns.is_unique:
+            duplicates = frame.columns[frame.columns.duplicated()].tolist()
+            raise ValueError(f"{context} frame has duplicate column names: {duplicates!r}")
+
+
+def _validate_nonempty_rows(**frames):
+    """Reject zero-row inputs without imposing class or evaluator constraints."""
+    for context, frame in frames.items():
+        if len(frame) == 0:
+            raise ValueError(f"{context} frame is empty (0 rows)")
+
+
 def _keys(frame, column):
     if frame.empty or column not in frame:
         raise ValueError(f"Expected nonempty rows with {column}")
@@ -57,6 +93,25 @@ def _keys(frame, column):
     if keys.isna().any() or keys.astype(str).str.strip().eq("").any():
         raise ValueError(f"Missing or empty {column}")
     return keys
+
+
+def _identity_keys(frame):
+    values = frame["id"].tolist()
+    if any(not isinstance(value, str) or not value.strip() for value in values):
+        raise ValueError("id must contain nonempty strings")
+    if len(set(values)) != len(values):
+        raise ValueError("Duplicate ID within input frame")
+    return set(values)
+
+
+def _disjoint_ids(train_df, eval_df):
+    present = ("id" in train_df, "id" in eval_df)
+    if not any(present):
+        return
+    if not all(present):
+        raise ValueError("Both train/evaluation must supply id, or both omit it")
+    if _identity_keys(train_df) & _identity_keys(eval_df):
+        raise ValueError("Train/evaluation ID overlap")
 
 
 def _disjoint_groups(train_df, eval_df, group_col):
@@ -73,20 +128,67 @@ def _fit_evaluate(factory, train_df, eval_df, evaluator):
     return evaluate(router, eval_df.copy())
 
 
+def _disjoint_questions(train_df, eval_df):
+    """Check NFC/whitespace equality; legacy frames may BOTH omit question."""
+    present = ("question" in train_df, "question" in eval_df)
+    if not any(present):
+        return
+    if not all(present):
+        raise ValueError("Both train/evaluation must supply question, or both omit it")
+
+    def keys(frame):
+        values = frame["question"].tolist()
+        if any(not isinstance(value, str) or not value.strip() for value in values):
+            raise ValueError("question must contain nonempty strings")
+        return {" ".join(unicodedata.normalize("NFC", value).split()) for value in values}
+
+    if keys(train_df) & keys(eval_df):
+        raise ValueError("Train/evaluation question content overlap (NFC + whitespace)")
+
+
 def run_train_size_ablation(
     train_df: pd.DataFrame,
     eval_df: pd.DataFrame,
     router_factory: Callable[[], Any],
     *,
-    fractions: Sequence[float] = (0.1, 0.25, 0.5, 1.0),
+    fractions: Iterable[float] = (0.1, 0.25, 0.5, 1.0),
     seed: int = 42,
     group_col: str = "group_id",
     evaluator: Callable[[Any, pd.DataFrame], Mapping[str, Any]] | None = None,
 ) -> pd.DataFrame:
-    """Fit on nested prefixes of one seeded permutation, rounding groups up."""
+    """Fit nested, row-order-independent group prefixes, rounding groups up.
+
+    Canonicalize group order before seeded sampling, not the rows sent to fit.
+    String/integer IDs retain their original values and remain distinct.
+    ``seed`` must be a nonnegative Python or NumPy integer (not a boolean).
+    Normalize it exactly to Python int before RNG creation; unlike estimator
+    random_state, default_rng does not require a 32-bit upper bound. This seed
+    controls group membership only, not randomness inside caller routers.
+    ``fractions`` must be a nonempty iterable of finite numbers in (0, 1];
+    strings, bytes and mappings are not schedules. Consume and validate it once
+    before fitting, retaining caller order and repeated fractions.
+    """
+    if isinstance(seed, (bool, np.bool_)) or not isinstance(seed, (int, np.integer)) or seed < 0:
+        raise ValueError("seed must be a nonnegative Python or NumPy integer (not bool)")
+    seed = int(seed)
+    _validate_frame_types(train_df=train_df, eval_df=eval_df)
+    _validate_unique_columns(train=train_df, evaluation=eval_df)
+    _validate_nonempty_rows(train=train_df, evaluation=eval_df)
+    _disjoint_ids(train_df, eval_df)
     groups = _disjoint_groups(train_df, eval_df, group_col)
-    shuffled = np.random.default_rng(seed).permutation(groups.unique())
-    sizes = [validate_threshold(value) for value in fractions]
+    _disjoint_questions(train_df, eval_df)
+    # unique() alone follows first appearance in the input. Sort using type and
+    # representation so mixed string/integer IDs need neither comparison nor
+    # coercion. Permute positions to avoid NumPy coercing mixed IDs to strings.
+    ordered = sorted(groups.unique(), key=lambda value: (
+        type(value).__module__, type(value).__qualname__, repr(value)))
+    shuffled = [ordered[i] for i in np.random.default_rng(seed).permutation(len(ordered))]
+    if isinstance(fractions, (str, bytes, Mapping)):
+        raise ValueError("Training fractions must be a nonempty iterable of ratios in (0, 1]")
+    try:
+        sizes = [validate_threshold(value) for value in fractions]
+    except TypeError as exc:
+        raise ValueError("Training fractions must be a nonempty iterable of ratios in (0, 1]") from exc
     if not sizes or min(sizes) <= 0:
         raise ValueError("Training fractions must lie in (0, 1]")
     records = []
@@ -107,10 +209,33 @@ def run_feature_ablation(
     evaluator: Callable[[Any, pd.DataFrame], Mapping[str, Any]] | None = None,
     group_col: str = "group_id",
 ) -> pd.DataFrame:
-    """Evaluate named variants on the same group-disjoint split."""
+    """Evaluate named variants on the same group-disjoint split.
+
+    Require a nonempty Mapping of nonblank string names to callable factories.
+    Snapshot and validate all pairs before any router is created or fitted;
+    preserve the supplied names and mapping order without normalization.
+    """
+    _validate_frame_types(train_df=train_df, eval_df=eval_df)
+    _validate_unique_columns(train=train_df, evaluation=eval_df)
+    _validate_nonempty_rows(train=train_df, evaluation=eval_df)
+    _disjoint_ids(train_df, eval_df)
     _disjoint_groups(train_df, eval_df, group_col)
+    _disjoint_questions(train_df, eval_df)
+    if not isinstance(variant_factories, Mapping):
+        raise TypeError("variant_factories must be a nonempty Mapping")
+    variants = tuple(variant_factories.items())
+    if not variants:
+        raise ValueError("variant_factories must contain at least one variant")
+    for position, (name, factory) in enumerate(variants):
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError(
+                f"variant_factories variant at position {position} ({name!r}) "
+                "must have a nonempty string name after strip"
+            )
+        if not callable(factory):
+            raise TypeError(f"variant_factories variant {name!r} factory must be callable")
     records = []
-    for name, factory in variant_factories.items():
+    for name, factory in variants:
         metrics = _fit_evaluate(factory, train_df, eval_df, evaluator)
         records.append({**metrics, "variant": name, "diagnostic_only": "source" in name.lower()})
     return _table(records)
@@ -125,18 +250,28 @@ def run_loso_ablation(
     evaluator: Callable[[Any, pd.DataFrame], Mapping[str, Any]] | None = None,
 ) -> pd.DataFrame:
     """Leave each source intact and purge all its groups from the other sources."""
+    _validate_frame_types(df=df)
+    _validate_unique_columns(input=df)
+    _validate_nonempty_rows(input=df)
+    if "id" in df:
+        _identity_keys(df)
     sources = _keys(df, source_col)
     groups = _keys(df, group_col)
     records = []
+    folds = []
     for source in sources.unique():
         held = sources.eq(source)
         overlap = ~held & groups.isin(groups[held])
         train_df, eval_df = df.loc[~held & ~overlap], df.loc[held]
         if train_df.empty:
             raise ValueError(f"No training groups left after holding out {source}")
+        _disjoint_questions(train_df, eval_df)
+        folds.append((source, train_df, eval_df, int(overlap.sum())))
+    # Preflight every post-purge fold before creating or fitting ANY router.
+    for source, train_df, eval_df, n_dropped in folds:
         metrics = _fit_evaluate(router_factory, train_df, eval_df, evaluator)
         records.append({**metrics, "held_out_source": source, "n_train": len(train_df),
-                        "n_eval": len(eval_df), "n_overlap_dropped": int(overlap.sum())})
+                        "n_eval": len(eval_df), "n_overlap_dropped": n_dropped})
     return _table(records)
 
 

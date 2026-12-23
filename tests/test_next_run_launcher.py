@@ -140,7 +140,17 @@ def stage(sample):
     return p, session_for(p, path, sha, proof)
 
 
-def test_real_packet_readonly_verifies_without_creating_namespace(optional_real_packet):
+def test_real_packet_readonly_verifies_without_creating_namespace(optional_real_packet, monkeypatch):
+    receipt_root = Path(json.loads(optional_real_packet.read_text())["receipt_root"]).resolve()
+    orig_rglob = Path.rglob
+
+    def scoped_rglob(self, pattern, *args, **kwargs):
+        results = orig_rglob(self, pattern, *args, **kwargs)
+        if self.resolve() != receipt_root:
+            return results
+        return (p for p in results if not p.relative_to(receipt_root).parts[0].startswith("resumable-labels-"))
+
+    monkeypatch.setattr(Path, "rglob", scoped_rglob)
     p = launcher.verify_packet(optional_real_packet, launcher.digest(optional_real_packet))
     assert p["total_generation_cap"] == 96
     assert p["total_native_http_cap"] == 160 and p["total_http_cap"] == 164

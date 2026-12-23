@@ -11,3 +11,9 @@ data/responses/
 *.log
 .secrets/
 models/
+
+# Secrets and local tool config (added after AP5008 scan)
+*.env
+!.env.example
+.opencode/*.env
+.opencode/opencode.json.bak*

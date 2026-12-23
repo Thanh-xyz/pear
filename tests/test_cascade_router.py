@@ -2,8 +2,130 @@
 from __future__ import annotations
 
 import pytest
+import numpy as np
 
-from src.routers.cascade import simulate_cascade_on_logs, sweep_cascade_thresholds
+from src.routers.cascade import (majority_consensus, parse_verify_verdict, run_self_consistency_cascade,
+                                 run_self_verify_cascade, simulate_cascade_on_logs, sweep_cascade_thresholds)
+
+
+def _gen(outputs):
+    def generate_fn(*, tier, prompt, **kwargs):
+        response, cost = outputs[tier].pop(0)
+        return response, {"latency_s": 1, "cost_usd": cost}
+    return generate_fn
+
+
+def test_self_consistency_votes_and_unknown_cost():
+    res = run_self_consistency_cascade(_gen({"local": [("42", None), ("42", .1), ("7", .1)]}), "q")
+    assert res["answer"] == "42" and res["tiers_invoked"] == ["local"] * 3
+    assert res["cost_usd"] is None and res["latency_s"] == 3 and res["calls_count"] == 3
+
+
+def test_self_consistency_escalates_and_ignores_empty():
+    gen = _gen({"local": [("", .1), ("", .1), ("1", .1)],
+                "flash": [("2", .1), ("3", .1), ("4", .1)],
+                "pro": [("9", .1), ("9", .1), ("8", .1)]})
+    res = run_self_consistency_cascade(gen, "q")
+    assert res["tiers_invoked"] == ["local"] * 3 + ["flash"] * 3 + ["pro"] * 3
+    assert majority_consensus(["", "", "1"]) is None
+
+
+@pytest.mark.parametrize("accepted_tier", ["local", "flash", "pro"])
+def test_self_consistency_custom_threshold_and_exact_trace(accepted_tier):
+    tiers = ["local", "flash", "pro"]
+    stop = tiers.index(accepted_tier)
+    # Neither two votes nor three votes may satisfy a four-vote threshold.
+    outputs = {"local": ["11", "11", "12", "13", "14"],
+               "flash": ["21", "21", "21", "22", "23"],
+               "pro": ["31", "32", "33", "34", "35"]}
+    outputs[accepted_tier] = ["42", "42", "42", "42", "7"]
+    calls = []
+
+    def generate_fn(**kwargs):
+        calls.append(kwargs)
+        return outputs[kwargs["tier"]].pop(0), {"latency_s": .5, "cost_usd": .01}
+
+    res = run_self_consistency_cascade(generate_fn, "q", k=5, min_votes=4, temperature=.25)
+    expected_tiers = [tier for tier in tiers[:stop + 1] for _ in range(5)]
+    assert calls == [{"tier": tier, "prompt": "q", "temperature": .25} for tier in expected_tiers]
+    assert res["answer"] == "42" and res["final_tier"] == accepted_tier
+    assert res["calls_count"] == len(expected_tiers) == len(res["trace"])
+    assert res["tiers_invoked"] == expected_tiers
+    assert [step["tier"] for step in res["trace"]] == expected_tiers
+    assert [step["response"] for step in res["trace"]] == (
+        (["11", "11", "12", "13", "14"] if stop >= 1 else [])
+        + (["21", "21", "21", "22", "23"] if stop >= 2 else [])
+        + ["42", "42", "42", "42", "7"])
+    assert res["latency_s"] == .5 * len(expected_tiers)
+    assert res["cost_usd"] == pytest.approx(.01 * len(expected_tiers))
+
+
+@pytest.mark.parametrize("empty", [False, True])
+def test_self_consistency_exhaustion_preserves_fallback_and_trace(empty):
+    tiers = ["local", "flash", "pro"]
+    responses = {tier: (["", " ", ""] if empty else [str(i * 3 + j) for j in range(3)])
+                 for i, tier in enumerate(tiers)}
+    expected = [response for tier in tiers for response in responses[tier]]
+    res = run_self_consistency_cascade(
+        _gen({tier: [(response, None) for response in responses[tier]] for tier in tiers}), "q")
+    assert res["answer"] == (None if empty else "8")
+    assert res["final_tier"] == "pro" and res["calls_count"] == 9
+    assert res["tiers_invoked"] == [tier for tier in tiers for _ in range(3)]
+    assert len(res["trace"]) == 9
+    assert [step["response"] for step in res["trace"]] == expected
+    assert [step["tier"] for step in res["trace"]] == res["tiers_invoked"]
+    assert res["latency_s"] == 9 and res["cost_usd"] is None
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"k": value} for value in [True, False, np.bool_(True), 0, -1, 3.0, 2.5, "3", None]
+] + [
+    {"min_votes": value} for value in [True, False, np.bool_(False), 0, -1, 4, 2.0, "2", None]
+] + [
+    {"temperature": value} for value in [True, False, np.bool_(True), float("nan"),
+                                         float("inf"), -float("inf"), "0.7", None, 1j]
+] + [{"k": 1}, {"k": 5, "min_votes": 6}])
+def test_self_consistency_rejects_invalid_parameters_before_dispatch(kwargs):
+    calls = []
+
+    def generate_fn(**kwargs):
+        calls.append(kwargs)
+        pytest.fail("invalid parameters must not dispatch")
+
+    with pytest.raises(ValueError):
+        run_self_consistency_cascade(generate_fn, "q", **kwargs)
+    assert calls == []
+
+
+def test_self_consistency_one_vote_and_integral_parameters():
+    res = run_self_consistency_cascade(_gen({"local": [("42", None)]}), "q",
+                                       k=np.int64(1), min_votes=np.int64(1), temperature=0)
+    assert res["answer"] == "42" and res["calls_count"] == 1
+
+
+def test_majority_consensus_backward_compatibility_and_threshold():
+    assert majority_consensus([]) is None
+    assert majority_consensus(["42"]) is None
+    assert majority_consensus(["42", "42", "7"]) == "42"
+    assert majority_consensus(["42", "42", "7"], min_votes=3) is None
+    assert majority_consensus(["", "42"], min_votes=1) == "42"
+    assert majority_consensus(["42", "7", "7", "42"]) == "42"
+
+
+@pytest.mark.parametrize("min_votes", [True, np.bool_(False), 0, -1, 2.0, None])
+def test_majority_consensus_rejects_invalid_threshold(min_votes):
+    with pytest.raises(ValueError):
+        majority_consensus(["42", "42"], min_votes=min_votes)
+
+
+def test_self_verify_stop_escalate_and_malformed():
+    assert parse_verify_verdict("CÓ") is True
+    res = run_self_verify_cascade(_gen({"local": [("42", .1), ("CÓ", .1)]}), "q")
+    assert res["final_tier"] == "local" and res["calls_count"] == 2
+    res = run_self_verify_cascade(_gen({"local": [("42", .1), ("maybe", .1)],
+                                        "flash": [("43", .1), ("KHÔNG", .1)],
+                                        "pro": [("44", .1)]}), "q")
+    assert res["tiers_invoked"] == ["local", "local", "flash", "flash", "pro"]
 
 
 def _sample_logs() -> list[dict]:

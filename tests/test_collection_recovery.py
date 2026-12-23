@@ -239,3 +239,52 @@ def test_hash_and_parse_use_same_bytes_when_proposal_file_changes(case, monkeypa
     assert len(reads) == 1
     assert applied['event']['proposal'] == json.loads(original_bytes)
     assert applied['event']['proposal_sha256'] == sha256(original_bytes).hexdigest()
+
+
+def test_runtime_snapshot_isolation_and_fail_closed_pins(tmp_path):
+    job, registry = tmp_path / "job", tmp_path / "registry.json"
+    frozen = tmp_path / "input.json"
+    frozen.write_text("immutable input")
+    live_runtime = tmp_path / "runtime_mod.py"
+    live_runtime.write_bytes(b"v1-runtime")
+    rt_hash = sha256(b"v1-runtime").hexdigest()
+    plan = {
+        "job_key": "recovery-rt-snapshot",
+        "dataset_sha256": "a" * 64,
+        "input_pins": [{"path": str(frozen), "sha256": sha256(frozen.read_bytes()).hexdigest()}],
+        "runtime_pins": [{"path": str(live_runtime), "sha256": rt_hash}],
+        "policy": {
+            "max_http": 30,
+            "max_generation_attempts": 10,
+            "max_output_tokens": 1000,
+            "max_modeled_cost_usd": 5,
+            "max_aux_http": 3,
+        },
+    }
+    slots = [{"slot_key": "q0/flash", "id": "q0", "tier": "flash", "model": "fixture", "generation_config_sha256": "b" * 64}]
+    initialize(job, plan, slots, registry_path=registry)
+    snap_runtime = job / "runtime" / "runtime_mod.py"
+    assert snap_runtime.is_file()
+
+    with Ledger(job, registry_path=registry) as ledger:
+        attempt = ledger.begin_attempt("q0/flash", "stopped")
+        ledger.reserve_http(attempt, "metadata")
+        ledger.finish_attempt(attempt, "blocked", reason="client_or_transport_error")
+
+    # Live repo file changes, but job runtime snapshot still matches pin -> succeeds.
+    live_runtime.write_bytes(b"v2-live-changed")
+    prop_path = tmp_path / "proposal.json"
+    prop = recovery.prepare_recovery(job, attempt, prop_path, registry_path=registry)
+    applied = recovery.apply_recovery(job, prop_path, prop["sha256"], registry_path=registry)
+    assert applied["status"] == "APPLIED_PENDING_NO_DISPATCH"
+
+    # Tampering with job runtime snapshot fails closed.
+    snap_runtime.write_bytes(b"tampered-snapshot")
+    with pytest.raises(ValueError, match="hash drift"):
+        recovery.prepare_recovery(job, attempt, tmp_path / "prop2.json", registry_path=registry)
+
+    # Restoring snapshot but tampering with input_pins also fails closed.
+    snap_runtime.write_bytes(b"v1-runtime")
+    frozen.write_text("tampered input")
+    with pytest.raises(ValueError, match="hash drift"):
+        recovery.prepare_recovery(job, attempt, tmp_path / "prop3.json", registry_path=registry)

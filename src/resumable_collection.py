@@ -29,7 +29,7 @@ from scripts.run_models import generation_fingerprint
 from src.answer_extract import GRADER_VERSION, grade
 from src.config import models_cfg, models_config_path
 from src.data_adapters import content_hash
-from src.labeling import TIERS, load_dataset, validate_contract
+from src.labeling import TIERS, build_labels, load_dataset, validate_contract
 from src.llm_client import get_client
 from src.multisource_labels import build_labels_from_manifest
 from src.prompts import SYSTEM_SOLVER, solver_prompt
@@ -64,10 +64,22 @@ def write_new(path, value):
         os.fsync(stream.fileno())
 
 
-def verify_pins(pins):
+def verify_pins(pins, *, runtime_job=None):
+    """Only runtime pins may be redirected. A partial snapshot fails closed."""
+    directory = Path(runtime_job) / 'runtime' if runtime_job is not None else None
+    if directory is not None and directory.is_symlink():
+        raise ValueError('Invalid runtime snapshot')
+    snapshot = directory is not None and directory.exists()
     for pin in pins:
-        if not Path(pin["path"]).is_file() or digest(pin["path"]) != pin["sha256"]:
-            raise ValueError("Collection input/source hash drift: " + Path(pin["path"]).name)
+        source = Path(pin['path'])
+        path = directory / source.name if snapshot else source
+        if (snapshot and path.is_symlink()) or not path.is_file() or digest(path) != pin['sha256']:
+            raise ValueError('Collection input/source hash drift: ' + source.name)
+
+
+def verify_job_pins(plan, job_dir):
+    verify_pins(plan['input_pins'])
+    verify_pins(plan['runtime_pins'], runtime_job=job_dir)
 
 
 def _profile_contract(contract):
@@ -111,7 +123,45 @@ def validate_free_evidence(path, expected_sha256, account=None, *, now=None):
             "observed_at": evidence["observed_at"], "remaining_quota": None}
 
 
-def prepare_collection(dataset_path, contract_path, manifest_path, job_dir, free_path, free_sha256):
+def _collection_labels(frame, identity, path, contract, *, view):
+    manifest = json.loads(Path(path).read_text())
+    if view and manifest == {**identity, 'schema_version': 'response-sources-v1', 'sources': []}:
+        return build_labels(frame, identity, {}, contract=contract)
+    return build_labels_from_manifest(frame, identity, path, contract=contract, apply_manual=True)
+
+
+def _heldout_view(dataset_path, identity, contract, manifest_path, job_dir, frame):
+    # Validate all parent sources before dropping train-only evidence. Existing
+    # held-out responses need explicit provenance migration, never recollection.
+    metadata = json.loads(Path(manifest_path).read_text())
+    _collection_labels(frame, identity, manifest_path, contract, view=True)
+    selected = frame[frame.split.isin(('val', 'test'))]
+    if set(selected.split) != {'val', 'test'} or len(selected) == len(frame):
+        raise ValueError('Expected a proper held-out subset containing val and test')
+    ids = set(selected.id)
+    if any(ids.intersection(source['ids']) for source in metadata['sources']):
+        raise ValueError('Held-out responses already exist in parent manifest')
+    directory = Path(job_dir).resolve().with_name(Path(job_dir).name + '.view')
+    data = directory / 'dataset.jsonl'
+    raw = Path(dataset_path).read_bytes()
+    if sha256(raw).hexdigest() != identity['dataset_sha256']:
+        raise ValueError('Parent dataset changed during preparation')
+    lines = [line for line in raw.splitlines(keepends=True) if json.loads(line)['id'] in ids]
+    write_new(data, b''.join(lines).decode('utf-8'))
+    write_new(directory / 'manifest.json', {
+        'version': identity['dataset_version'] + '-heldout', 'parent': identity,
+        'splits': ['val', 'test'], 'files': [{'path': data.name, 'size_bytes': data.stat().st_size,
+                                            'sha256': digest(data)}]})
+    subset, child = load_dataset(data)
+    cp, mp = directory / 'contract.json', directory / 'response-sources.json'
+    write_new(cp, {**contract, **child})
+    write_new(mp, {**child, 'schema_version': 'response-sources-v1', 'sources': []})
+    return data, cp, mp, subset, child
+
+
+def prepare_collection(dataset_path, contract_path, manifest_path, job_dir, free_path, free_sha256,
+                       *, splits=None):
+    """Pass splits=('val', 'test') to freeze a separate sibling <job>.view."""
     from src.collection_ledger import initialize
     frame, identity = load_dataset(dataset_path)
     contract = json.loads(Path(contract_path).read_text())
@@ -120,8 +170,15 @@ def prepare_collection(dataset_path, contract_path, manifest_path, job_dir, free
         raise ValueError("Dataset crosses problem groups between splits")
     profile = _profile_contract(contract)
     evidence = validate_free_evidence(free_path, free_sha256)
-    labels, summary, _ = build_labels_from_manifest(frame, identity, manifest_path,
-                                                   contract=contract, apply_manual=True)
+    parent_paths = []
+    if splits is not None:
+        if tuple(splits) != ('val', 'test'):
+            raise ValueError('Only the ordered val/test view is supported')
+        parent_paths = [dataset_path, Path(dataset_path).with_name('manifest.json'), contract_path, manifest_path]
+        dataset_path, contract_path, manifest_path, frame, identity = _heldout_view(
+            dataset_path, identity, contract, manifest_path, job_dir, frame)
+        contract = json.loads(contract_path.read_text())
+    labels, summary, _ = _collection_labels(frame, identity, manifest_path, contract, view=splits is not None)
     metadata = json.loads(Path(manifest_path).read_text())
     present = {(source["tier"], identifier) for source in metadata["sources"] for identifier in source["ids"]}
     missing = labels.loc[labels.label.isna(), "id"].tolist()
@@ -149,7 +206,8 @@ def prepare_collection(dataset_path, contract_path, manifest_path, job_dir, free
     if not slots:
         raise ValueError("No missing responses to collect; existing ungradable responses require review")
     pins = [{"path": str(Path(p).resolve()), "sha256": digest(p)} for p in
-            (dataset_path, Path(dataset_path).with_name("manifest.json"), contract_path, manifest_path, models_config_path())]
+            (*parent_paths, dataset_path, Path(dataset_path).with_name("manifest.json"), contract_path,
+             manifest_path, models_config_path())]
     for source in metadata["sources"]:
         for key in ("path", "manual_review_ledger"):
             if source.get(key):
@@ -177,6 +235,9 @@ def prepare_collection(dataset_path, contract_path, manifest_path, job_dir, free
             "chunk_max_ids": 8, "chunk_max_generations": 24, "chunk_max_http": 49,
             "chunk_max_output_tokens": 8 * sum(CAPS.values()), "chunk_modeled_cost_usd": 0.64,
             "chunk_deadline_seconds": 1800, "memory_min_available_mib": 3072}
+    if splits is not None:
+        plan['splits'] = list(splits)
+        plan['parent_dataset_sha256'] = pins[0]['sha256']
     initialize(job_dir, plan, slots)
     return plan
 
@@ -318,7 +379,7 @@ def collect_chunk(job_dir, free_path, free_sha256, *, max_ids=1, deadline_second
     original = transport or requests.sessions.Session.request
     with Ledger(job_dir) as ledger:
         plan = ledger.plan
-        verify_pins(plan["input_pins"] + plan["runtime_pins"])
+        verify_job_pins(plan, job_dir)
         evidence = validate_free_evidence(free_path, free_sha256, plan["account"])
         _profile_contract(plan["contract"])
         if type(max_ids) is not int or not 1 <= max_ids <= plan["chunk_max_ids"]:
@@ -463,7 +524,7 @@ def export_collection(job_dir):
     from src.collection_ledger import Ledger
     with Ledger(job_dir) as ledger:
         plan = ledger.plan
-        verify_pins(plan["input_pins"] + plan["runtime_pins"])
+        verify_job_pins(plan, job_dir)
         rows = ledger.responses()
         original_path = Path(plan["base_manifest_path"])
         manifest = json.loads(original_path.read_text())
@@ -485,8 +546,8 @@ def export_collection(job_dir):
         path = directory / "response-sources.json"
         write_new(path, manifest)
         frame, identity = load_dataset(plan["dataset_path"])
-        labels, summary, findings = build_labels_from_manifest(frame, identity, path,
-            contract=plan["contract"], apply_manual=True)
+        labels, summary, findings = _collection_labels(frame, identity, path, plan['contract'],
+            view=plan.get('splits') == ['val', 'test'])
         write_new(directory / "labels.jsonl", labels.to_json(orient="records", lines=True, force_ascii=False))
         write_new(directory / "summary.json", {"summary": summary, "findings": findings})
         result = {"snapshot": str(directory), "collected_new_responses": len(rows),

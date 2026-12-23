@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "results": [
+    {
+      "result_id": "synthetic-schema-illustration-only",
+      "artifact_path": "examples/result_evidence_manifest_offline.json",
+      "split": "synthetic",
+      "evidence_kind": "synthetic",
+      "intended_use": "illustration",
+      "evidence_refs": [
+        {"role": "source", "path": "examples/result_evidence_README.md"}
+      ]
+    }
+  ]
+}

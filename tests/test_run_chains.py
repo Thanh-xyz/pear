@@ -20,6 +20,9 @@ from scripts.run_chains import (
 )
 
 
+ANALYSIS = '{"dang_bai":"cộng","kien_thuc":["phép cộng"],"ke_hoach":["tính tổng"]}'
+
+
 def _row(question_id="001", label=3, split="val"):
     return {"id": question_id, "question": "Tính 40 + 2", "answer": "42", "split": split, "label": label}
 
@@ -96,19 +99,20 @@ def test_all_default_chains_resume_without_gold_in_prompts_or_duplicates(tmp_pat
     row = {**_row(), "answer": "gold-only", "gold": "gold-only", "solution": "gold-only"}
     rows = [_row("easy", 1), _row("train", 3, "train"), row, row]
     replies = [
-        "Đáp án: 42", "Đáp án: 42", "{}", "Đáp án: 42", '{"hop_le":true}',
-        "{}", "Đáp án: 7", '{"hop_le":false}', "Đáp án: 42", '{"hop_le":true}',
+        "Đáp án: 42", "Đáp án: 42", ANALYSIS, "Đáp án: 42", '{"hop_le":true}',
+        ANALYSIS, "Đáp án: 7", '{"hop_le":false}', "Đáp án: 42", '{"hop_le":true}',
     ]
     factory = _factory(*[
         dict(text=text, input_tokens=4, output_tokens=3, thinking_tokens=1, cost_usd=0.01, latency_s=0.25)
         for text in replies
     ])
     grader = Mock(return_value=True)
-    options = dict(output_jsonl=path, client_factory=factory, grader=grader, solve_tier="solver", aux_tier="aux")
+    options = dict(output_jsonl=path, client_factory=factory, grader=grader, solve_tier="pro", aux_tier="flash")
     first = run_chains_batch(rows, **options)
     assert [record["config"] for record in first] == list(DEFAULT_CONFIGS)
     assert [record["total_calls"] for record in first] == [1, 1, 3, 5]
     assert first[-1] == {
+        "manifest_sha256": first[-1]["manifest_sha256"],
         "id": "001", "split": "val", "label": 3, "config": "C2-mix", "final_text": "Đáp án: 42",
         "solved_text": "Đáp án: 42", "correct": True, "error": None, "verify_passed": True,
         "verify_loops": 2, "total_calls": 5, "input_tokens": 20, "output_tokens": 15,
@@ -116,7 +120,7 @@ def test_all_default_chains_resume_without_gold_in_prompts_or_duplicates(tmp_pat
     }
     assert run_chains_batch(rows, **options) == first == _records(path)
     assert grader.call_args_list == [call("Đáp án: 42", "gold-only")] * 4
-    assert factory.call_args_list == [call("solver")] * 5 + [call("aux"), call("solver")] * 2 + [call("aux")]
+    assert factory.call_args_list == [call("pro")] * 5 + [call("flash"), call("pro")] * 2 + [call("flash")]
     for request in factory.return_value.generate.call_args_list:
         assert row["question"] in request.args[0]
         assert "gold-only" not in request.args[0]
@@ -135,8 +139,16 @@ def test_partial_resume_limits_distinct_pending_ids_and_flushes_each_pair(tmp_pa
     factory = _factory()
     factory.return_value.generate.side_effect = respond
     options = dict(output_jsonl=path, client_factory=factory)
-    assert run_chains_batch(rows, ["C0"], max_questions=0, **options) == []
-    run_chains_batch(rows, ["C0"], max_questions=1, **options)
+    assert run_chains_batch(rows, ["C0", "C1"], max_questions=0, **options) == []
+    # Simulate interruption after the first fully flushed pair under the SAME plan.
+    def interrupt(prompt):
+        if observed:
+            raise KeyboardInterrupt()
+        return respond(prompt)
+    factory.return_value.generate.side_effect = interrupt
+    with pytest.raises(KeyboardInterrupt):
+        run_chains_batch(rows, ["C0", "C1"], max_questions=1, **options)
+    factory.return_value.generate.side_effect = respond
     partial = run_chains_batch(rows, ["C0", "C1", "C1"], max_questions=1, **options)
     assert [(record["id"], record["config"]) for record in partial] == [("001", "C0"), ("001", "C1")]
     resumed = run_chains_batch(rows, ["C0", "C1"], max_questions=1, **options)
@@ -145,18 +157,17 @@ def test_partial_resume_limits_distinct_pending_ids_and_flushes_each_pair(tmp_pa
     assert observed == [0, 1, 2, 3]
 
 
-def test_same_id_and_config_are_isolated_by_split_without_trailing_newline(tmp_path):
+def test_resume_without_trailing_newline_and_reject_changed_split(tmp_path):
     path = tmp_path / "mixed.jsonl"
-    test_record = {"id": "001", "split": "test", "config": "C0", "correct": False}
-    path.write_text(json.dumps(test_record), encoding="utf-8")
     factory = _factory({"text": "42"})
     options = dict(configs=["C0"], output_jsonl=path, client_factory=factory)
     val = run_chains_batch([_row()], **options)
     assert len(val) == 1 and val[0]["split"] == "val" and val[0]["correct"] is True
-    assert _records(path) == [test_record, *val]
+    path.write_text(path.read_text(encoding="utf-8").rstrip("\n"), encoding="utf-8")
+    assert _records(path) == val
     assert run_chains_batch([_row()], **options) == val
-    test = run_chains_batch([_row(split="test")], split_name="test", confirm_live_test=True, **options)
-    assert test == [test_record]
+    with pytest.raises(ValueError, match="manifest"):
+        run_chains_batch([_row(split="test")], split_name="test", confirm_live_test=True, **options)
     factory.assert_called_once_with("pro")
 
 
@@ -190,15 +201,22 @@ def test_errors_missing_responses_and_grader_failures_are_terminal_and_nullable(
     assert run_chains_batch(rows, **options) == records == _records(path)
     assert factory.call_count == len(rows) and grader.call_count == 3
     assert [row["error"] for row in records] == [
-        "RuntimeError", "missing_answer", "step_error", "grader_ValueError", "serialization_error", None,
+        "RuntimeError", "step_error", "step_error", "grader_ValueError", None, None,
     ]
-    assert [row["correct"] for row in records] == [None] * 5 + [False]
+    # AP113 normalizes nonfinite telemetry at the response boundary. Missing
+    # latency is not a content failure and must not erase a valid grade.
+    # Actual serialization failures remain covered by the surrogate test below.
+    assert [row["correct"] for row in records] == [None] * 4 + [True, False]
+    assert records[4]["latency_s"] is None
+    assert records[4]["final_text"] == records[4]["solved_text"] == "42"
+    assert '"latency_s": null' in path.read_text(encoding="utf-8")
+    assert "NaN" not in path.read_text(encoding="utf-8")
     assert records[3]["cost_usd"] == 0.3
     assert "private detail" not in path.read_text(encoding="utf-8")
     for field in ("input_tokens", "output_tokens", "thinking_tokens", "latency_s", "cost_usd"):
         assert records[0][field] is None and records[-1][field] is None
     summary, = summarize_chain_records(records)
-    assert (summary["n_total"], summary["n_error"], summary["n_graded"]) == (6, 5, 1)
+    assert (summary["n_total"], summary["n_error"], summary["n_graded"]) == (6, 4, 2)
 
 
 def test_empty_intermediate_response_never_grades_even_with_valid_solution(tmp_path):
@@ -211,15 +229,56 @@ def test_empty_intermediate_response_never_grades_even_with_valid_solution(tmp_p
     grader.assert_not_called()
 
 
-def test_hint_grades_solver_text_and_respects_zero_verify_retries(tmp_path):
-    factory = _factory({"text": "{}"}, {"text": "Đáp án: 42"}, {"text": '{"hop_le":false}'}, {"text": "Gợi ý"})
+@pytest.mark.parametrize("config", ["C3", "C3-mix"])
+@pytest.mark.parametrize("tutor_mode", ["hint", "full"])
+def test_verified_tutor_grades_solver_text_and_respects_zero_verify_retries(tmp_path, config, tutor_mode):
+    factory = _factory({"text": ANALYSIS}, {"text": "Đáp án: 42"}, {"text": '{"hop_le":true}'}, {"text": "Gợi ý"})
+    grader = Mock(return_value=True)
     record, = run_chains_batch(
-        [{**_row(), "answer_type": "number"}], ["C3-mix"], output_jsonl=tmp_path / "hint.jsonl",
-        client_factory=factory, tutor_mode="hint", max_verify_retries=0,
+        [{**_row(), "answer_type": "number"}], [config], output_jsonl=tmp_path / "hint.jsonl",
+        client_factory=factory, grader=grader, tutor_mode=tutor_mode, max_verify_retries=0,
     )
-    assert record["verify_loops"] == 1 and record["verify_passed"] is False
+    assert record["verify_loops"] == 1 and record["verify_passed"] is True
+    assert record["error"] is None
     assert record["final_text"] == "Gợi ý" and record["correct"] is True
-    assert "hint" in factory.return_value.generate.call_args.args[0]
+    assert factory.return_value.generate.call_count == record["total_calls"] == 4
+    assert tutor_mode in factory.return_value.generate.call_args.args[0]
+    grader.assert_called_once()
+    assert grader.call_args.args[0] == "Đáp án: 42"
+
+
+@pytest.mark.parametrize("config", ["C3", "C3-mix"])
+@pytest.mark.parametrize("tutor_mode", ["hint", "full"])
+@pytest.mark.parametrize("verdict,verify_passed", [
+    ('{"hop_le":false}', False),
+    ('{}', None),
+    ('not JSON', None),
+    ('{"hop_le":"true"}', None),
+])
+def test_unverified_tutor_is_terminal_error_and_never_graded(
+    tmp_path, config, tutor_mode, verdict, verify_passed,
+):
+    # The attempted solver answer matches gold; even an always-True grader
+    # must not turn a failed/unknown Verify into a successful tutoring record.
+    factory = _factory({"text": ANALYSIS}, {"text": "Đáp án: 42"}, {"text": verdict})
+    grader = Mock(return_value=True)
+    path = tmp_path / "unverified.jsonl"
+    options = dict(
+        configs=[config], output_jsonl=path, client_factory=factory, grader=grader,
+        tutor_mode=tutor_mode, max_verify_retries=0,
+    )
+    record, = run_chains_batch([_row()], **options)
+    assert record["verify_loops"] == 1 and record["verify_passed"] is verify_passed
+    # The runner maps Verify trace errors to its existing generic error schema.
+    assert record["error"] == "step_error"
+    assert record["final_text"] is None and record["correct"] is None
+    assert factory.return_value.generate.call_count == record["total_calls"] == 3
+    grader.assert_not_called()
+    assert run_chains_batch([_row()], **options) == [record] == _records(path)
+    assert factory.return_value.generate.call_count == 3
+    grader.assert_not_called()
+    summary, = summarize_chain_records([record])
+    assert (summary["n_total"], summary["n_error"], summary["n_graded"]) == (1, 1, 0)
 
 
 def test_summary_rescues_known_grades_partial_spend_and_verify_metrics():
@@ -323,3 +382,96 @@ def test_qa_regressions_checkpoint_surrogate_usage_flags_verify_and_dup_inputs(t
             client_factory=dup_factory,
         )
     dup_factory.assert_not_called()
+
+
+@pytest.mark.parametrize("change", [
+    "question", "answer", "gold", "gold_answer", "answer_type", "label", "scope",
+    "configs", "solve_tier", "aux_tier", "tutor_mode", "max_verify_retries",
+    "execution_identity", "prompt", "inline_prompt", "code", "grader",
+])
+def test_manifest_rejects_drift_before_any_generation(tmp_path, monkeypatch, change):
+    import scripts.run_chains as runner
+    path = tmp_path / "run.jsonl"
+    factory = _factory({"text": "42"})
+    options = dict(configs=["C0"], output_jsonl=path, client_factory=factory)
+    rows = [_row()]
+    run_chains_batch(rows, **options)
+    manifest_path = path.with_name(path.name + ".manifest.json")
+    original = (path.read_bytes(), manifest_path.read_bytes())
+    factory.reset_mock()
+    if change in ("question", "answer", "gold", "gold_answer", "answer_type", "label"):
+        rows = [{**_row(), change: 2 if change == "label" else "changed"}]
+    elif change == "scope":
+        rows.append(_row("002"))
+    elif change == "configs":
+        options[change] = ["C0", "C1"]
+    elif change == "max_verify_retries":
+        options[change] = 0
+    elif change == "tutor_mode":
+        options[change] = "hint"
+    elif change == "execution_identity":
+        options[change] = {"model": "other", "transport_retries": 9}
+    elif change == "prompt":
+        prompts = tmp_path / "prompts"
+        prompts.mkdir()
+        for src in runner.chain_engine.PROMPTS_DIR.glob("*.txt"):
+            (prompts / src.name).write_bytes(src.read_bytes() + b"\nchanged")
+        monkeypatch.setattr(runner.chain_engine, "PROMPTS_DIR", prompts)
+    elif change == "inline_prompt":
+        monkeypatch.setattr(runner.chain_engine, "_ZERO_SHOT_PROMPT", "changed {question}")
+    elif change == "code":
+        original_read = Path.read_bytes
+        def changed_read(p):
+            raw = original_read(p)
+            return raw + b"\n# changed" if str(p).endswith("src/chains/chain.py") else raw
+        monkeypatch.setattr(Path, "read_bytes", changed_read)
+    elif change == "grader":
+        options[change] = lambda text, gold: True
+    else:
+        options[change] = "other-tier"
+    with pytest.raises(ValueError, match="manifest"):
+        run_chains_batch(rows, **options)
+    factory.assert_not_called()
+    factory.return_value.generate.assert_not_called()
+    assert (path.read_bytes(), manifest_path.read_bytes()) == original
+
+
+@pytest.mark.parametrize("corruption", ["missing", "truncated", "list", "fingerprint", "payload", "duplicate", "nan"])
+def test_manifest_missing_or_corrupt_preserves_checkpoint(tmp_path, corruption):
+    path = tmp_path / "run.jsonl"
+    factory = _factory({"text": "42"})
+    options = dict(configs=["C0"], output_jsonl=path, client_factory=factory)
+    run_chains_batch([_row()], **options)
+    sidecar = path.with_name(path.name + ".manifest.json")
+    manifest = json.loads(sidecar.read_text())
+    if corruption == "missing":
+        sidecar.unlink()
+    elif corruption == "fingerprint":
+        manifest["fingerprint"] = "0" * 64
+        sidecar.write_text(json.dumps(manifest))
+    elif corruption == "payload":
+        manifest["payload"]["solve_tier"] = "changed"
+        sidecar.write_text(json.dumps(manifest))
+    else:
+        sidecar.write_text({"truncated": "{", "list": "[]", "duplicate": '{"x":1,"x":2}',
+                            "nan": '{"x":NaN}'}[corruption])
+    before = (path.read_bytes(), sidecar.read_bytes() if sidecar.exists() else None)
+    factory.reset_mock()
+    with pytest.raises(ValueError, match="NEW output_jsonl"):
+        run_chains_batch([_row()], **options)
+    factory.assert_not_called()
+    assert before == (path.read_bytes(), sidecar.read_bytes() if sidecar.exists() else None)
+
+
+def test_record_binding_rejects_foreign_record_before_generation(tmp_path):
+    path = tmp_path / "run.jsonl"
+    factory = _factory({"text": "42"})
+    options = dict(configs=["C0"], output_jsonl=path, client_factory=factory)
+    run_chains_batch([_row()], **options)
+    record, = _records(path)
+    record["manifest_sha256"] = "foreign"
+    path.write_text(json.dumps(record) + "\n")
+    factory.reset_mock()
+    with pytest.raises(ValueError, match="record does not match manifest"):
+        run_chains_batch([_row()], **options)
+    factory.assert_not_called()
