@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "readme_sha256": "7faed657acd37fbf7eddcddb842a4769a83d7e4d6633be0fcc7e9cb9e3fa6aa9",
+  "verification_scope": "static_only; executed_verified unknown; no clean clone or Run All",
+  "blocks": [
+    {
+      "line": 5,
+      "anchor": "kiểm-liên-kết-tài-liệu-nội-bộ-offline",
+      "sha256": "b5a1209af7e50431c323dcf0d7d5d04287183521be0f6b83715364eb9d567c0e",
+      "classification": "unknown",
+      "reason": "Not execution-verified. Unsupported shell syntax/continuations or executable; mixed block requires per-command review. No detected live pattern is NOT proof of offline safety.",
+      "evidence": []
+    },
+    {
+      "line": 56,
+      "anchor": "lệnh-nhanh-cho-proxy-demo--kiểm-thử-offline",
+      "sha256": "276c0270b45bace1cdd9c8c61fc8705de237a386f8f36fd5430b1651797636e4",
+      "classification": "unknown",
+      "reason": "Not execution-verified. Unsupported shell syntax/continuations or executable; mixed block requires per-command review. Live/network risk indicators: production_proxy_or_demo.",
+      "evidence": []
+    },
+    {
+      "line": 88,
+      "anchor": "cài-đặt",
+      "sha256": "c6fc5d39bae7e3cffe09c6db4b67f9984ff9dd677627b94374260ca0c56ec1fb",
+      "classification": "unknown",
+      "reason": "Not execution-verified. Unsupported shell syntax/continuations or executable; mixed block requires per-command review. Live/network risk indicators: network_or_install, model_probe.",
+      "evidence": []
+    },
+    {
+      "line": 106,
+      "anchor": "snapshot-nguồn-trước-khi-chuẩn-hóa",
+      "sha256": "39cb295b68ff3ecac3a014d8e95b6667336932af171bc4ed9350e542ace3a2e1",
+      "classification": "unknown",
+      "reason": "Not execution-verified. Entrypoint existence only; offline behavior and transitive imports not established. Live/network risk indicators: source_download.",
+      "evidence": []
+    },
+    {
+      "line": 117,
+      "anchor": "tái-tạo-dữ-liệu-tuần-1",
+      "sha256": "b3076325a3b12afdb6f870d17804702cd95eba95d5cbdc81945cdf0eac233e10",
+      "classification": "unknown",
+      "reason": "Not execution-verified. Unsupported shell syntax/continuations or executable; mixed block requires per-command review. Live/network risk indicators: translation_or_inference.",
+      "evidence": []
+    },
+    {
+      "line": 126,
+      "anchor": "tái-tạo-dữ-liệu-tuần-1",
+      "sha256": "51340ea6db2b19c546f3c0a62b6d24cda2e41a374e6eee1f634e23953c974141",
+      "classification": "unknown",
+      "reason": "Not execution-verified. Unsupported shell syntax/continuations or executable; mixed block requires per-command review. Live/network risk indicators: translation_or_inference.",
+      "evidence": []
+    },
+    {
+      "line": 148,
+      "anchor": "kiểm-chất-lượng-dữ-liệu-bằng-notebook",
+      "sha256": "d043894b263c483f804bb30450824e6e985144e4239e412fa09f3f914916d224",
+      "classification": "unknown",
+      "reason": "Not execution-verified. Unsupported shell syntax/continuations or executable; mixed block requires per-command review. Live/network risk indicators: network_or_install.",
+      "evidence": []
+    },
+    {
+      "line": 157,
+      "anchor": "kiểm-chất-lượng-dữ-liệu-bằng-notebook",
+      "sha256": "2555ef4fe0fef6c8a9f36e0fc2889b94420dc2bfc0ae371bf4a7ec339b389bbe",
+      "classification": "unknown",
+      "reason": "Not execution-verified. Entrypoint existence only; offline behavior and transitive imports not established. No detected live pattern is NOT proof of offline safety.",
+      "evidence": []
+    },
+    {
+      "line": 167,
+      "anchor": "eda-cấu-trúc-offline",
+      "sha256": "4a1ec7394ee3d9cf7aeb76b66ffd2f64d83c1267269abb2990915c133f56c6ce",
+      "classification": "unknown",
+      "reason": "Not execution-verified. Unsupported shell syntax/continuations or executable; mixed block requires per-command review. No detected live pattern is NOT proof of offline safety.",
+      "evidence": []
+    },
+    {
+      "line": 180,
+      "anchor": "baseline-offline-và-readiness",
+      "sha256": "fbd99ae20c15d46eb04939120acb20c6a34aedffcedb2999a113df460a65ae96",
+      "classification": "unknown",
+      "reason": "Not execution-verified. Unsupported shell syntax/continuations or executable; mixed block requires per-command review. No detected live pattern is NOT proof of offline safety.",
+      "evidence": []
+    },
+    {
+      "line": 198,
+      "anchor": "audit-bộ-chấm-offline",
+      "sha256": "2e6daa1a486f053119f44be4b6ad7b04cb5ae926056c94ddc2eb687e5ee19b3d",
+      "classification": "offline",
+      "reason": "Reviewed scripts/audit_grader.py: parses local cases and invokes audit; optional exclusive output directory, no inference entrypoint.",
+      "evidence": [
+        {
+          "path": "scripts/audit_grader.py",
+          "sha256": "cdcd5a89e58ffa6dfef85711b083487a2d8a29b1eea5356f3184199f4f43d06b",
+          "basis": "Static review of CLI source, argparse/local audit only; execution not verified; transitive behavior not proven."
+        }
+      ]
+    }
+  ]
+}

@@ -12,20 +12,236 @@ Implements RQ2 comparison (predictive routing vs. cascade):
 from __future__ import annotations
 
 import math
-from numbers import Real
+from numbers import Integral, Real
 from typing import Any, Mapping, Sequence
 
 import numpy as np
 import pandas as pd
+from src.answer_extract import extract_choice, extract_final, normalize_expr
 
 TIERS = ("local", "flash", "pro")
 _TOL = 1e-12
 
 
+def _answer(text: Any) -> str | None:
+    if not isinstance(text, str) or not text.strip():
+        return None
+    value = extract_final(text)
+    if value is None:
+        value = extract_choice(text)
+    value = value if value is not None else text
+    normalized = normalize_expr(value).strip()
+    return normalized or None
+
+
+def _step(tier: str, response: Any, meta: Mapping[str, Any] | None, **extra: Any) -> dict[str, Any]:
+    """Validate metadata; usage-unknown flags override even numeric default costs.
+
+    Flags may be flattened into metadata or retained in its ``extra`` Mapping
+    (the LLMResponse contract). Either location can mark spend unknown.
+    """
+    if meta is None:
+        meta = {}
+    elif not isinstance(meta, Mapping):
+        raise TypeError("metadata must be a Mapping or None")
+    nested = meta.get("extra")
+    nested = nested if isinstance(nested, Mapping) else {}
+    cost_unknown = any(source.get(flag) for source in (meta, nested)
+                       for flag in ("usage_missing", "prior_attempt_usage_unknown"))
+    return {"tier": tier, "response": response, "latency_s": _finite_nonneg(meta.get("latency_s")),
+            "cost_usd": None if cost_unknown else _finite_nonneg(meta.get("cost_usd")), **extra}
+
+
+def _result(steps: list[dict[str, Any]], answer: str | None, tier: str) -> dict[str, Any]:
+    """Aggregate generator metadata, not measured wall-clock/network latency.
+
+    latency_s is the sum in seconds only when every dispatched call supplies a
+    finite nonnegative latency and there is at least one call. known_latency_s
+    sums only valid observed entries (seconds; null when none are observed).
+    unknown_latency_count counts missing/invalid entries out of calls_count,
+    including verification calls. A reported zero is a valid observation.
+    Empty traces have null totals and zero unknown entries, not measured zero.
+    Totals outside the finite float range raise ValueError naming the field.
+    """
+    costs = [s["cost_usd"] for s in steps]
+    latencies = [s["latency_s"] for s in steps if s["latency_s"] is not None]
+    unknown_latency_count = len(steps) - len(latencies)
+    known_latency = sum(latencies) if latencies else None
+    if known_latency is not None and not math.isfinite(known_latency):
+        field = "known_latency_s" if unknown_latency_count else "latency_s/known_latency_s"
+        raise ValueError(f"{field} total must be finite (telemetry sum overflow)")
+    cost = sum(costs) if all(c is not None for c in costs) else None
+    if cost is not None and not math.isfinite(cost):
+        raise ValueError("cost_usd total must be finite (telemetry sum overflow)")
+    return {"answer": answer, "final_tier": tier,
+            "latency_s": known_latency if unknown_latency_count == 0 else None,
+            "known_latency_s": known_latency, "unknown_latency_count": unknown_latency_count,
+            "cost_usd": cost,
+            "calls_count": len(steps), "tiers_invoked": [s["tier"] for s in steps], "trace": steps}
+
+
+def majority_consensus(responses: Sequence[str], min_votes: int = 2) -> str | None:
+    """Return the most frequent nonempty answer meeting the vote threshold.
+
+    Ties retain first-seen order, as in the original two-vote helper.
+    responses must contain separate responses: scalar text/bytes, Mapping and
+    None containers raise TypeError before answer extraction. Empty containers
+    return None; individual unextractable responses still do not vote.
+    """
+    if isinstance(min_votes, (bool, np.bool_)) or not isinstance(min_votes, Integral) or min_votes < 1:
+        raise ValueError("min_votes must be a positive integer")
+    if responses is None or isinstance(responses, (str, bytes, bytearray, Mapping)):
+        raise TypeError("responses must be a container of separate responses, not str, bytes, bytearray, Mapping or None")
+    votes = [_answer(r) for r in responses]
+    counts: dict[str, int] = {}
+    for vote in votes:
+        if vote is not None:
+            counts[vote] = counts.get(vote, 0) + 1
+    return max(counts, key=counts.get) if counts and max(counts.values()) >= min_votes else None
+
+
+def _validate_prompt(prompt: Any) -> None:
+    """Reject invalid input without normalizing the original question."""
+    if not isinstance(prompt, str) or not prompt.strip():
+        raise ValueError("prompt must be a nonempty string after stripping whitespace")
+
+
+def _response_has_error(meta: Mapping[str, Any] | None) -> bool:
+    """Read explicit error markers after _step validates the container.
+
+    Supported markers at ``error`` or ``extra.error`` are boolean True,
+    nonempty strings, or nonempty Mappings (structured provider errors).
+    None, False, empty strings/Mappings and other types are not markers.
+    Never infer response failure from absent usage or telemetry. Avoid truth
+    testing Mapping objects, which may deliberately disallow it.
+    """
+    if meta is None:
+        return False
+    nested = meta.get("extra")
+    sources = (meta, nested) if isinstance(nested, Mapping) else (meta,)
+    for source in sources:
+        marker = source.get("error")
+        if (marker is True or isinstance(marker, str) and len(marker) > 0
+                or isinstance(marker, Mapping) and len(marker) > 0):
+            return True
+    return False
+
+
+def run_self_consistency_cascade(generate_fn, prompt: str, *, k: int = 3, min_votes: int = 2,
+                                 temperature: float = 0.7) -> dict[str, Any]:
+    """Sample k responses per tier; escalate unless min_votes agree.
+
+    Explicit errors (see _response_has_error) cannot vote or be fallback
+    answers. Exhaustion uses the last nonerror Pro response, or None if none
+    exists. Error calls retain raw responses and telemetry in the trace, with
+    response_error=True; they still consume one of k samples, never lowering
+    min_votes. Missing/unextractable answers likewise do not contribute votes.
+    generate_fn must be callable (including falsey callables). Invalid generators,
+    prompts and parameters are rejected before any generator dispatch.
+    Valid prompts are passed through unchanged. Temperature must be a finite
+    nonnegative real number (excluding bool); zero is valid and passed unchanged.
+    Each response requires Mapping or None metadata; other containers raise
+    TypeError before voting or any subsequent dispatch. None means unknown.
+    """
+    if not callable(generate_fn):
+        raise ValueError("generate_fn must be callable")
+    _validate_prompt(prompt)
+    if isinstance(k, (bool, np.bool_)) or not isinstance(k, Integral) or k < 1:
+        raise ValueError("k must be a positive integer")
+    if (isinstance(min_votes, (bool, np.bool_)) or not isinstance(min_votes, Integral)
+            or not 1 <= min_votes <= k):
+        raise ValueError("min_votes must be an integer in [1, k]")
+    if isinstance(temperature, (bool, np.bool_)) or not isinstance(temperature, Real):
+        raise ValueError("temperature must be a finite real number >= 0")
+    try:
+        finite_temperature = math.isfinite(temperature)
+    except OverflowError:
+        finite_temperature = False
+    if not finite_temperature or temperature < 0:
+        raise ValueError("temperature must be a finite real number >= 0")
+    steps = []
+    for tier in TIERS:
+        responses = []
+        fallback = None
+        for _ in range(k):
+            response, meta = generate_fn(tier=tier, prompt=prompt, temperature=temperature)
+            step = _step(tier, response, meta)
+            response_error = _response_has_error(meta)
+            if response_error:
+                step["response_error"] = True
+            steps.append(step)
+            if not response_error:
+                responses.append(response)
+                fallback = response
+        answer = majority_consensus(responses, min_votes=min_votes)
+        if answer is not None:
+            return _result(steps, answer, tier)
+    return _result(steps, _answer(fallback), "pro")
+
+
+def parse_verify_verdict(text: str) -> bool | None:
+    import re
+    match = re.fullmatch(r"\s*(?:\*\*)?(CÓ|KHÔNG)(?:\*\*)?\s*[.!]?\s*", text or "", re.I)
+    return None if not match else match.group(1).upper() == "CÓ"
+
+
+def run_self_verify_cascade(generate_fn, prompt: str) -> dict[str, Any]:
+    """Verify each cheap-tier solution against the original question.
+
+    Keep verification dispatches even for empty solutions so their observed
+    metadata and verdict remain in the trace; a positive verdict alone cannot
+    accept an empty answer. Explicit generation errors cannot supply answers;
+    explicit verification errors cannot authorize acceptance (see
+    _response_has_error for marker semantics). Verification dispatches are kept
+    even after generation errors. Pro remains terminal, but returns answer=None
+    on an explicit error. Error calls retain raw responses and telemetry, carry
+    response_error=True in the trace, and still count toward cost and latency.
+    generate_fn must be callable (including falsey callables). Reject invalid
+    generators and prompts before dispatch; preserve valid question text.
+    Generation and verification metadata must be Mapping or None; other
+    containers raise TypeError before interpreting that response or dispatching
+    again. Missing telemetry values remain unknown, not zero.
+    """
+    if not callable(generate_fn):
+        raise ValueError("generate_fn must be callable")
+    _validate_prompt(prompt)
+    steps = []
+    answer = None
+    for tier in TIERS:
+        response, meta = generate_fn(tier=tier, prompt=prompt)
+        step = _step(tier, response, meta)
+        response_error = _response_has_error(meta)
+        if response_error:
+            step["response_error"] = True
+        steps.append(step)
+        answer = None if response_error else _answer(response)
+        if tier == "pro":
+            break
+        verify_prompt = (
+            f'Đề bài gốc:\n{prompt}\n\nLời giải đang xét:\n{response}\n\n'
+            'Lời giải trên có đúng với đề bài gốc không? Trả lời CÓ/KHÔNG'
+        )
+        verify, verify_meta = generate_fn(tier=tier, prompt=verify_prompt)
+        verify_step = _step(tier, verify, verify_meta, kind="verify")
+        verify_error = _response_has_error(verify_meta)
+        if verify_error:
+            verify_step["response_error"] = True
+        verdict = None if verify_error else parse_verify_verdict(verify)
+        steps.append({**verify_step, "verdict": verdict})
+        if verdict is True and answer is not None:
+            break
+    return _result(steps, answer, steps[-1]["tier"])
+
+
 def _finite_nonneg(value: Any) -> float | None:
     if value is None or isinstance(value, (bool, np.bool_)) or not isinstance(value, Real):
         return None
-    x = float(value)
+    try:
+        x = float(value)
+    except OverflowError:
+        # Unrepresentable per-call observations are unknown, not failed answers.
+        # Aggregate overflow of valid observations remains an error in _result.
+        return None
     return x if math.isfinite(x) and x >= 0.0 else None
 
 

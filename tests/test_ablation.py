@@ -60,6 +60,7 @@ def test_overlap_rejected_before_fitting_even_for_tiny_subset(rows):
 
 def test_group_sampling_is_nested_reproducible_and_keeps_whole_groups(rows):
     train = pd.DataFrame({"family": np.repeat(np.arange(20), np.arange(1, 21))})
+    train["question"] = [f"train {i}" for i in range(len(train))]
     held = rows.rename(columns={"group_id": "family"})
     samples = []
 
@@ -89,7 +90,7 @@ def test_group_sampling_is_nested_reproducible_and_keeps_whole_groups(rows):
 
 
 def test_default_evaluator_and_feature_diagnostics(rows):
-    train = rows.assign(group_id="train")
+    train = rows.assign(group_id="train", question=lambda frame: "train " + frame.question)
     variants = {name: StubRouter for name in ("embed_only", "embed_plus_manual", "embed_plus_SOURCE_diagnostic")}
     result = run_feature_ablation(train, rows, variants)
     assert result.variant.tolist() == list(variants)
@@ -105,7 +106,7 @@ def test_default_evaluator_and_feature_diagnostics(rows):
 
 
 def test_feature_evaluator_receives_each_fresh_variant(rows):
-    train = rows.assign(group_id="train")
+    train = rows.assign(group_id="train", question=lambda frame: "train " + frame.question)
 
     def evaluate(router, evaluation):
         pd.testing.assert_frame_equal(router.train, train)
@@ -163,6 +164,7 @@ def test_missing_correctness_and_zero_denominator_are_undefined(rows):
 
 def test_loso_keeps_all_sources_and_drops_rows_of_shared_groups(rows):
     extra = rows.iloc[[0, 1, 1]].assign(group_id="shared")
+    extra["question"] = ["extra0", "extra1", "extra2"]
     merged = pd.concat([rows, extra], ignore_index=True)
 
     def evaluate(router, evaluation):
@@ -230,7 +232,9 @@ def test_rejects_invalid_groups_scores_and_grid(rows):
 
 def test_agg_plots_valid_pngs_and_closes_its_own_figures(tmp_path, rows):
     results = {
-        "train_size": run_train_size_ablation(rows.assign(group_id="train"), rows, StubRouter),
+        "train_size": run_train_size_ablation(
+            rows.assign(group_id="train", question=lambda frame: "train " + frame.question),
+            rows, StubRouter),
         "tier_count": run_tier_count_ablation(rows, SCORES)["comparison"],
         "loso": run_loso_ablation(rows, StubRouter),
         "price_sensitivity": run_price_sensitivity_ablation(rows, SCORES),

@@ -73,7 +73,24 @@ def test_create_app_rejects_conflicting_stores():
         create_app(pipeline=pipeline, store=other_store)
 
 
-def test_auto_uses_last_nonempty_user_message_and_returns_router_metadata():
+@pytest.mark.parametrize("empty_content", ["", " \t", "\u2003\u00a0"])
+def test_auto_rejects_empty_last_user_without_replaying_older_question(empty_content):
+    pipeline = Mock(spec=["answer"])
+    with TestClient(create_app(pipeline=pipeline)) as client:
+        response = client.post(CHAT, json={
+            "model": "auto",
+            "messages": [
+                {"role": "user", "content": "Tính 6 × 7"},
+                {"role": "user", "content": empty_content},
+                {"role": "assistant", "content": "..."},
+            ],
+        })
+    assert response.status_code == 400
+    assert response.json() == {"detail": "A non-empty user message is required."}
+    pipeline.answer.assert_not_called()
+
+
+def test_auto_uses_last_user_message_and_returns_router_metadata():
     trace = [{"step": "solve", "tier": "flash"}]
     pipeline = Mock(spec=["answer"])
     pipeline.answer.return_value = {
@@ -94,13 +111,12 @@ def test_auto_uses_last_nonempty_user_message_and_returns_router_metadata():
         {"role": "user", "content": "Tính 2 + 2"},
         {"role": "assistant", "content": "4"},
         {"role": "user", "content": "  Tính 6 × 7\n"},
-        {"role": "user", "content": " \t"},
         {"role": "assistant", "content": "..."},
     ]
     with TestClient(create_app(pipeline=pipeline)) as client:
         before = int(time.time())
         response = client.post(CHAT, json={
-            "model": "auto", "messages": messages, "temperature": 0.2, "max_tokens": 50,
+            "model": "auto", "messages": messages, "temperature": None, "max_tokens": None,
         })
         after = int(time.time())
 
@@ -163,7 +179,7 @@ def test_forced_tier_hint_and_missing_telemetry(tier):
 def test_usage_distinguishes_unknown_from_zero(tokens_in, tokens_out, total, cost):
     pipeline = Mock(spec=["answer"])
     pipeline.answer.return_value = {
-        "tier": "local", "answer": "42", "cached": 1, "cost_usd": cost,
+        "tier": "local", "answer": "42", "cached": True, "cost_usd": cost,
         "tokens_in": tokens_in, "tokens_out": tokens_out,
     }
     with TestClient(create_app(pipeline=pipeline)) as client:

@@ -121,3 +121,54 @@ def test_refuses_hash_drift_on_apply(tmp_path):
     propose_defer(job_dir, attempt_id, proposal_path, registry_path=reg_path)
     with pytest.raises(LedgerBlocked, match="cloud_defer_proposal_hash_drift"):
         apply_defer(job_dir, proposal_path, "0" * 64, registry_path=reg_path)
+
+
+def test_runtime_snapshot_isolation_and_fail_closed_pins(tmp_path):
+    job_dir = tmp_path / "job"
+    reg_path = tmp_path / "registry.json"
+    pin_file = tmp_path / "pin.txt"
+    pin_file.write_text("pinned\n", encoding="utf-8")
+    live_runtime = tmp_path / "runtime_mod.py"
+    live_runtime.write_bytes(b"v1-runtime")
+    plan = {
+        "job_key": "test-cloud-defer-rt",
+        "dataset_sha256": "a" * 64,
+        "input_pins": [{"path": str(pin_file), "sha256": sha256(pin_file.read_bytes()).hexdigest()}],
+        "runtime_pins": [{"path": str(live_runtime), "sha256": sha256(b"v1-runtime").hexdigest()}],
+        "policy": {
+            "max_http": 20,
+            "max_generation_attempts": 10,
+            "max_output_tokens": 50000,
+            "max_aux_http": 5,
+            "max_modeled_cost_usd": 5.0,
+        },
+    }
+    slots = [{"id": "q1", "slot_key": "q1/flash", "tier": "flash"}]
+    initialize(job_dir, plan, slots, registry_path=reg_path)
+    snap_runtime = job_dir / "runtime" / "runtime_mod.py"
+    assert snap_runtime.is_file()
+
+    with Ledger(job_dir, registry_path=reg_path) as ledger:
+        attempt_id = ledger.begin_attempt("q1/flash", "chunk-1")
+        meta_http_id = ledger.reserve_http(attempt_id, "metadata", 0, 0)
+        ledger.http_result(meta_http_id, 200, {})
+        ledger.reserve_http(attempt_id, "generation", 3072, 0.02338816)
+        ledger.finish_attempt(attempt_id, "uncertain", reason="client_or_transport_error")
+
+    # Live repo file changes, but job runtime snapshot still matches pin -> succeeds.
+    live_runtime.write_bytes(b"v2-live-changed")
+    proposal_path = tmp_path / "defer.json"
+    prop = propose_defer(job_dir, attempt_id, proposal_path, registry_path=reg_path)
+    res = apply_defer(job_dir, proposal_path, prop["sha256"], registry_path=reg_path)
+    assert res["status"] == "APPLIED_DEFERRED_NO_REQUEUE"
+
+    # Tampering with job runtime snapshot fails closed.
+    snap_runtime.write_bytes(b"tampered-snapshot")
+    with pytest.raises(ValueError, match="hash drift"):
+        propose_defer(job_dir, attempt_id, tmp_path / "defer2.json", registry_path=reg_path)
+
+    # Restoring snapshot but tampering with input_pins also fails closed.
+    snap_runtime.write_bytes(b"v1-runtime")
+    pin_file.write_text("tampered input\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="hash drift"):
+        propose_defer(job_dir, attempt_id, tmp_path / "defer3.json", registry_path=reg_path)

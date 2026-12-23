@@ -36,6 +36,9 @@ Mở [docs/templates/README.md](templates/README.md) để xem kế hoạch, [ti
 
 | Ngày | Chỉ mục báo cáo |
 |---|---|
+| [2026-12-18](2026-12-18/README.md) | Smoke test `agy -p` headless làm worker: exit 0, 12,5 s, `--json-schema` đúng, `--sandbox` không ghi file, **cache_read 68%** (khác HMS 0%) |
+| [2026-12-15](2026-12-15/README.md) | Sự cố 3,27M token/1 câu hỏi: HMS không có cache + 68 bước + AGENTS.md buộc đọc hết → sửa còn 56k token (−98%) · Kiểm tích hợp điều phối HMS ↔ worker OpenCode: 3 subagent song song PASS 3/3, 30 test PASS — còn 3 lỗ hổng hợp đồng |
+| [2026-12-14](2026-12-14/README.md) | Test giới hạn luồng điều phối DeepSeek HMS: 2 subagent song song, 3 worker PASS 3/3, ngưỡng file ~600 KiB bị cắt im lặng · Luồng điều phối OpenCode (28→30 test) · Thử DeepSeek V4.1 Flash Free qua HMS |
 | [2026-12-13](2026-12-13/README.md) | Merge **PR #13** (`0d9b651`) & **PR #14** (`09586f9`), mở **PR #15** + `LABEL-01` chunks 51–95 (**698/2.995 nhãn**, `2.251` complete, `manual_blocked: false`, 0 task nền) + trọn bộ khung offline Tuần 4–8 + `scripts/run_heldout_eval.py` + `src/collection_cloud_defer.py` + Clean Run All `notebooks/03_error_analysis.ipynb` & `04_ablation.ipynb` (`train532`, `0 val/test`, **415/415 targeted pytest PASS** trên 19 suites, `check_repo_readiness` PASS / `0` secret) |
 | [2026-12-12](2026-12-12/README.md) | R2 `pyvi` ablation & xuất `models/*.joblib` (`train394`, QA PASS) + `LABEL-01` chunks 46–48 (**413/2.995 nhãn**, dừng fail-closed ở chunk 48) |
 | [2026-12-10](2026-12-10/README.md) | Checkpoint LABEL-01 chunks 19–31 (**314/2.995 nhãn**) & 2 chặn trước chunk 32 |

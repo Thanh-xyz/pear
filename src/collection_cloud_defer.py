@@ -24,11 +24,13 @@ from src.collection_ledger import (
     _write_new,
 )
 from src.collection_recovery import RecoveryLedger, TABLES, _history
-from src.resumable_collection import verify_pins
+from src.resumable_collection import verify_job_pins, verify_pins
 
 SCHEMA = "collection-cloud-uncertain-defer-v1"
 DEFERRED_STATUS = "deferred_cloud_uncertain_transport"
 DEFERRED_REASON = "cloud_generation_transport_uncertain_deferred"
+# Single-slot collection and the cascade driver record the same failure differently.
+TRANSPORT_REASONS = ("client_or_transport_error", "cascade_error")
 
 
 def _file_hash(path: str | Path) -> str:
@@ -59,7 +61,7 @@ def _existing(ledger: RecoveryLedger, attempt_id: str) -> dict | None:
 
 
 def _evidence(ledger: RecoveryLedger, attempt_id: str) -> dict:
-    verify_pins(ledger.plan["input_pins"] + ledger.plan["runtime_pins"])
+    verify_job_pins(ledger.plan, ledger.job_dir)
     if ledger.db.execute("SELECT 1 FROM attempts WHERE state='started'").fetchone():
         raise LedgerBlocked("cloud_defer_attempt_in_flight")
     attempt = ledger.db.execute(
@@ -69,7 +71,7 @@ def _evidence(ledger: RecoveryLedger, attempt_id: str) -> dict:
         attempt is None
         or attempt["state"] != "uncertain"
         or attempt["tier"] not in {"flash", "pro"}
-        or attempt["reason"] != "client_or_transport_error"
+        or attempt["reason"] not in TRANSPORT_REASONS
         or attempt["response"] is not None
         or attempt["response_sha256"] is not None
     ):
@@ -186,7 +188,7 @@ def apply_defer(
 
     attempt_id = evidence["attempt"]["attempt_id"]
     with RecoveryLedger(job_dir, registry_path=registry_path) as ledger:
-        verify_pins(ledger.plan["input_pins"] + ledger.plan["runtime_pins"])
+        verify_job_pins(ledger.plan, ledger.job_dir)
         existing = _existing(ledger, attempt_id)
         if existing is not None:
             if existing["proposal_sha256"] != expected_sha256:
@@ -204,8 +206,9 @@ def apply_defer(
             )
             updated = ledger.db.execute(
                 """UPDATE slots SET status=?, reason=?
-                WHERE slot_key=? AND status='uncertain' AND reason='client_or_transport_error'""",
-                (DEFERRED_STATUS, DEFERRED_REASON, evidence["attempt"]["slot_key"]),
+                WHERE slot_key=? AND status='uncertain' AND reason=?""",
+                (DEFERRED_STATUS, DEFERRED_REASON, evidence["attempt"]["slot_key"],
+                 evidence["attempt"]["reason"]),
             )
             if updated.rowcount != 1:
                 raise LedgerBlocked("cloud_defer_slot_changed")

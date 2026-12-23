@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import time
 from collections.abc import Callable, Mapping, Sequence
 from contextlib import contextmanager
+from numbers import Real
 from pathlib import Path
 from typing import Any
 
@@ -194,59 +196,120 @@ def run_live_benchmark(
     return records
 
 
+def _missing_scalar(value: Any) -> bool:
+    """Only scalar null/NA values are missing, not containers or text."""
+    return value is None or value is pd.NA or (
+        isinstance(value, Real) and not isinstance(value, (bool, np.bool_))
+        and math.isnan(value)
+    )
+
+
+def _finite_number(value: Any, *, allow_bool: bool = False) -> bool:
+    if isinstance(value, (bool, np.bool_)):
+        return allow_bool
+    if not isinstance(value, Real):
+        return False
+    try:
+        return math.isfinite(value)
+    except (OverflowError, TypeError, ValueError):
+        return False
+
+
+def _observations(values, *, boolean: bool = False) -> list:
+    """Reject malformed observations; preserve missingness rather than coerce to 0."""
+    known = []
+    for value in values:
+        if _missing_scalar(value):
+            continue
+        valid = (isinstance(value, (bool, np.bool_)) if boolean else
+                 _finite_number(value) and value >= 0)
+        if not valid:
+            raise ValueError("Expected boolean or missing" if boolean else
+                             "Expected finite nonnegative numeric observation or missing")
+        known.append(bool(value) if boolean else float(value))
+    return known
+
+
 def bootstrap_ci(
     values, *, stat_fn: Callable, n_bootstrap: int = 1000, seed: int = 42, alpha: float = 0.05,
 ) -> tuple[float | None, float | None]:
-    """Percentile interval on observed values, conditional on a defined statistic."""
+    """Seeded percentile CI; reject invalid inputs, return unknown for undefined statistics.
+
+    Finite real observations (including booleans for accuracy) and scalar missing
+    values are accepted. Every statistic and both endpoints must be finite scalars.
+    """
     if type(n_bootstrap) is not int or n_bootstrap < 1:
         raise ValueError("n_bootstrap must be a positive integer")
-    if not 0 < alpha < 1:
+    if not _finite_number(alpha) or not 0 < alpha < 1:
         raise ValueError("alpha must lie in (0, 1)")
-    observations = list(values)
-    known_list = [value for value in observations if pd.notna(value)]
+    known_list = []
+    for value in values:
+        if _missing_scalar(value):
+            continue
+        if not _finite_number(value, allow_bool=True):
+            raise ValueError("bootstrap observations must be finite real scalars or missing")
+        known_list.append(value)
     if not known_list:
         return None, None
     known = np.asarray(known_list, dtype=float)
-    if pd.isna(stat_fn(known)):
+    if not _finite_number(stat_fn(known)):
         return None, None
     rng = np.random.default_rng(seed)
     estimates = []
     for _ in range(n_bootstrap):
         estimate = stat_fn(rng.choice(known, size=len(known), replace=True))
-        if pd.isna(estimate):
+        if not _finite_number(estimate):
             return None, None
         estimates.append(estimate)
     low, high = np.quantile(estimates, [alpha / 2, 1 - alpha / 2])
+    if not _finite_number(low) or not _finite_number(high):
+        return None, None
     return float(low), float(high)
 
 
 def summarize_config_records(
     records: Sequence[Mapping[str, Any]], *, config_name: str, n_bootstrap: int = 1000, seed: int = 42,
 ) -> dict[str, Any]:
-    """Summarize a single configuration, retaining coverage and partial spend."""
+    """Summarize one config; reject invalid typed/range values, never coerce them.
+
+    Correct/cached accept only booleans or scalar missing values, even on error
+    rows. Cost/latency accept finite nonnegative reals (not booleans). Error rows
+    stay ungraded. Missing costs invalidate total/CI, not the known subtotal.
+    Latency/cache coverage counts use all selected rows, not just graded rows.
+    """
     selected = [row for row in records if row.get("config_name", config_name) == config_name]
     total = len(selected)
     errors = [bool(row.get("error")) or ("answer_text" in row and not (row["answer_text"] or "").strip())
               for row in selected]
-    graded = [row["correct"] for row, failed in zip(selected, errors)
-              if not failed and pd.notna(row.get("correct"))]
+    for row in selected:
+        _observations([row.get("correct")], boolean=True)
+    graded = _observations([row.get("correct") for row, failed in zip(selected, errors)
+                            if not failed], boolean=True)
     costs = [row.get("cost_usd") for row in selected]
-    known_costs = [cost for cost in costs if pd.notna(cost)]
-    latencies = [row.get("latency_ms") for row in selected]
+    known_costs = _observations(costs)
+    latencies = _observations([row.get("latency_ms") for row in selected])
     accuracy = metrics.accuracy(graded)
-    total_cost = metrics.total_cost(costs)
+    known_cost = metrics.total_cost(known_costs)
+    if known_cost is not None and not _finite_number(known_cost):
+        raise ValueError("Cost subtotal is not finite")
+    total_cost = known_cost if len(known_costs) == total else None
     acc_low, acc_high = bootstrap_ci(graded, stat_fn=np.mean, n_bootstrap=n_bootstrap, seed=seed)
     cost_low, cost_high = (None, None)
     if total_cost is not None:
         cost_low, cost_high = bootstrap_ci(costs, stat_fn=np.sum, n_bootstrap=n_bootstrap, seed=seed)
     counts = {tier: sum(row.get("tier") == tier for row in selected) for tier in TIERS}
-    cached = [row.get("cached") for row in selected if pd.notna(row.get("cached"))]
+    cached = _observations([row.get("cached") for row in selected], boolean=True)
+    p50, p95 = metrics.latency_p50(latencies), metrics.latency_p95(latencies)
+    if any(value is not None and not _finite_number(value) for value in (p50, p95)):
+        raise ValueError("Latency quantile is not finite")
     return {
         "config_name": config_name, "n_total": total, "n_graded": len(graded), "n_error": sum(errors),
         "accuracy": accuracy, "accuracy_ci95_low": acc_low, "accuracy_ci95_high": acc_high,
-        "total_cost_usd": total_cost, "known_cost_usd": metrics.total_cost(known_costs),
+        "total_cost_usd": total_cost, "known_cost_usd": known_cost,
         "unknown_cost_count": total - len(known_costs), "cost_ci95_low": cost_low, "cost_ci95_high": cost_high,
-        "latency_ms_p50": metrics.latency_p50(latencies), "latency_ms_p95": metrics.latency_p95(latencies),
+        "latency_ms_p50": p50, "latency_ms_p95": p95,
+        "n_latency_known": len(latencies), "unknown_latency_count": total - len(latencies),
+        "n_cache_known": len(cached), "unknown_cache_count": total - len(cached),
         "tier_counts": counts,
         **{f"tier_pct_{tier}": 100 * count / total if total else None for tier, count in counts.items()},
         "cache_hit_rate": sum(cached) / len(cached) if cached else None,

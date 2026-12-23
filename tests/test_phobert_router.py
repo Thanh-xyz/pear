@@ -18,7 +18,7 @@ import sys
 
 class RejectOptionalImports:
     def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'torch', 'transformers', 'pyvi'}:
+        if fullname.split('.')[0] in {'torch', 'transformers', 'pyvi', 'onnxruntime'}:
             raise AssertionError(fullname)
 
 def reject_network(event, args):
@@ -108,12 +108,19 @@ def test_route_uses_cheapest_eligible_tier_including_equality_and_falls_back_to_
 @pytest.mark.parametrize(("field", "value"), [
     ("max_length", 7), ("max_length", 8.5), ("max_length", True),
     ("batch_size", 0), ("batch_size", 1.5), ("batch_size", True),
+    ("backend", "tf"), ("backend", 123), ("backend", None),
     ("temperature", 0), ("temperature", -1), ("temperature", True), ("temperature", np.bool_(True)),
     ("temperature", np.nan), ("temperature", np.inf), ("temperature", "1.0"),
 ])
 def test_invalid_configuration(field, value):
     with pytest.raises(ValueError, match=field):
         PhoBERTRouter(**{field: value})
+
+
+@pytest.mark.parametrize("backend", ["pytorch_int8", "onnx"])
+def test_cpu_only_backends_reject_non_cpu_device(backend):
+    with pytest.raises(ValueError, match="cpu"):
+        PhoBERTRouter(backend=backend, device="cuda")
 
 
 @pytest.mark.parametrize("questions", [[""], ["Câu hỏi", "  "], [None], "Câu hỏi"])
@@ -178,9 +185,10 @@ def test_local_checkpoint_loaded_once_on_cpu_in_inference_mode(monkeypatch):
     tokenizer_loader = transformers.AutoTokenizer.from_pretrained
     model_loader = transformers.AutoModelForSequenceClassification.from_pretrained
     tensor = Mock()
+    tensor.cpu.return_value.numpy.return_value = np.array([[1, 2]], dtype=np.int64)
     tokenizer_loader.return_value.return_value = {"input_ids": tensor}
     model = model_loader.return_value
-    model.return_value.logits.float.return_value.cpu.return_value.numpy.return_value = np.zeros((1, 3))
+    model.return_value.logits.cpu.return_value.numpy.return_value = np.zeros((1, 3))
 
     router = PhoBERTRouter(model_dir=directory, max_length=8, batch_size=1, word_segment=False)
     assert not router.is_loaded
@@ -209,11 +217,108 @@ def test_latency_excludes_warmup_and_measures_single_questions_in_milliseconds(m
     result = router.benchmark_latency_ms(["Một", "Hai", "Ba"], warmup=2)
     assert logits.call_args_list == [call(["Một"])] * 3 + [call(["Hai"]), call(["Ba"])]
     assert result == {
-        "n": 3, "device": "cpu", "word_segment": False,
+        "n": 3, "device": "cpu", "backend": "pytorch", "word_segment": False,
         "mean_ms": pytest.approx(3.0), "p50_ms": pytest.approx(2.0), "p95_ms": pytest.approx(5.6),
     }
     for metric in ("mean_ms", "p50_ms", "p95_ms"):
         assert isinstance(result[metric], float) and result[metric] >= 0
+
+
+def test_pytorch_int8_quantizes_linear_layers_on_cpu_and_benchmarks_backend(monkeypatch):
+    directory = Path(__file__).parent
+    torch = MagicMock()
+    transformers = MagicMock()
+    monkeypatch.setitem(sys.modules, "torch", torch)
+    monkeypatch.setitem(sys.modules, "transformers", transformers)
+
+    tensor = Mock()
+    short_tensor = Mock()
+    tensor.cpu.return_value.numpy.return_value = np.array([[1, 2], [3, 4]], dtype=np.int64)
+    short_tensor.cpu.return_value.numpy.return_value = np.array([[1, 2]], dtype=np.int64)
+    transformers.AutoTokenizer.from_pretrained.return_value.side_effect = [
+        {"input_ids": tensor}, {"input_ids": short_tensor},
+    ]
+    base_model = transformers.AutoModelForSequenceClassification.from_pretrained.return_value
+    quantized_model = MagicMock()
+    quantized_model.return_value.logits.cpu.return_value.numpy.side_effect = [
+        np.array([[0.0, 2.0, -2.0], [1.0, -1.0, 0.0]]),
+        np.array([[0.0, 0.0, 0.0]]),
+    ]
+    quantize_dynamic = torch.ao.quantization.quantize_dynamic
+    quantize_dynamic.return_value = quantized_model
+
+    router = PhoBERTRouter(
+        model_dir=directory, backend="pytorch_int8", max_length=16, batch_size=2, word_segment=False,
+    )
+    scores = router.predict_proba(["Một", "Hai"])
+    assert scores.shape == (2, 3)
+    assert np.isfinite(scores).all() and ((scores >= 0) & (scores <= 1)).all()
+    np.testing.assert_allclose(scores[0], _sigmoid(np.array([0.0, 2.0, -2.0])))
+
+    base_model.to.assert_called_once_with("cpu")
+    base_model.eval.assert_called_once_with()
+    quantize_dynamic.assert_called_once_with(base_model, {torch.nn.Linear}, dtype=torch.qint8)
+
+    bench = router.benchmark_latency_ms(["Một"], warmup=0)
+    assert bench["backend"] == "pytorch_int8"
+    assert bench["device"] == "cpu"
+    assert bench["n"] == 1
+
+
+def test_onnx_backend_loads_session_without_torch_and_benchmarks_backend(monkeypatch, tmp_path):
+    (tmp_path / "model.onnx").write_bytes(b"stub-onnx")
+    monkeypatch.setitem(sys.modules, "torch", None)
+    ort = MagicMock()
+    transformers = MagicMock()
+    monkeypatch.setitem(sys.modules, "onnxruntime", ort)
+    monkeypatch.setitem(sys.modules, "transformers", transformers)
+
+    tokenizer = transformers.AutoTokenizer.from_pretrained.return_value
+    tokenizer.side_effect = [
+        {"input_ids": np.array([[1, 2], [3, 4]]), "attention_mask": np.array([[1, 1], [1, 0]])},
+        {"input_ids": np.array([[1, 2]]), "attention_mask": np.array([[1, 1]])},
+    ]
+    session = ort.InferenceSession.return_value
+    session.get_inputs.return_value = [SimpleNamespace(name="input_ids", type="tensor(int64)"),
+                                       SimpleNamespace(name="attention_mask", type="tensor(int64)")]
+    session.run.side_effect = [
+        [np.array([[0.0, 2.0, -2.0], [1.0, -1.0, 0.0]])],
+        [np.array([[0.0, 0.0, 0.0]])],
+    ]
+
+    router = PhoBERTRouter(
+        model_dir=tmp_path, backend="onnx", max_length=16, batch_size=2, word_segment=False,
+    )
+    scores = router.predict_proba(["Một", "Hai"])
+    assert router.is_loaded
+    assert scores.shape == (2, 3)
+    np.testing.assert_allclose(scores, _sigmoid(np.array([[0.0, 2.0, -2.0], [1.0, -1.0, 0.0]])))
+
+    transformers.AutoTokenizer.from_pretrained.assert_called_once_with(str(tmp_path), local_files_only=True)
+    ort.InferenceSession.assert_called_once_with(str(tmp_path / "model.onnx"), providers=["CPUExecutionProvider"])
+
+    bench = router.benchmark_latency_ms(["Một"], warmup=0)
+    assert bench["backend"] == "onnx"
+    assert bench["device"] == "cpu"
+    assert bench["n"] == 1
+
+
+def test_onnx_backend_fail_closed_on_missing_file_or_dependency(monkeypatch, tmp_path):
+    router_missing = PhoBERTRouter(model_dir=tmp_path, backend="onnx", word_segment=False)
+    with pytest.raises(FileNotFoundError, match="ONNX model file"):
+        router_missing.predict_proba(["Một"])
+
+    (tmp_path / "a.onnx").write_bytes(b"a")
+    (tmp_path / "b.onnx").write_bytes(b"b")
+    router_ambiguous = PhoBERTRouter(model_dir=tmp_path, backend="onnx", word_segment=False)
+    with pytest.raises(RuntimeError, match="Multiple .onnx files"):
+        router_ambiguous.predict_proba(["Một"])
+
+    (tmp_path / "model.onnx").write_bytes(b"stub")
+    monkeypatch.setitem(sys.modules, "onnxruntime", None)
+    router_no_ort = PhoBERTRouter(model_dir=tmp_path, backend="onnx", word_segment=False)
+    with pytest.raises(RuntimeError, match="onnxruntime"):
+        router_no_ort.predict_proba(["Một"])
 
 
 @pytest.mark.parametrize("warmup", [-1, True, 1.5])

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from src.collection_ledger import (DEFAULT_REGISTRY, ROOT, Ledger, LedgerBlocked,
                                    _digest, _dumps, _fsync_dir, _loads, _write_new)
-from src.resumable_collection import verify_pins
+from src.resumable_collection import verify_job_pins, verify_pins
 
 SCHEMA = "collection-unsent-recovery-v1"
 TABLES = ("attempts", "http", "meta", "slots", "stopped_chunks")
@@ -37,7 +37,7 @@ def _metadata_only(rows):
 
 
 def _evidence(ledger, attempt_id):
-    verify_pins(ledger.plan["input_pins"] + ledger.plan["runtime_pins"])
+    verify_job_pins(ledger.plan, ledger.job_dir)
     if ledger.db.execute("SELECT 1 FROM attempts WHERE state='started'").fetchone():
         raise LedgerBlocked("recovery_attempt_in_flight")
     attempt = ledger.db.execute("SELECT * FROM attempts WHERE attempt_id=?", (attempt_id,)).fetchone()
@@ -120,7 +120,7 @@ def apply_recovery(job_dir, proposal_path, expected_sha256, *, registry_path=DEF
         raise LedgerBlocked("recovery_extension_pin_drift")
     attempt_id = evidence["attempt"]["attempt_id"]
     with RecoveryLedger(job_dir, registry_path=registry_path) as ledger:
-        verify_pins(ledger.plan["input_pins"] + ledger.plan["runtime_pins"])
+        verify_job_pins(ledger.plan, ledger.job_dir)
         existing = _existing(ledger, attempt_id)
         if existing is not None:
             if existing["proposal_sha256"] != expected_sha256:

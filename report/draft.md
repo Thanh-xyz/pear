@@ -223,6 +223,8 @@ Các quan sát chẩn đoán đáng chú ý trên `train438`:
 
 ### 6.3. Khung kết quả chọn mô hình trên `val` (`493` câu)
 
+> **Quy ước nguồn dữ liệu & hình ảnh:** Mọi số liệu bảng và biểu đồ trong mục `6.3`–`6.4` được điền tự động từ `report/results/*.csv` (không chép tay). Mọi hình ảnh phải có caption mô tả đầy đủ, đơn vị trục rõ ràng (`%` cho Accuracy/PGR, `USD` cho Modeled Cost, `s` cho Latency) và font đọc được.
+
 | Hệ thống | Val Accuracy | Val Modeled Cost (USD) | APGR (`val`) | CPT-80 (`val`) | Ngưỡng tối ưu $\tau^*$ |
 |---|---:|---:|---:|---:|---:|
 | `B0` Always-Local | `[PENDING_VAL_RESULT]` | `[PENDING_VAL_RESULT]` | — | — | — |
@@ -325,7 +327,8 @@ Khung 5 thí nghiệm ablation đã hoàn tất và qua kiểm toán độc lậ
 ### Phụ lục C. Lệnh tái tạo kiểm chứng offline
 
 ```bash
-# Kiểm thử toàn bộ khung offline (17 suites, 0 gọi API thật, 0 dữ liệu val/test)
+# Kiểm thử nhanh 17 suites lõi của khung Tuần 3–8 (0 gọi API thật, 0 dữ liệu val/test;
+# lưu ý: toàn repo hiện có 80 file tests/test_*.py, lệnh dưới đây chỉ chạy 17 suites lõi)
 .venv/bin/python -m pytest -q \
   tests/test_repo_readiness.py tests/test_error_analysis.py tests/test_ablation.py \
   tests/test_run_chains.py tests/test_phobert_router.py tests/test_llm_router.py \
@@ -334,6 +337,10 @@ Khung 5 thí nghiệm ablation đã hoàn tất và qua kiểm toán độc lậ
   tests/test_worker_orchestrator.py tests/test_chains.py tests/test_cache.py \
   tests/test_cascade_router.py tests/test_threshold_router.py \
   tests/test_eda_and_baselines_diagnostic.py
+
+# Kiểm tra offline quy trình xuất cascade và đánh giá held-out (không gọi API thật)
+.venv/bin/python scripts/export_eval_cascade.py --dry-run
+.venv/bin/python scripts/run_heldout_eval.py --mode check
 
 # Kiểm tra vệ sinh repo, quét secret và kiểm đếm placeholder báo cáo (read-only)
 .venv/bin/python -m scripts.check_repo_readiness --json

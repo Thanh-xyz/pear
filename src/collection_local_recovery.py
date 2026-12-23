@@ -12,7 +12,7 @@ import subprocess
 
 from src.collection_ledger import DEFAULT_REGISTRY, ROOT, LedgerBlocked, _digest, _dumps, _loads, _write_new
 from src.collection_recovery import RecoveryLedger, TABLES, _history
-from src.resumable_collection import verify_pins
+from src.resumable_collection import verify_job_pins, verify_pins
 
 SCHEMA = "collection-local-cancel-recovery-v1"
 JOURNAL_KEYS = ("__CURSOR", "__REALTIME_TIMESTAMP", "__MONOTONIC_TIMESTAMP", "_BOOT_ID", "_PID", "MESSAGE", "_SYSTEMD_USER_UNIT")
@@ -95,7 +95,7 @@ def validate_cancel(rows, created_at, *, reason="client_or_transport_error"):
 
 
 def _evidence(ledger, attempt_id, journal, start, end, reader):
-    verify_pins(ledger.plan["input_pins"] + ledger.plan["runtime_pins"])
+    verify_job_pins(ledger.plan, ledger.job_dir)
     if ledger.db.execute("SELECT 1 FROM attempts WHERE state='started'").fetchone():
         raise LedgerBlocked("cancel_attempt_in_flight")
     attempt = ledger.db.execute("SELECT * FROM attempts WHERE attempt_id=?", (attempt_id,)).fetchone()
@@ -131,7 +131,7 @@ def _evidence(ledger, attempt_id, journal, start, end, reader):
 
 
 def _unsent_evidence(ledger, attempt_id):
-    verify_pins(ledger.plan["input_pins"] + ledger.plan["runtime_pins"])
+    verify_job_pins(ledger.plan, ledger.job_dir)
     if ledger.db.execute("SELECT 1 FROM attempts WHERE state='started'").fetchone():
         raise LedgerBlocked("unsent_attempt_in_flight")
     attempt = ledger.db.execute("SELECT * FROM attempts WHERE attempt_id=?", (attempt_id,)).fetchone()
@@ -154,7 +154,7 @@ def _unsent_evidence(ledger, attempt_id):
 
 
 def _defer_evidence(ledger, attempt_id, journal, start, end, reader):
-    verify_pins(ledger.plan["input_pins"] + ledger.plan["runtime_pins"])
+    verify_job_pins(ledger.plan, ledger.job_dir)
     if ledger.db.execute("SELECT 1 FROM attempts WHERE state='started'").fetchone():
         raise LedgerBlocked("defer_attempt_in_flight")
     attempt = ledger.db.execute("SELECT * FROM attempts WHERE attempt_id=?", (attempt_id,)).fetchone()

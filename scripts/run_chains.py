@@ -2,7 +2,11 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import inspect
 import json
+import marshal
+import os
 import sys
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
@@ -14,6 +18,7 @@ if __name__ == "__main__" and not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src import answer_extract, metrics
+from src.chains import chain as chain_engine
 from src.chains.chain import CHAIN_CONFIGS, TUTOR_MODES, _default_client_factory, _read_attr, run_chain
 
 VALID_SPLITS = ("train", "val", "test")
@@ -67,6 +72,98 @@ def _required_text(value: Any, field: str) -> str:
 
 def _invalid_constant(value: str) -> None:
     raise ValueError(f"Invalid JSON constant {value}")
+
+
+def _canonical(value: Any) -> bytes:
+    return json.dumps(value, sort_keys=True, ensure_ascii=True, allow_nan=False,
+                      separators=(",", ":")).encode("ascii")
+
+
+def _digest(value: Any) -> str:
+    return hashlib.sha256(_canonical(value)).hexdigest()
+
+
+def _callable_identity(fn: Any) -> dict[str, Any]:
+    """Fingerprint implementation, never repr/credentials or mutable call counters.
+
+    Opaque injected clients/graders must declare external settings via execution_identity.
+    Their closure/object state cannot safely be inferred by inspecting arbitrary objects.
+    """
+    target = fn if inspect.isfunction(fn) else type(fn)
+    identity = {"module": target.__module__, "name": target.__qualname__}
+    code = getattr(target, "__code__", None)
+    if code is not None:
+        identity["code_sha256"] = hashlib.sha256(marshal.dumps(code)).hexdigest()
+    source = inspect.getsourcefile(target)
+    if source and Path(source).is_file():
+        identity["source_sha256"] = hashlib.sha256(Path(source).read_bytes()).hexdigest()
+    return identity
+
+
+def _run_manifest(
+    scope: Mapping[str, Any], *, configs: Sequence[str], split_name: str,
+    solve_tier: str, aux_tier: str, tutor_mode: str, max_verify_retries: int,
+    client_factory: Any, grader: Any, execution_identity: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    root = Path(__file__).resolve().parents[1]
+    files = ["scripts/run_chains.py", "src/chains/chain.py", "src/answer_extract.py",
+             "src/llm_client.py", "src/config.py"]
+    hashes = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in files}
+    prompts = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+               for p in sorted(chain_engine.PROMPTS_DIR.glob("*.txt"))}
+    # Do not import src.config: importing it loads .env. Mock paths stay fully offline.
+    profile = None
+    if client_factory is None:
+        profile_path = Path(os.getenv("NLP_MODELS_CONFIG") or "configs/models.yaml")
+        if not profile_path.is_absolute():
+            profile_path = root / profile_path
+        profile = hashlib.sha256(profile_path.read_bytes()).hexdigest()
+    payload = {
+        "scope_sha256": _digest(scope), "scope_count": len(scope), "split": split_name,
+        "configs": list(configs), "solve_tier": solve_tier, "aux_tier": aux_tier,
+        "tutor_mode": tutor_mode, "max_verify_retries": max_verify_retries,
+        "code_sha256": hashes, "prompt_sha256": prompts,
+        "inline_prompts_sha256": _digest([chain_engine._ZERO_SHOT_PROMPT, chain_engine._COT_PROMPT]),
+        "model_profile_sha256": profile,
+        "client": _callable_identity(client_factory or _default_client_factory),
+        "grader": _callable_identity(grader or _grade),
+        "execution_identity_sha256": _digest(execution_identity),
+    }
+    return {"schema_version": 1, "fingerprint": _digest(payload), "payload": payload}
+
+
+def _bind_manifest(path: Path, expected: dict[str, Any]) -> None:
+    """Create once, fail closed on legacy/drift/corruption; never repair old files."""
+    manifest_path = path.with_name(path.name + ".manifest.json")
+    guidance = ("Checkpoint manifest missing, invalid or drifted. Preserve existing files; "
+                "use a NEW output_jsonl path for changed inputs/configuration. "
+                "Legacy checkpoints require a separate reviewed migration, not automatic adoption.")
+
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Duplicate manifest key")
+            result[key] = value
+        return result
+
+    if manifest_path.exists():
+        try:
+            actual = json.loads(manifest_path.read_text(encoding="utf-8"),
+                                parse_constant=_invalid_constant, object_pairs_hook=unique_object)
+            if _canonical(actual) != _canonical(expected):
+                raise ValueError("Manifest mismatch")
+        except (ValueError, UnicodeError, OSError) as exc:
+            raise ValueError(guidance) from exc
+        return
+    if path.exists() and path.stat().st_size:
+        raise ValueError(guidance)
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    # Exclusive creation + fsync: a crash cannot lead to generation before the binding is saved.
+    with manifest_path.open("x", encoding="ascii") as stream:
+        stream.write(_canonical(expected).decode("ascii") + "\n")
+        stream.flush()
+        os.fsync(stream.fileno())
 
 
 def _read_checkpoint(
@@ -197,11 +294,16 @@ def run_chains_batch(
     tutor_mode: str = "full",
     max_verify_retries: int = 2,
     max_questions: int | None = None,
+    execution_identity: Mapping[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Resume missing configs for up to max_questions IDs, including partially completed IDs.
 
     Inject a client factory for offline use. Without one, run_chain uses the project client.
     Every saved outcome, including an error, is terminal for its (split, id, config).
+    A .manifest.json sidecar binds the FULL selected scope (not max_questions), options,
+    code and prompts. Use a new output path for drift; legacy data is never adopted.
+    execution_identity declares version/settings of injected clients and graders (including
+    model, endpoint, transport retries); never pass credentials. Opaque state is caller-owned.
     """
     selected = select_hard_questions(rows, split_name=split_name, confirm_live_test=confirm_live_test)
     configs = _validate_configs(configs)
@@ -218,10 +320,22 @@ def run_chains_batch(
     input_sig_by_id: dict[str, tuple[Any, ...]] = {}
     for row in selected:
         qid = _required_text(row.get("id"), "id")
-        sig = (row.get("question"), row.get("label"), row.get("answer"), row.get("gold"), row.get("gold_answer"))
+        _required_text(row.get("question"), "question")
+        sig = tuple(row.get(key) for key in
+                    ("question", "label", "answer", "gold", "gold_answer", "answer_type"))
         if qid in input_sig_by_id and input_sig_by_id[qid] != sig:
             raise ValueError(f"Duplicate id {qid!r} with conflicting question/label/gold in input rows")
         input_sig_by_id[qid] = sig
+    manifest = _run_manifest(
+        input_sig_by_id, configs=configs, split_name=split_name, solve_tier=solve_tier,
+        aux_tier=aux_tier, tutor_mode=tutor_mode, max_verify_retries=max_verify_retries,
+        client_factory=client_factory, grader=grader, execution_identity=execution_identity,
+    )
+    _bind_manifest(path, manifest)
+    for record in records:
+        if (record.get("manifest_sha256") != manifest["fingerprint"]
+                or record["id"] not in input_sig_by_id):
+            raise ValueError("Checkpoint record does not match manifest; preserve files and use a NEW output_jsonl path")
     pending = []
     for row in selected:
         if len(pending) == max_questions:
@@ -244,6 +358,7 @@ def run_chains_batch(
                     tutor_mode=tutor_mode, max_verify_retries=max_verify_retries,
                     client_factory=client_factory,
                 )
+                record["manifest_sha256"] = manifest["fingerprint"]
                 try:
                     serialized = json.dumps(record, ensure_ascii=False, allow_nan=False)
                     serialized.encode("utf-8")

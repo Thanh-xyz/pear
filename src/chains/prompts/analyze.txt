@@ -6,5 +6,7 @@ Chỉ trả về duy nhất một đối tượng JSON hợp lệ (không thêm 
   "ke_hoach": ["bước 1", "bước 2", "..."]
 }
 
+Chỉ dùng đúng ba trường trên: dang_bai là chuỗi không rỗng; kien_thuc và ke_hoach là mảng không rỗng gồm các chuỗi không rỗng, có kiến thức/bước làm cụ thể. Không dùng null, boolean, số hay đối tượng thay chuỗi; không thêm trường khác. Escape dấu gạch chéo ngược đúng JSON để giữ nguyên LaTeX.
+
 Đề bài:
 {question}

@@ -287,3 +287,93 @@ Phục vụ tối ưu hóa trực tiếp theo ràng buộc vận hành:
 | Router R1–R7 | Chưa có checkpoint PhoBERT thực từ Kaggle. Chưa đánh giá trên `val`, kể cả R5 trực tiếp. | Huấn luyện R4, so sánh các biến thể và chọn siêu tham số, ngưỡng $\tau$ trên `val` khi đủ nhãn. |
 | Chuỗi suy luận, proxy và benchmark | Chưa chạy trực tiếp chuỗi, proxy hoặc benchmark. | Đo trên `val`, gồm thí nghiệm chuỗi cho nhãn 2–3. Cố định cấu hình trước khi dùng `test`. |
 | Đánh giá cuối và phân tích Tuần 7 | Chưa đánh giá trên `test`. Chưa có kết quả phân tích lỗi và ablation trên tập này. | Đánh giá `test` đúng một lần với khoảng tin cậy bootstrap 95%, sau đó phân tích lỗi và báo cáo kết quả. |
+
+## 8. Bổ sung đặc tả theo mã nguồn — AP5006
+
+Phần này bổ sung, không thay thế hay xác nhận lại các số liệu và trạng thái lịch sử ở trên. Phạm vi là đọc mã nguồn R4–R7, chain và cache; không chạy huấn luyện, suy luận mô hình, benchmark hay chọn ngưỡng trên dữ liệu. Các con số dưới đây là **tham số hoặc hằng số trong code**, không phải kết quả thực nghiệm. Đặc biệt, ngưỡng mặc định không đồng nghĩa với ngưỡng đã được tối ưu.
+
+### 8.1. R4 — PhoBERT: đầu ra độc lập và tham số suy luận
+
+Nguồn: `src/routers/phobert.py`, các hàm `segment_vietnamese_for_phobert`, `_load_local_checkpoint`, `predict_proba` và lớp `PhoBERTRouter`.
+
+- Mặc định: `max_length=256`, `batch_size=16`, `word_segment=True`, `device="cpu"`, `backend="pytorch"`, `temperature=1.0`. `max_length` tối thiểu 8, batch tối thiểu 1, nhiệt độ phải hữu hạn và dương. Code này thực hiện inference, không tự huấn luyện hoặc tự fit nhiệt độ.
+- Khi bật tách từ, chỉ các đoạn văn xuôi được chuyển cho segmenter; các đoạn toán được regex nhận diện được giữ nguyên. Nếu không truyền segmenter và không nạp được `pyvi`, phần văn xuôi chỉ được chuẩn hóa khoảng trắng. Đây là cơ chế bảo toàn theo bộ nhận diện, không phải chứng minh nhận diện mọi biểu thức toán.
+- Checkpoint được nạp lười từ thư mục cục bộ; khởi tạo có khóa theo instance. Có ba backend `pytorch`, `pytorch_int8` (lượng tử hóa động các lớp Linear) và `onnx` (CPUExecutionProvider); hai backend sau chỉ nhận `device="cpu"`. Tokenizer thực hiện padding/truncation theo `max_length`. Có thể tiêm `logits_fn` để kiểm thử mà không nạp checkpoint.
+- Với logit $z_{i,t}$, điểm đầu ra là $p_{i,t}=\sigma(z_{i,t}/T)$, $t\in\{0,1,2\}$. Ba điểm **không qua softmax, không buộc tổng bằng 1**. `predict_proba` yêu cầu ma trận logits hữu hạn có đúng dạng `(batch, 3)`, trả ma trận `(n, 3)`; batch rỗng trả `(0, 3)`.
+- R4 không có selector ngưỡng riêng trong file này: kế thừa chính sách ngưỡng đã mô tả ở mục 1.3 (tầng đầu tiên đạt $p_{i,t}\ge\tau$, nếu không có thì Pro). `temperature` thay đổi điểm, còn $\tau$ thay đổi quyết định; code không tự tìm cặp tối ưu. `benchmark_latency_ms` là công cụ đo, không phải bằng chứng đã benchmark checkpoint thật trong đợt này.
+
+### 8.2. R5 — LLM-judge độ khó, không phải bộ chấm đáp án
+
+Nguồn: `src/routers/llm_router.py`, `build_difficulty_prompt`, `parse_difficulty_json`, `difficulty_to_proba`, `LLMRouter.route_with_telemetry`.
+
+- Mặc định `router_tier="flash"`; client factory có thể thay thế. Prompt yêu cầu đánh giá đề bài, **không giải bài**, sử dụng các trường `question`, `difficulty`, `reason` của ví dụ. Ví dụ được kiểm và sao chép bất biến khi khởi tạo; các trường thừa như đáp án không được render. Việc xác nhận provenance/split thuộc kiểm toán dữ liệu riêng, không được constructor tự chứng minh.
+- Điểm khó hợp lệ là số nguyên 1–5, không nhận bool. Parser nhận một đối tượng JSON (có thể kèm văn xuôi hoặc một code fence), loại cấu trúc mơ hồ/khóa trùng/hằng JSON không chuẩn; `reason` không phải chuỗi được trả về `None`, nhưng không tự làm mất điểm khó hợp lệ.
+- Ánh xạ heuristic cố định để quét ngưỡng, **chưa phải xác suất đã hiệu chỉnh thực nghiệm**:
+
+| difficulty | $p_{local}$ | $p_{flash}$ | $p_{pro}$ |
+|---|---:|---:|---:|
+| 1 | 1.0 | 1.0 | 1.0 |
+| 2 | 0.75 | 1.0 | 1.0 |
+| 3 | 0.25 | 0.75 | 1.0 |
+| 4 | 0.0 | 0.25 | 0.75 |
+| 5 | 0.0 | 0.0 | 0.5 |
+
+- Với rating hợp lệ, `route` chọn tầng chỉ số nhỏ nhất đạt $p_t\ge\tau$; không có tầng đạt thì Pro. Vì thế ánh xạ dễ/vừa/khó sang Local/Flash/Pro ở $\tau=0.5$ không phải quy tắc bất biến khi thay $\tau$ (ví dụ điểm 4 ở $\tau=0$ có thể chọn Local). Với lỗi client hoặc parse, `route` **luôn** chọn Pro, kể cả $\tau=0$; không suy quyết định lỗi chỉ từ vector fallback `(0,0,1)` của `predict_proba`.
+- Mỗi lần `predict_proba`/`route_with_telemetry` đều thực hiện rating, không có memoization câu hỏi trong lớp này. Telemetry của lời gọi trả trực tiếp theo request, tách khỏi lịch sử chẩn đoán; token/cost không biết giữ `None`. `usage_missing` làm token và cost chưa biết; `prior_attempt_usage_unknown` làm cost chưa biết dù có usage của lần hiện tại. Không quy lỗi router thành nhãn đúng/sai của bài toán.
+
+### 8.3. R6 — Điều kiện chuyển tầng và kế toán cascade
+
+Nguồn: `src/routers/cascade.py`, `simulate_cascade_on_logs`, `sweep_cascade_thresholds`, `run_self_consistency_cascade`, `run_self_verify_cascade`.
+
+**Replay trên log.** Mặc định `tau_accept_local=0.5`, `tau_accept_flash=0.5`, `tau_skip_local=0.0`, `require_nonempty_pred=True`. Đặt $\epsilon=10^{-12}$ như `_TOL`. Nếu có $p_L$ và $p_L<\tau_{skip}-\epsilon$, bỏ Local và bắt đầu ở Flash. Nếu không bỏ, gọi Local và chấp nhận khi đáp án không rỗng (trừ khi tắt kiểm này) **và** $(p_L\text{ không được cung cấp}\;\lor\;p_L\ge\tau_L-\epsilon)$. Flash dùng cùng điều kiện với $p_F,\tau_F$ khi Local chưa được chọn. Nếu vẫn không được chọn, Pro là tầng cuối, không có kiểm ngưỡng chấp nhận bổ sung.
+
+Điểm quan trọng so với mô tả rút gọn mục 6.1: **khi không truyền vector xác suất, kiểm tin cậy của tầng đó được bỏ qua**, chứ không tự suy ra $P$ từ nội dung đáp án. `correct_*` chỉ dùng tính accuracy của tầng cuối sau quyết định, không dùng làm tín hiệu chấp nhận. Hàm cộng cost và latency của **mọi tầng thực sự đi qua**; thiếu cost/latency hữu hạn không âm ở tầng đã đi qua sẽ báo lỗi, không coi là miễn phí. Cost replay mang `cost_basis="modeled_non_billed"`.
+
+`sweep_cascade_thresholds` chỉ quét $\tau_L$; lưới mặc định $\{0,0.05,\ldots,1\}$, giữ $\tau_F=0.5$ và $\tau_{skip}$ theo đối số. Hàm trả DataFrame để so sánh, **không tự chọn ngưỡng thắng** và không đồng thời tối ưu ba ngưỡng.
+
+**Hai cơ chế cascade gọi generator khác với replay xác suất:**
+
+- Self-consistency mặc định `k=3`, `min_votes=2`, `temperature=0.7`: gọi đủ $k$ mẫu ở từng tầng, trích/chuẩn hóa đáp án rồi nhận nếu một đáp án đạt số phiếu tối thiểu; nếu chưa đạt thì Local → Flash → Pro. Phiếu hòa giữ đáp án gặp trước. Lời gọi có lỗi tường minh không được bỏ phiếu nhưng vẫn tính lượt gọi và telemetry. Hết Pro mà chưa đồng thuận dùng đáp án trích từ phản hồi Pro không lỗi cuối cùng, hoặc `None`; đây không phải chứng nhận đúng.
+- Self-verify: ở Local và Flash, gọi giải rồi gọi kiểm ở **cùng tầng**, prompt kiểm gồm đề gốc và lời giải; chỉ chấp nhận khi parser nhận `CÓ` và đáp án không rỗng, không có lỗi tường minh. `KHÔNG`/không đọc được verdict thì chuyển tầng. Pro kết thúc không có lượt kiểm tiếp theo. Lượt kiểm vẫn được ghi ngay cả khi lượt giải lỗi/rỗng.
+- Các đường generator tổng hợp cost/latency từ metadata từng lượt, gồm cả kiểm và mẫu lỗi; không phải wall-clock end-to-end. Nếu có lượt chưa biết latency thì `latency_s=None`, còn `known_latency_s` và `unknown_latency_count` giữ phần quan sát được; cost chưa biết lan truyền thành `None`.
+
+### 8.4. R7 — Công thức chọn $\tau$, utility và calibration
+
+Nguồn: `src/routers/threshold.py`, `_extract_sweep_records`, `select_threshold_under_budget`, `select_threshold_for_target_accuracy`, `CostAwareThresholdRouter`, `CalibratedRouter`.
+
+Gọi $G$ là tập ngưỡng có metric hợp lệ trong bảng sweep được truyền vào, $A(\tau)$ là accuracy trong bảng, $C(\tau)$ là chi phí USD/1.000 câu. Các selector **không tự tạo bảng sweep, không gọi mô hình và không tự chia train/val/test**:
+
+$$\tau_B=\arg\max_{\tau\in G:\ C(\tau)\le B+\epsilon} A(\tau),\qquad
+\tau_a=\arg\min_{\tau\in G:\ A(\tau)\ge a-\epsilon} C(\tau),\quad \epsilon=10^{-12}.$$
+
+- Với ngân sách $B$, hòa accuracy chọn cost thấp hơn, sau đó $\tau$ nhỏ hơn. Với mục tiêu $a$, hòa cost chọn accuracy cao hơn, sau đó $\tau$ nhỏ hơn. Nếu không có ứng viên, trả `feasible=False` cùng ngưỡng/metric `None`, không tự nới ràng buộc.
+- `cost_mean_usd` và legacy `cost_usd` được hiểu là USD/câu; `cost_total_usd` phải chia cho `scope_rows` hoặc `n_rows` nguyên dương, rồi nhân 1.000. Nếu có nhiều cột cost, chúng phải nhất quán (dung sai tương đối `1e-9`, tuyệt đối `1e-12` USD/câu); các số dòng mâu thuẫn hoặc đơn vị cost mâu thuẫn gây lỗi. Metric không hợp lệ/không biết khiến hàng không đủ điều kiện, không thay bằng 0 hoặc âm thầm dùng cột cost khác.
+- Utility router dùng $u_t=p_t-\lambda\tilde c_t$, chọn `np.argmax(u)`; hòa chọn **chỉ số tầng đầu tiên**, không sort lại theo cost người dùng truyền vào. Mặc định `tier_costs=(0.0,0.000192,0.000399)` là chi phí tham chiếu trong code, không phải giá đã xác minh hay hóa đơn; $\tilde c_t=c_t/\max c$ (mọi cost bằng 0 thì vector chuẩn hóa bằng 0). `route(..., threshold)` dùng đối số này làm **$\lambda\in[0,1]$**, không phải ngưỡng chấp nhận $\tau$; `route_with_lambda` nhận mọi $\lambda$ hữu hạn không âm.
+- `CalibratedRouter` fit bộ hiệu chỉnh riêng từng tầng trên các hàng được truyền vào, không fit lại base router. Platt (mặc định) fit LogisticRegression trên logit điểm, hoặc isotonic fit trực tiếp trên điểm. Nhãn thiếu/`skipped_cascade` bị bỏ; không có nhãn hợp lệ thì giữ điểm gốc, chỉ một lớp thì trả hằng lớp đó. Metadata ghi số tổng/hợp lệ/bỏ/âm/dương và fallback. Code không tự kiểm split hoặc tự chọn giữa Platt và isotonic.
+
+### 8.5. Chain — Hợp đồng Analyze / Solve / Verify / Tutor
+
+Nguồn: `src/chains/chain.py`, `run_chain`, `_valid_analysis`, `_render_prompt`, `_invoke_step`, `StepTrace`, `ChainResult`.
+
+Mặc định `config="C2"`, `solve_tier="pro"`, `aux_tier="flash"`, `tutor_mode="full"`, `max_verify_retries=2`. C0/C1 là một lời gọi zero-shot/CoT ở solve tier. C2/C3 dùng solve tier cho Analyze/Solve/Verify; C2-mix/C3-mix chỉ chuyển Analyze và Verify sang aux tier. Tutor luôn ở solve tier. Tham số và prompt file cần dùng được kiểm/nạp trước dispatch; template được giữ cục bộ trong suốt invocation.
+
+| Bước | Đầu vào, đầu ra và điều kiện chuyển tiếp trong code |
+|---|---|
+| Analyze | Nhận đề bài; JSON phải có **đúng** ba khóa `dang_bai`, `kien_thuc`, `ke_hoach`. Khóa đầu là chuỗi không trắng; hai khóa còn lại là danh sách không rỗng các chuỗi không trắng. Lỗi transport/JSON/schema kết thúc chuỗi, không gọi Solve. Schema chỉ kiểm cấu trúc hữu ích, không chứng nhận kế hoạch toán đúng. |
+| Solve | Nhận đề bài, JSON Analyze đã serialize và feedback của lần Verify trước nếu có; trả văn bản lời giải không rỗng. Lỗi giải kết thúc, không kiểm nội dung lỗi hoặc dùng lại lời giải của lần trước. |
+| Verify | Nhận đề gốc và lời giải hiện tại; cần `hop_le` là bool thực. Nếu có `loi`, giá trị phải là chuỗi. `true` kết thúc thành công; `false` đưa `loi` hoặc thông báo mặc định vào lượt Solve kế tiếp. Verdict thiếu/sai kiểu, JSON không hợp lệ hoặc lỗi transport cho trạng thái chưa biết và dừng retry. |
+| Tutor | Chỉ C3/C3-mix và chỉ khi Verify là `True`: nhận đề, lời giải và mode `full`/`hint`, trả bản viết lại. Lỗi Tutor làm `final_text=None`, mode đã áp dụng trở về `None`. Việc không lộ đáp án ở hint là yêu cầu prompt, không có bộ chứng minh/ngăn lộ đáp án độc lập trong engine. |
+
+`max_verify_retries=r` cho tối đa $r+1$ cặp Solve/Verify sau một Analyze (mặc định tối đa 3 cặp, **không phải tổng cộng 2 lượt Verify**). `verify_loops` đếm số lượt Verify thực sự, còn `total_calls=len(traces)` đếm cả lời gọi lỗi đã ghi. C2 có thể trả lời giải cuối dù Verify false/unknown; caller phải đọc `verify_passed`. C3 khi chưa Verify thành công giữ `solved_text` cho chẩn đoán nhưng `final_text` là thông báo chưa thể tạo hướng dẫn, không gọi Tutor.
+
+Khác mô tả lịch sử `.replace(...)` ở mục 6.3, `_render_prompt` hiện dùng regex thay đúng các slot có tên **trong template gốc một lần**, không thay tiếp nội dung vừa chèn; giữ dấu ngoặc LaTeX/JSON và backslash trong dữ liệu. Mỗi `StepTrace` giữ step/tier/attempt/text/JSON/error và token/cost/latency tùy chọn; `ChainResult` phân biệt lời giải gốc với văn bản cuối, trạng thái Verify và traces. Tổng từng trường telemetry chỉ xác định khi mọi thành phần hợp lệ, nếu thiếu thì `None`. Không đồng nhất Verify thành công với correctness theo gold hoặc nhãn routing.
+
+### 8.6. Cache — Cơ chế dùng $\theta$ và giới hạn việc chọn ngưỡng
+
+Nguồn: `src/cache.py`, `SemanticCache.__init__`, `put`, `get`, `_exact_math_key`, `extract_number_signature`, `_l2_normalize`.
+
+- $\theta$ chính là `threshold` do caller truyền, mặc định `0.95`, phải là số thực hữu hạn trong `[0,1]`, không nhận bool. `require_same_numbers=True` mặc định. **File này không có hàm fit, sweep, hàm mục tiêu hay selector tự chọn $\theta$**: cách chọn đang có trong implementation là nhận cấu hình hoặc dùng mặc định. Vì vậy không thể gọi `0.95` là ngưỡng tối ưu trên val, không có $\theta^*$ thực nghiệm để báo trong ghi chú này. Việc chọn và khóa ngưỡng dựa trên một đánh giá riêng chưa được thực hiện trong AP5006.
+- Tra cứu exact trước bằng khóa chỉ gộp khoảng trắng, **giữ hoa/thường** và ký hiệu; exact hit bỏ qua encoder và ngưỡng semantic. `normalize_math_text` có lowercase là trường legacy, không phải khóa exact an toàn đang dùng. Đây là chi tiết cần phân biệt với cách gọi rút gọn “exact normalized-text” ở mục 6.3.
+- Nếu exact miss và có vector/có encoder cùng các hàng semantic, chuẩn hóa L2 vector thực hữu hạn khác 0, tính $s_j=\langle\hat e(x),\hat e(q_j)\rangle$. Duyệt giảm dần theo điểm thô, chấp nhận ứng viên đầu thỏa $s_j\ge\theta-10^{-12}$ và (nếu bật guard) chữ ký số bằng nhau. Nếu ứng viên điểm cao khác số, tiếp tục thử ứng viên sau, không kết luận miss ngay. Điểm công bố được clip về `[-1,1]`, nhưng xếp hạng/quyết định dùng điểm tính gốc. Không quy định tie-break ngữ nghĩa riêng ngoài thứ tự `np.argsort(...)[::-1]`.
+- Chữ ký số là tuple theo thứ tự xuất hiện, nhận cả số gắn vào định danh/chỉ số dưới; đổi dấu phẩy thập phân thành chấm, giữ khác biệt dấu `-` và `−`. Đây là guard từ vựng, không phân tích phép trừ hay chứng minh tương đương toán. **Cùng số và cosine cao vẫn có thể khác bài/khác đáp án**; không nên suy “math-safe” là bảo đảm không có false hit.
+- Không có vector để so khớp thì miss; `put` thay toàn bộ payload theo cùng khóa exact, dùng snapshot copy-on-write để lookup đồng thời thấy dữ liệu nhất quán. Khóa hiện không chứa model/config/tutor mode; caller phải tự cách ly namespace nếu cần. Cache không kiểm correctness của đáp án và không chống nhiều request miss đồng thời cùng chạy inference (không có single-flight). `hit_rate` chưa có lookup trả `None`, không phải số đo 0.

@@ -5,15 +5,18 @@ import json
 import math
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
 from eval.plots import (
     compute_oracle_baseline,
     compute_pareto_metrics,
+    compute_reliability_bins,
     main as plots_main,
     plot_cost_accuracy_pareto,
     plot_latency_accuracy_pareto,
+    plot_reliability_diagram,
 )
 
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
@@ -253,3 +256,108 @@ def test_cli_generates_pngs_and_strict_json(tmp_path: Path) -> None:
     assert math.isclose(r2_metrics["cpt_50"], 0.25, abs_tol=1e-9)
     assert math.isclose(r2_metrics["cpt_80"], 0.50, abs_tol=1e-9)
     assert math.isclose(r2_metrics["acc_at_30pct_b2_cost"], 0.80, abs_tol=1e-9)
+
+
+def test_compute_reliability_bins_perfect_calibration() -> None:
+    y_true = [0, 0, 1, 1, 0, 1]
+    y_prob = [0.0, 0.0, 1.0, 1.0, 0.5, 0.5]
+    result = compute_reliability_bins(y_true, y_prob, n_bins=10)
+
+    assert result["n_total"] == 6
+    assert result["n_valid"] == 6
+    assert result["n_skipped"] == 0
+    assert result["n_bins"] == 10
+    assert math.isclose(result["ece"], 0.0, abs_tol=1e-12)
+    assert math.isclose(result["mce"], 0.0, abs_tol=1e-12)
+    # Brier: (0 + 0 + 0 + 0 + 0.25 + 0.25) / 6 = 0.5 / 6
+    assert math.isclose(result["brier"], 0.5 / 6.0, abs_tol=1e-12)
+    assert len(result["bins"]) == 10
+    assert result["bins"][0]["count"] == 2
+    assert result["bins"][5]["count"] == 2
+    assert result["bins"][9]["count"] == 2
+    json.dumps(result, allow_nan=False)
+
+
+def test_compute_reliability_bins_miscalibrated_and_validation() -> None:
+    # Bin 1 ([0.1, 0.2)): 2 samples p=0.1, y=[0, 0] -> mean_pred=0.1, frac_pos=0.0, gap=0.1
+    # Bin 8 ([0.8, 0.9)): 4 samples p=0.8, y=[0, 0, 1, 1] -> mean_pred=0.8, frac_pos=0.5, gap=0.3
+    y_true = [0, 0, 0, 0, 1, 1]
+    y_prob = [0.1, 0.1, 0.8, 0.8, 0.8, 0.8]
+    result = compute_reliability_bins(y_true, y_prob, n_bins=10)
+
+    expected_ece = (2.0 / 6.0) * 0.1 + (4.0 / 6.0) * 0.3
+    expected_brier = (2 * (0.1**2) + 2 * (0.8**2) + 2 * (0.2**2)) / 6.0
+    assert math.isclose(result["ece"], expected_ece, abs_tol=1e-12)
+    assert math.isclose(result["mce"], 0.3, abs_tol=1e-12)
+    assert math.isclose(result["brier"], expected_brier, abs_tol=1e-12)
+
+    with pytest.raises(ValueError, match="binary"):
+        compute_reliability_bins([0, 2], [0.2, 0.8])
+    with pytest.raises(ValueError, match=r"\[0, 1\]"):
+        compute_reliability_bins([0, 1], [0.2, 1.2])
+    with pytest.raises(ValueError, match="same length"):
+        compute_reliability_bins([0, 1], [0.5])
+    with pytest.raises(ValueError, match="n_bins"):
+        compute_reliability_bins([0, 1], [0.2, 0.8], n_bins=0)
+
+
+def test_compute_reliability_bins_cascade_nan_none_and_empty() -> None:
+    y_true = [None, float("nan"), 0, 1, 1, None, 0]
+    y_prob = [0.4, 0.9, 0.2, 0.8, np.nan, 0.7, float("inf")]
+    result = compute_reliability_bins(y_true, y_prob, n_bins=5)
+
+    # Only indices 2 (0, 0.2) and 3 (1, 0.8) are valid
+    assert result["n_total"] == 7
+    assert result["n_valid"] == 2
+    assert result["n_skipped"] == 5
+    assert math.isclose(result["ece"], 0.2, abs_tol=1e-12)
+    assert math.isclose(result["mce"], 0.2, abs_tol=1e-12)
+    assert math.isclose(result["brier"], 0.04, abs_tol=1e-12)
+
+    # All skipped / empty -> None metrics, never coerced to 0
+    all_skipped = compute_reliability_bins([None, np.nan], [0.5, None], n_bins=5)
+    assert all_skipped["n_valid"] == 0
+    assert all_skipped["n_skipped"] == 2
+    assert all_skipped["ece"] is None
+    assert all_skipped["mce"] is None
+    assert all_skipped["brier"] is None
+    assert len(all_skipped["bins"]) == 5
+    json.dumps(all_skipped, allow_nan=False)
+
+    empty = compute_reliability_bins([], [], n_bins=4)
+    assert empty["n_total"] == 0
+    assert empty["n_valid"] == 0
+    assert empty["ece"] is None
+    assert empty["brier"] is None
+    json.dumps(empty, allow_nan=False)
+
+
+def test_plot_reliability_diagram_produces_valid_png_and_metadata(tmp_path: Path) -> None:
+    out_path = tmp_path / "reliability_diagram.png"
+    meta = plot_reliability_diagram(
+        {
+            "Uncalibrated": {
+                "y_true": [0, 0, 0, 1, 1, 1],
+                "y_prob": [0.2, 0.3, 0.4, 0.6, 0.7, 0.8],
+            },
+            "Platt (sigmoid)": (
+                [0, 0, 1, 1, None],
+                [0.1, 0.1, 0.9, 0.9, 0.5],
+            ),
+            "Skipped cascade": compute_reliability_bins([None, None], [0.3, 0.7], n_bins=5),
+        },
+        out_path,
+        n_bins=5,
+        title="Router Calibration — Validation Diagnostic",
+        show_counts=True,
+    )
+
+    saved_path = Path(meta["output_path"])
+    assert saved_path == out_path
+    _assert_valid_png(saved_path)
+    assert meta["size_bytes"] > 100
+    assert meta["curves"]["Platt (sigmoid)"]["n_valid"] == 4
+    assert meta["curves"]["Platt (sigmoid)"]["n_skipped"] == 1
+    assert meta["curves"]["Skipped cascade"]["ece"] is None
+    assert meta["curves"]["Skipped cascade"]["brier"] is None
+    json.dumps(meta, allow_nan=False)

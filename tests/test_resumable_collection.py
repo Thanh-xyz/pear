@@ -69,6 +69,87 @@ def case(tmp_path, monkeypatch):
         contract=cp, manifest=manifest, frame=pd.DataFrame(data))
 
 
+def test_two_runtime_versions(tmp_path):
+    source = tmp_path / 'runner.py'
+    jobs = {}
+    for version in ('v1', 'v2'):
+        source.write_text(version)
+        job = tmp_path / version
+        job.mkdir()
+        jobs[job] = [{'path': str(source), 'sha256': runner.digest(source)}]
+        durable.snapshot_runtime(job, jobs[job])
+    source.unlink()
+    for job, pins in jobs.items():
+        runner.verify_pins(pins, runtime_job=job)
+
+
+def test_legacy_runtime_fallback(tmp_path):
+    source = tmp_path / 'runner.py'
+    source.write_text('v1')
+    pins = [{'path': str(source), 'sha256': runner.digest(source)}]
+    runner.verify_pins(pins, runtime_job=tmp_path)
+    source.write_text('v2')
+    with pytest.raises(ValueError, match='hash drift'):
+        runner.verify_pins(pins, runtime_job=tmp_path)
+
+
+def test_snapshot_drift_blocks_export(case):
+    directory = case.job / 'runtime'
+    assert len(list(directory.iterdir())) == 13
+    path = directory / 'prompts.py'
+    path.write_text('changed')
+    with pytest.raises(ValueError, match='hash drift: prompts.py'):
+        runner.export_collection(case.job)
+    path.unlink()
+    with pytest.raises(ValueError, match='hash drift: prompts.py'):
+        runner.export_collection(case.job)
+
+
+def test_heldout_view(case, tmp_path):
+    rows = [dict(case.frame.iloc[0].to_dict(), id=f'{i:04}', group_id=f'g{i}',
+                 split='train' if i < 2 else 'test' if i < 496 else 'val') for i in range(989)]
+    data = tmp_path / 'parent' / 'dataset.jsonl'
+    jsonl(data, rows)
+    runner.write_new(data.with_name('manifest.json'), {'version': 'parent', 'files': [
+        {'path': data.name, 'size_bytes': data.stat().st_size, 'sha256': runner.digest(data)}]})
+    _, identity = load_dataset(data)
+    contract = tmp_path / 'parent-contract.json'
+    runner.write_new(contract, {**case.plan['contract'], **identity})
+    manifest = tmp_path / 'parent-sources.json'
+    sources = json.loads(case.manifest.read_text())['sources']
+    for source in sources:
+        path = tmp_path / ('parent-' + source['tier'] + '.jsonl')
+        jsonl(path, [{**json.loads(Path(source['path']).read_text()), **identity}])
+        source.update(path=str(path), sha256=runner.digest(path))
+    runner.write_new(manifest, {**identity, 'schema_version': 'response-sources-v1', 'sources': sources})
+    args = case.free, runner.digest(case.free)
+    parent = tmp_path / 'parent-job'
+    runner.prepare_collection(data, contract, manifest, parent, *args)
+    before = runner.digest(parent / 'plan.json')
+    case.job = tmp_path / 'heldout'
+    plan = runner.prepare_collection(data, contract, manifest, case.job, *args, splits=('val', 'test'))
+    assert plan['dataset_sha256'] == runner.digest(plan['dataset_path']) != identity['dataset_sha256']
+    assert plan['parent_dataset_sha256'] == identity['dataset_sha256']
+    ids = plan['ordered_ids']
+    assert len(ids) == 987 and plan['missing_slots'] == 2961
+    assert set(ids[:493]) == {r['id'] for r in rows if r['split'] == 'val'}
+    assert set(ids[493:]) == {r['id'] for r in rows if r['split'] == 'test'}
+    with durable.Ledger(case.job) as ledger:
+        assert {(s['id'], s['tier']) for s in ledger.pending()} == {(i, t) for i in ids for t in TIERS}
+    assert runner.export_collection(case.job)['unknown_rows'] == 987
+    run(case, Transport())
+    assert runner.export_collection(case.job)['assigned_rows'] == 1
+    assert runner.digest(parent / 'plan.json') == before
+    with durable.Ledger(parent) as ledger:
+        runner.verify_pins(ledger.plan['input_pins'] + ledger.plan['runtime_pins'])
+    empty = tmp_path / 'empty.json'
+    runner.write_new(empty, {**identity, 'schema_version': 'response-sources-v1', 'sources': []})
+    with pytest.raises(ValueError, match='must contain sources'):
+        runner.prepare_collection(data, contract, empty, tmp_path / 'invalid', *args)
+    with pytest.raises(durable.LedgerBlocked, match='already_registered'):
+        runner.prepare_collection(data, contract, empty, tmp_path / 'duplicate', *args, splits=('val', 'test'))
+
+
 def native_client(tier):
     return (OllamaClient if tier == 'local' else GroqClient)(tier)
 

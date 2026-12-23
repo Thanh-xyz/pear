@@ -15,7 +15,7 @@ from src.cache import SemanticCache
 
 
 QUESTION = "12 + 35"
-ANALYSIS = '{"dang_bai":"phép cộng"}'
+ANALYSIS = '{"dang_bai":"phép cộng","kien_thuc":["cộng số"],"ke_hoach":["tính tổng"]}'
 SOLUTION = "Đáp án: 47"
 VERIFIED = '{"hop_le": true}'
 HINT = "Em thử cộng hai chữ số hàng đơn vị trước nhé?"
@@ -199,6 +199,30 @@ def test_routing_and_default_chains(index, tier, mode, replies, steps, answer):
     if tier == "pro" and mode == "hint":
         assert "Chế độ hiện tại: hint" in prompts[-1]
         assert SOLUTION in prompts[-1]
+
+
+@pytest.mark.parametrize("mode", ["hint", "full"])
+@pytest.mark.parametrize("verdict,error,loops", [
+    ('{"hop_le": false}', "verify_failed", 3),
+    ('broken JSON', "verify_unknown", 1),
+])
+def test_unverified_c3_is_an_error_and_is_not_cached(mode, verdict, error, loops):
+    replies = [_reply(ANALYSIS)]
+    for _ in range(loops):
+        replies.extend([_reply(SOLUTION), _reply(verdict)])
+    clients = _clients(*(replies * 2))
+    pipeline = ProxyPipeline(router=StubRouter(2), client_factory=clients,
+                             pro_chain_config="C3-mix")
+    for _ in range(2):
+        result = pipeline.answer(QUESTION, mode=mode)
+        assert result["cached"] is False
+        assert result["error"] == error
+        assert result["answer"] != SOLUTION
+        assert "Chưa thể tạo hướng dẫn gia sư" in result["answer"]
+        assert [s["step"] for s in result["trace"]] == ["analyze"] + ["solve", "verify"] * loops
+        assert result["cost_usd"] == pytest.approx(0.01 * (1 + 2 * loops))
+        assert result["tokens_in"] == 10 * (1 + 2 * loops)
+    assert clients.return_value.generate.call_count == 2 * (1 + 2 * loops)
 
 
 def test_force_tier_skips_router_and_lookup_even_with_a_warm_cache():

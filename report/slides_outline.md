@@ -2,7 +2,7 @@
 
 **Kịch bản bảo vệ · 16 slide · 15 phút · Tuần 8, ngày 3 và 6–7**
 
-Mốc số liệu ngày 13/12/2026, sau chunk 66. Các số trên `train419` và `train438` thuộc hai đợt chẩn đoán riêng. Mốc 512 nhãn chỉ mô tả tiến độ thu thập. Khi dựng slide, giữ tên tập và mẫu số cạnh mỗi con số. Các ô `[PENDING_VAL_RESULT]` và `[PENDING_TEST_RESULT]` chờ kết quả đã kiểm chứng. Khi trình bày bản hiện tại, nói “chưa đo” ở những ô này.
+Mốc số liệu ngày 13/12/2026, sau chunk 66. Các số trên `train419` và `train438` thuộc hai đợt chẩn đoán riêng. Mốc 512 nhãn chỉ mô tả tiến độ thu thập. Khi dựng slide, giữ tên tập và mẫu số cạnh mỗi con số. Mọi số liệu bảng/hình khi có kết quả held-out phải lấy tự động từ `report/results/*.csv` (không chép tay); mọi hình phải có caption, đơn vị trục rõ ràng (`%`, `USD`, `s`) và font đọc được. Các ô `[PENDING_VAL_RESULT]` và `[PENDING_TEST_RESULT]` chờ kết quả đã kiểm chứng. Khi trình bày bản hiện tại, nói “chưa đo” ở những ô này.
 
 ## Phân bổ thời gian
 

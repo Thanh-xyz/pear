@@ -17,8 +17,8 @@ def test_exact_hit_and_semantic_paraphrase_hit():
     v1 = np.array([1.0, 0.0, 0.0], dtype=np.float32)
     cache.put("Tính tổng 12 và 35", "Đáp án: 47", tier="local", embedding=v1)
 
-    # Exact hit (case & whitespace insensitive)
-    r_exact = cache.get("  tính   tổng 12 và 35 ")
+    # Exact hit ignores whitespace, but preserves symbol/letter case.
+    r_exact = cache.get("  Tính   tổng 12 và 35 ")
     assert r_exact.hit is True
     assert r_exact.match_type == "exact"
     assert r_exact.entry.answer == "Đáp án: 47"

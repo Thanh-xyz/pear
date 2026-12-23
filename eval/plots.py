@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
-from numbers import Real
+from numbers import Integral, Real
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -689,6 +689,252 @@ def main(argv: Sequence[str] | None = None) -> int:
         encoding="utf-8",
     )
     return 0
+
+
+def _coerce_binary_target(value: Any) -> float | None:
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return None
+    try:
+        if pd.isna(value):
+            return None
+    except (TypeError, ValueError):
+        pass
+    if isinstance(value, (bool, np.bool_)):
+        return 1.0 if bool(value) else 0.0
+    if not isinstance(value, Real):
+        return None
+    number = float(value)
+    if not math.isfinite(number):
+        return None
+    if number not in (0.0, 1.0):
+        raise ValueError(f"y_true values must be binary (0 or 1), got {value!r}")
+    return number
+
+
+def _coerce_probability(value: Any) -> float | None:
+    number = _finite_float(value)
+    if number is None:
+        return None
+    if number < -_TOL or number > 1.0 + _TOL:
+        raise ValueError(f"y_prob values must be in [0, 1], got {value!r}")
+    return min(1.0, max(0.0, number))
+
+
+def compute_reliability_bins(
+    y_true: Sequence[Any] | np.ndarray | pd.Series,
+    y_prob: Sequence[Any] | np.ndarray | pd.Series,
+    n_bins: int = 10,
+) -> dict[str, Any]:
+    """Compute reliability bins, ECE, MCE, and Brier score, filtering non-finite/None pairs."""
+    if isinstance(n_bins, (bool, np.bool_)) or not isinstance(n_bins, Integral) or n_bins < 1:
+        raise ValueError(f"n_bins must be a positive integer, got {n_bins!r}")
+    n_bins_int = int(n_bins)
+
+    y_true_list = list(y_true)
+    y_prob_list = list(y_prob)
+    if len(y_true_list) != len(y_prob_list):
+        raise ValueError(
+            f"y_true and y_prob must have the same length ({len(y_true_list)} != {len(y_prob_list)})"
+        )
+
+    valid_y: list[float] = []
+    valid_p: list[float] = []
+    for raw_y, raw_p in zip(y_true_list, y_prob_list):
+        y_val = _coerce_binary_target(raw_y)
+        p_val = _coerce_probability(raw_p)
+        if y_val is None or p_val is None:
+            continue
+        valid_y.append(y_val)
+        valid_p.append(p_val)
+
+    n_total = len(y_true_list)
+    n_valid = len(valid_y)
+    n_skipped = n_total - n_valid
+    edges = np.linspace(0.0, 1.0, n_bins_int + 1)
+
+    if n_valid == 0:
+        empty_bins = [
+            {
+                "bin_index": idx,
+                "lower": float(edges[idx]),
+                "upper": float(edges[idx + 1]),
+                "count": 0,
+                "mean_pred": None,
+                "frac_pos": None,
+                "abs_gap": None,
+            }
+            for idx in range(n_bins_int)
+        ]
+        return {
+            "n_total": n_total,
+            "n_valid": 0,
+            "n_skipped": n_skipped,
+            "n_bins": n_bins_int,
+            "ece": None,
+            "mce": None,
+            "brier": None,
+            "bins": empty_bins,
+        }
+
+    ys = np.asarray(valid_y, dtype=float)
+    ps = np.asarray(valid_p, dtype=float)
+    bin_indices = np.searchsorted(edges[1:-1], ps, side="right")
+
+    bins: list[dict[str, Any]] = []
+    ece = 0.0
+    mce = 0.0
+    for idx in range(n_bins_int):
+        mask = bin_indices == idx
+        count = int(np.sum(mask))
+        if count > 0:
+            mean_pred = float(np.mean(ps[mask]))
+            frac_pos = float(np.mean(ys[mask]))
+            abs_gap = abs(frac_pos - mean_pred)
+            ece += (count / n_valid) * abs_gap
+            if abs_gap > mce:
+                mce = abs_gap
+        else:
+            mean_pred = None
+            frac_pos = None
+            abs_gap = None
+        bins.append(
+            {
+                "bin_index": idx,
+                "lower": float(edges[idx]),
+                "upper": float(edges[idx + 1]),
+                "count": count,
+                "mean_pred": mean_pred,
+                "frac_pos": frac_pos,
+                "abs_gap": abs_gap,
+            }
+        )
+
+    brier = float(np.mean((ps - ys) ** 2))
+    return {
+        "n_total": n_total,
+        "n_valid": n_valid,
+        "n_skipped": n_skipped,
+        "n_bins": n_bins_int,
+        "ece": float(ece),
+        "mce": float(mce),
+        "brier": brier,
+        "bins": bins,
+    }
+
+
+def _resolve_reliability_curve(spec: Any, n_bins: int) -> dict[str, Any]:
+    if isinstance(spec, Mapping) and "bins" in spec and "ece" in spec and "brier" in spec:
+        return dict(spec)
+    if isinstance(spec, Mapping) and "y_true" in spec and "y_prob" in spec:
+        return compute_reliability_bins(spec["y_true"], spec["y_prob"], n_bins=n_bins)
+    if isinstance(spec, tuple) and len(spec) == 2:
+        return compute_reliability_bins(spec[0], spec[1], n_bins=n_bins)
+    raise TypeError(
+        "Each curve must be a compute_reliability_bins result, "
+        "{'y_true': ..., 'y_prob': ...}, or (y_true, y_prob)"
+    )
+
+
+def plot_reliability_diagram(
+    curves: Mapping[str, Any],
+    output_path: str | Path,
+    *,
+    n_bins: int = 10,
+    title: str = "Reliability Diagram (Calibration)",
+    show_counts: bool = False,
+) -> dict[str, Any]:
+    """Render a multi-curve reliability diagram PNG using the Agg backend and return metadata."""
+    if not isinstance(curves, Mapping) or not curves:
+        raise ValueError("curves must be a non-empty mapping of label -> curve data")
+
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    fig, ax = plt.subplots(figsize=(7.5, 6.5), dpi=150)
+    palette = ["#2563eb", "#059669", "#7c3aed", "#db2777", "#0891b2", "#d97706"]
+
+    ax.plot(
+        [0.0, 1.0],
+        [0.0, 1.0],
+        linestyle="--",
+        color="#6b7280",
+        linewidth=1.3,
+        label="Perfect calibration (y = x)",
+        zorder=2,
+    )
+
+    curve_summaries: dict[str, dict[str, Any]] = {}
+    for idx, (label, spec) in enumerate(curves.items()):
+        metrics = _resolve_reliability_curve(spec, n_bins=n_bins)
+        curve_summaries[str(label)] = {
+            "n_total": metrics["n_total"],
+            "n_valid": metrics["n_valid"],
+            "n_skipped": metrics["n_skipped"],
+            "ece": metrics["ece"],
+            "mce": metrics["mce"],
+            "brier": metrics["brier"],
+        }
+
+        nonempty = [b for b in metrics["bins"] if b["count"] > 0]
+        color = palette[idx % len(palette)]
+        if nonempty and metrics["ece"] is not None and metrics["brier"] is not None:
+            xs = [b["mean_pred"] for b in nonempty]
+            ys = [b["frac_pos"] for b in nonempty]
+            legend_label = (
+                f"{label} (ECE={metrics['ece']:.4f}, "
+                f"Brier={metrics['brier']:.4f}, n={metrics['n_valid']})"
+            )
+            ax.plot(
+                xs,
+                ys,
+                marker="o",
+                markersize=5.0,
+                linewidth=2.0,
+                color=color,
+                label=legend_label,
+                zorder=3,
+            )
+            if show_counts:
+                for bin_item in nonempty:
+                    ax.annotate(
+                        f"n={bin_item['count']}",
+                        (bin_item["mean_pred"], bin_item["frac_pos"]),
+                        textcoords="offset points",
+                        xytext=(4, 4),
+                        fontsize=7.5,
+                        color=color,
+                        alpha=0.9,
+                    )
+        else:
+            ax.plot(
+                [],
+                [],
+                color=color,
+                linewidth=2.0,
+                label=f"{label} (no valid samples)",
+            )
+
+    ax.set_title(title, fontsize=11.5, fontweight="bold", pad=12)
+    ax.set_xlabel("Mean Predicted Probability (0–1)", fontsize=10.5)
+    ax.set_ylabel("Empirical Positive Fraction (0–1)", fontsize=10.5)
+    ax.set_xlim(0.0, 1.0)
+    ax.set_ylim(0.0, 1.02)
+    ax.tick_params(axis="both", labelsize=9.5)
+    ax.grid(True, linestyle="--", alpha=0.35)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=8.5)
+
+    fig.tight_layout()
+    fig.savefig(out, format="png", dpi=150)
+    plt.close(fig)
+
+    return {
+        "output_path": str(out),
+        "size_bytes": int(out.stat().st_size),
+        "n_bins": int(n_bins),
+        "curves": curve_summaries,
+    }
 
 
 if __name__ == "__main__":

@@ -31,7 +31,7 @@ Khoảng 15–18 slide cho 15 phút:
 
 - [ ] README hoàn chỉnh: giới thiệu, kiến trúc, cài đặt, tái tạo kết quả (lệnh theo thứ tự), chạy proxy/demo, kết quả chính.
 - [ ] Xoá code thừa, notebook chạy được từ đầu đến cuối (Restart & Run All).
-- [ ] `requirements.txt` cố định version (`pip freeze` lọc phần cần thiết).
+- [x] `requirements.txt` cố định version (`pip freeze` lọc phần cần thiết). — AP001, 18/12/2026: 19/19 gói pin `==`, `audit_requirements ok=true`, 16/16 test `test_repo_readiness` PASS ([report](../../2026-12-18/reports/112545-049947-autopilot-run.md)).
 - [ ] Kiểm tra **không commit `.env`/API key** (`git log -p | grep -i "AIza"` phải rỗng).
 - [ ] Clone repo ra thư mục mới và chạy thử theo README.
 

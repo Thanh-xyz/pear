@@ -1,0 +1,22 @@
+{
+  "scope": "synthetic-only; no measured model or held-out results",
+  "metrics": {
+    "synthetic.latency.mean": "duration",
+    "synthetic.accuracy": "ratio",
+    "synthetic.cost.mean": "cost_per_request"
+  },
+  "comparisons": [
+    {
+      "left": {"metric": "synthetic.latency.mean", "value": 0.2, "unit": "s"},
+      "right": {"metric": "synthetic.latency.mean", "value": 200, "unit": "ms"}
+    },
+    {
+      "left": {"metric": "synthetic.accuracy", "value": "0,95", "unit": "fraction"},
+      "right": {"metric": "synthetic.accuracy", "value": 95, "unit": "percent"}
+    },
+    {
+      "left": {"metric": "synthetic.cost.mean", "value": 0.002, "unit": "USD/request"},
+      "right": {"metric": "synthetic.cost.mean", "value": 2, "unit": "USD_per_1000_requests"}
+    }
+  ]
+}

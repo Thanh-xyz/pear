@@ -28,7 +28,7 @@ Bảng trên mô tả phạm vi ownership có thể giao; việc có file hoặc
 - Luồng chính: coordinator → specialist → kết quả → reviewer độc lập → coordinator tích hợp/report. Không giao writer và reviewer cùng nghiệm thu một thay đổi.
 - Parent tiếp tục việc độc lập trong khi child chạy. Thu kết quả theo task_id, kiểm bằng chứng, xử lý xung đột và đóng/giải phóng thread sau khi xong.
 - Trạng thái job: `queued → running → completed | blocked | failed | cancelled`. Completed chỉ có nghĩa nhiệm vụ được giao đã xong; mức PASS/WARN/BLOCKED của kết quả được ghi riêng.
-- Job hữu hạn trong runtime Codex, không phải dịch vụ cron/daemon 24/7. Đợt này không cài scheduler hay hứa agent tiếp tục khi runtime không hoạt động.
+- Job hữu hạn trong runtime Codex, không phải dịch vụ cron/daemon 24/7. Ngoại lệ duy nhất (người dùng quyết định 18/12/2026): `scripts/autopilot.py` được chạy nền nhiều giờ đến khi hết quota/queue/`STOP`; không cài cron/scheduler. Xem [plans/autopilot.md](templates/plans/autopilot.md).
 
 ## Hợp đồng giao việc và bàn giao
 
@@ -39,6 +39,22 @@ Root giữ cấu hình chung, docs/templates/{README,progress,next-steps}.md, ch
 Không đọc/in `.env`, `.secrets`, auth nội bộ Codex, header hoặc dump env. Reviewer có thể được yêu cầu read-only nhưng vẫn kế thừa quyền host; instructions không tạo deny-read cứng. Không đổi sandbox/approval trong file custom agent vì không thay được quyền parent theo cơ chế hiện tại.
 
 Live API model của project chỉ được làm khi task giao rõ provider/endpoint/model, phạm vi dữ liệu, lượt/token/chi phí. Không lẫn catalog với inference hay benchmark; không lẫn unknown với miễn phí. Các lời gọi model của runtime Codex phục vụ subagent nằm trong phiên điều phối đã được người dùng yêu cầu.
+
+## Điều phối bằng OpenCode với DeepSeek HMS
+
+Khi phiên mở trong OpenCode tại repo, luồng hiện hành là `.opencode/` (chi tiết ở
+[plans/hms-worker-flow.md](templates/plans/hms-worker-flow.md)):
+
+| Thành phần | File | Model |
+|---|---|---|
+| Coordinator mặc định | `.opencode/agents/hms-coordinator.md` | `hms/deepseek-v4.1-flash-free` (miễn phí, 100M token) |
+| 8 worker cùng tên role dưới đây | `.opencode/agents/<role>.md` | `codex/gpt-6.3-astra#medium` (`qa_reviewer` dùng `#high`) |
+| Hợp đồng báo cáo | `.opencode/worker-contract.md` | — |
+| Brief + kiểm kết quả | `src/worker_brief.py`, `scripts/worker_brief.py` | — |
+
+Vai trò, ownership và quy tắc ghi vẫn theo bảng phía trên; `.codex/agents/<role>.toml` là nguồn chuyên môn gốc
+mà mỗi subagent `.opencode` buộc phải đọc. Coordinator chỉ nhận JSON gọn; nội dung dài nằm trong artifact của
+worker. `scripts/run_worker.py` (backend `codex exec`) vẫn giữ cho tương thích nhưng không phải đường chính.
 
 ## Kích hoạt và kiểm tra
 

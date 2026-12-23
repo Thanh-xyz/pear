@@ -322,3 +322,75 @@ def test_propose_uses_190_second_end_offset_for_client_transport_error(case):
     attempt_epoch = datetime.fromisoformat(_attempt_created_at(c)).timestamp()
     for _, end in calls:
         assert datetime.fromisoformat(end).timestamp() - attempt_epoch == pytest.approx(190)
+
+
+def test_runtime_snapshot_isolation_and_fail_closed_pins(tmp_path):
+    job, registry = tmp_path / 'job', tmp_path / 'registry.json'
+    frozen = tmp_path / 'input.json'
+    frozen.write_text('immutable input')
+    live_runtime = tmp_path / 'runtime_mod.py'
+    live_runtime.write_bytes(b'v1-runtime')
+    plan = {
+        'job_key': 'local-rt-snapshot',
+        'dataset_sha256': 'a' * 64,
+        'input_pins': [{'path': str(frozen), 'sha256': sha256(frozen.read_bytes()).hexdigest()}],
+        'runtime_pins': [{'path': str(live_runtime), 'sha256': sha256(b'v1-runtime').hexdigest()}],
+        'policy': {
+            'max_http': 50,
+            'max_aux_http': 5,
+            'max_generation_attempts': 10,
+            'max_output_tokens': 10000,
+            'max_modeled_cost_usd': 5,
+        },
+    }
+    initialize(
+        job,
+        plan,
+        [{'id': 'q1', 'tier': 'local', 'slot_key': 'q1/local'},
+         {'id': 'q2', 'tier': 'local', 'slot_key': 'q2/local'}],
+        registry_path=registry,
+    )
+    snap_runtime = job / 'runtime' / 'runtime_mod.py'
+    assert snap_runtime.is_file()
+
+    with Ledger(job, registry_path=registry) as ledger:
+        a1 = ledger.begin_attempt('q1/local', 'chunk-1')
+        ledger.reserve_http(a1, 'generation', output_tokens=1024)
+        ledger.finish_attempt(a1, 'uncertain', reason='client_or_transport_error')
+        created = ledger.db.execute('select created_at from http').fetchone()[0]
+
+    rows = journal(created)
+    reader = lambda start, end: copy.deepcopy(rows)
+
+    # Live repo file changes, but job runtime snapshot still matches pin -> _evidence succeeds.
+    live_runtime.write_bytes(b'v2-live-changed')
+    p1_path = tmp_path / 'prop1.json'
+    p1 = propose(job, a1, p1_path, registry_path=registry, journal_reader=reader)
+    r1 = apply(job, p1_path, p1['sha256'], registry_path=registry, journal_reader=reader)
+    assert r1['status'] == 'CANCEL_RECONCILED_PENDING_NO_DISPATCH'
+
+    # Now create a blocked worker_exception attempt and verify _unsent_evidence also succeeds.
+    with Ledger(job, registry_path=registry) as ledger:
+        a2 = ledger.begin_attempt('q2/local', 'chunk-2')
+        ledger.finish_attempt(a2, 'blocked', reason='worker_exception')
+
+    p2_path = tmp_path / 'prop2.json'
+    p2 = propose(job, a2, p2_path, registry_path=registry, zero_http=True)
+    r2 = apply(job, p2_path, p2['sha256'], registry_path=registry)
+    assert r2['status'] == 'CANCEL_RECONCILED_PENDING_NO_DISPATCH'
+
+    # Tampering with job runtime snapshot fails closed across _evidence, _unsent_evidence, and _defer_evidence.
+    snap_runtime.write_bytes(b'tampered-snapshot')
+    with pytest.raises(ValueError, match='hash drift'):
+        propose(job, a1, tmp_path / 'fail1.json', registry_path=registry, journal_reader=reader)
+    with pytest.raises(ValueError, match='hash drift'):
+        propose(job, a2, tmp_path / 'fail2.json', registry_path=registry, zero_http=True)
+    with pytest.raises(ValueError, match='hash drift'):
+        propose(job, a1, tmp_path / 'fail3.json', registry_path=registry, journal_reader=reader,
+                defer_repeated_http_500=True)
+
+    # Restoring snapshot but tampering with input_pins also fails closed.
+    snap_runtime.write_bytes(b'v1-runtime')
+    frozen.write_text('tampered input')
+    with pytest.raises(ValueError, match='hash drift'):
+        propose(job, a2, tmp_path / 'fail4.json', registry_path=registry, zero_http=True)

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "description": "Identifiers transcribed from report/draft.md lines 50 and 58; not verified against papers. Years in aliases are literal report text, not confirmed publication years.",
+  "entries": [
+    {
+      "key": "routellm_ong_report",
+      "aliases": ["Ong et al. (2024)"],
+      "arxiv_ids": ["2406.18665"],
+      "metadata_status": "unverified",
+      "publication_year": null
+    },
+    {
+      "key": "frugalgpt_chen_report",
+      "aliases": ["Chen, Zaharia và Zou (2024)"],
+      "arxiv_ids": ["2305.05176"],
+      "metadata_status": "unverified",
+      "publication_year": null
+    }
+  ]
+}

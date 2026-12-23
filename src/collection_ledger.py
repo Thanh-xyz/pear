@@ -188,6 +188,29 @@ def registry_gate(registry_path=DEFAULT_REGISTRY):
         yield
 
 
+def snapshot_runtime(job_dir, pins):
+    """Publish verified bytes together without replacing an existing snapshot."""
+    from hashlib import sha256
+    from tempfile import TemporaryDirectory
+
+    target = Path(job_dir) / 'runtime'
+    if target.exists() or target.is_symlink():
+        raise FileExistsError(target)
+    with TemporaryDirectory(dir=job_dir) as staging:
+        for pin in pins:
+            source = Path(pin['path'])
+            content = source.read_bytes()
+            if sha256(content).hexdigest() != pin['sha256']:
+                raise ValueError('Collection input/source hash drift: ' + source.name)
+            with (Path(staging) / source.name).open('xb') as stream:
+                stream.write(content)
+                stream.flush()
+                os.fsync(stream.fileno())
+        _fsync_dir(Path(staging))
+        Path(staging).rename(target)
+        _fsync_dir(Path(job_dir))
+
+
 def initialize(job_dir, plan, slots, registry_path=DEFAULT_REGISTRY):
     """Register and create one immutable allocation; never reuse an old root."""
     job_dir, registry_path = Path(job_dir).resolve(), Path(registry_path).resolve()
@@ -226,6 +249,8 @@ def initialize(job_dir, plan, slots, registry_path=DEFAULT_REGISTRY):
         job_dir.mkdir(parents=True, exist_ok=False)
         _write_new(job_dir / "plan.json", plan)
         _write_new(job_dir / "slots.json", slots)
+        if plan.get('runtime_pins'):
+            snapshot_runtime(job_dir, plan['runtime_pins'])
         connection = sqlite3.connect(job_dir / "ledger.sqlite")
         try:
             connection.execute("PRAGMA synchronous=FULL")
@@ -483,7 +508,7 @@ class Ledger:
             raise LedgerBlocked("attempt_already_finished")
         generation = self.db.execute("SELECT status_code FROM http WHERE attempt_id=? AND kind='generation'", (attempt_id,)).fetchone()
         slot = _loads(self.db.execute("SELECT payload FROM slots WHERE slot_key=?", (attempt["slot_key"],)).fetchone()[0])
-        status, safe_reason = outcome, _reason(reason, outcome)
+        status, safe_reason = outcome, None
         cooldown = None
         if outcome == "complete":
             if (not isinstance(response, dict) or response.get("id") != slot["id"] or response.get("tier") != slot["tier"]
@@ -494,6 +519,14 @@ class Ledger:
             if generation is not None:
                 raise LedgerBlocked("generation_intent_cannot_be_not_sent")
             status = "pending"
+        elif outcome == "uncertain":
+            if generation is None:
+                # Without a generation HTTP reservation, no POST was dispatched; avoid locking the whole job.
+                if self.db.execute("SELECT 1 FROM http WHERE attempt_id=? AND status_code>=300",
+                                   (attempt_id,)).fetchone():
+                    outcome, status = "blocked", "blocked"
+                else:
+                    outcome, status = "not_sent", "pending"
         elif outcome == "rate_limited":
             statuses = [r[0] for r in self.db.execute("SELECT status_code FROM http WHERE attempt_id=? ORDER BY http_id", (attempt_id,))]
             if not statuses or statuses[-1] != 429 or (generation is not None and generation[0] == 200):
@@ -505,6 +538,8 @@ class Ledger:
                 status, outcome, safe_reason = "blocked", "blocked", "rate_limit_reset_unknown"
             else:
                 status = "pending"
+        if safe_reason is None:
+            safe_reason = _reason(reason, outcome)
         with self.db:
             self.db.execute("UPDATE attempts SET state=?,response=?,response_sha256=?,reason=? WHERE attempt_id=?",
                 (outcome, body, sha256(body.encode()).hexdigest() if body else None, safe_reason, attempt_id))

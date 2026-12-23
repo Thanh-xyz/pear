@@ -15,6 +15,7 @@ from scripts.prepare_kaggle_bundle import (
     QUESTIONS_FILENAME,
     TRAIN_LABELS_FIELDS,
     TRAIN_LABELS_FILENAME,
+    VAL_LABELS_FILENAME,
     load_jsonl,
     main,
     prepare_kaggle_bundle,
@@ -371,3 +372,268 @@ def test_cli_end_to_end_and_verify_only(tmp_path, capsys):
     assert rc_verify == 0
     captured = capsys.readouterr().out
     assert '"verified": true' in captured
+
+
+def _synthetic_cascade_dataset_and_labels(
+    tmp_path: Path,
+    *,
+    shared_train_val_group: bool = False,
+):
+    val_group = "grp-a" if shared_train_val_group else "grp-e"
+    dataset_rows = [
+        {
+            "id": "00001",
+            "split": "train",
+            "source": "vigsm8k",
+            "group_id": "grp-a",
+            "question": "Tính $1 + 1$?",
+            "gold": "2",
+        },
+        {
+            "id": "00002",
+            "split": "train",
+            "source": "math_vi",
+            "group_id": "grp-b",
+            "question": "Tính $2 + 3$?",
+            "gold": "5",
+        },
+        {
+            "id": "00003",
+            "split": "train",
+            "source": "vimathqa",
+            "group_id": "grp-c",
+            "question": "Tính $3 + 4$?",
+            "gold": "7",
+        },
+        {
+            "id": "00004",
+            "split": "train",
+            "source": "vnhsge",
+            "group_id": "grp-d",
+            "question": "Bài khó không tier nào giải được.",
+            "gold": "42",
+        },
+        {
+            "id": "00005",
+            "split": "val",
+            "source": "math_vi",
+            "group_id": val_group,
+            "question": "Tính tích phân $\\int_0^1 x\\,dx$.",
+            "gold": "1/2",
+        },
+        {
+            "id": "00006",
+            "split": "test",
+            "source": "vigsm8k",
+            "group_id": "grp-f",
+            "question": "Một hình vuông có cạnh $a = 4$, tính diện tích.",
+            "gold": "16",
+        },
+    ]
+
+    label_rows = [
+        {
+            "id": "00001",
+            "label": 0,
+            "status": "assigned",
+            "slot_status": {"local": "complete", "flash": "skipped_cascade", "pro": "skipped_cascade"},
+            "skipped": ["flash", "pro"],
+            "correct_local": True,
+            "correct_flash": None,
+            "correct_pro": None,
+        },
+        {
+            "id": "00002",
+            "label": 1,
+            "status": "assigned",
+            "slot_status": {"local": "complete", "flash": "complete", "pro": "skipped_cascade"},
+            "skipped": ["pro"],
+            "correct_local": False,
+            "correct_flash": True,
+            "correct_pro": None,
+        },
+        {
+            "id": "00003",
+            "label": 2,
+            "status": "assigned",
+            "slot_status": {"local": "complete", "flash": "complete", "pro": "complete"},
+            "skipped": [],
+            "correct_local": False,
+            "correct_flash": False,
+            "correct_pro": True,
+        },
+        {
+            "id": "00004",
+            "label": 3,
+            "status": "assigned",
+            "slot_status": {"local": "complete", "flash": "complete", "pro": "complete"},
+            "skipped": [],
+            "correct_local": False,
+            "correct_flash": False,
+            "correct_pro": False,
+        },
+        {
+            "id": "00005",
+            "label": 0,
+            "status": "assigned",
+            "slot_status": {"local": "complete", "flash": "skipped_cascade", "pro": "skipped_cascade"},
+            "skipped": ["flash", "pro"],
+            "correct_local": True,
+            "correct_flash": None,
+            "correct_pro": None,
+        },
+        {
+            "id": "00006",
+            "label": 1,
+            "status": "assigned",
+            "slot_status": {"local": "complete", "flash": "complete", "pro": "skipped_cascade"},
+            "skipped": ["pro"],
+            "correct_local": False,
+            "correct_flash": True,
+            "correct_pro": None,
+        },
+    ]
+
+    ds_path = _write_jsonl(tmp_path / "dataset.jsonl", dataset_rows)
+    lb_path = _write_jsonl(tmp_path / "labels-cascade.jsonl", label_rows)
+    return ds_path, lb_path
+
+
+def test_cascade_format_default_train_only_and_zero_heldout_leakage(tmp_path):
+    ds_path, lb_path = _synthetic_cascade_dataset_and_labels(tmp_path)
+    out_dir = tmp_path / "bundle_cascade_default"
+    manifest = prepare_kaggle_bundle(ds_path, lb_path, out_dir)
+
+    assert manifest["diagnostic_only"] is True
+    assert manifest["include_val"] is False
+    assert manifest["label_format"] == "cascade"
+    assert manifest["val_labels_present"] == 0
+    assert manifest["test_labels_present"] == 0
+    assert not (out_dir / VAL_LABELS_FILENAME).exists()
+
+    train_labels = load_jsonl(out_dir / TRAIN_LABELS_FILENAME)
+    assert len(train_labels) == 4
+    by_id = {r["id"]: r for r in train_labels}
+    assert by_id["00001"]["correct_local"] is True
+    assert by_id["00001"]["correct_flash"] is None
+    assert by_id["00001"]["correct_pro"] is None
+    assert by_id["00002"]["correct_local"] is False
+    assert by_id["00002"]["correct_flash"] is True
+    assert by_id["00002"]["correct_pro"] is None
+    assert by_id["00004"]["label"] == 3
+    assert by_id["00004"]["correct_pro"] is False
+
+    verified = verify_bundle(out_dir)
+    assert verified["verified"] is True
+    assert verified["label_format"] == "cascade"
+    assert verified["val_labels_present"] == 0
+    assert verified["test_labels_present"] == 0
+
+
+def test_include_val_exports_val_labels_with_zero_test_leakage(tmp_path):
+    ds_path, lb_path = _synthetic_cascade_dataset_and_labels(tmp_path)
+    out_dir = tmp_path / "bundle_with_val"
+    rc = main(
+        [
+            "--dataset",
+            str(ds_path),
+            "--labels",
+            str(lb_path),
+            "--output-dir",
+            str(out_dir),
+            "--include-val",
+        ]
+    )
+    assert rc == 0
+
+    manifest = json.loads((out_dir / MANIFEST_FILENAME).read_text(encoding="utf-8"))
+    assert manifest["diagnostic_only"] is False
+    assert manifest["include_val"] is True
+    assert manifest["label_format"] == "cascade"
+    assert manifest["val_labels_present"] == 1
+    assert manifest["test_labels_present"] == 0
+    assert manifest["counts"]["labels_by_split"] == {"train": 4, "val": 1, "test": 0}
+    assert manifest["files"][VAL_LABELS_FILENAME]["sha256"] == sha256_file(
+        out_dir / VAL_LABELS_FILENAME
+    )
+
+    val_labels = load_jsonl(out_dir / VAL_LABELS_FILENAME)
+    assert len(val_labels) == 1
+    assert val_labels[0]["id"] == "00005"
+    assert val_labels[0]["group_id"] == "grp-e"
+    assert val_labels[0]["correct_flash"] is None
+
+    verified = verify_bundle(out_dir)
+    assert verified["verified"] is True
+    assert verified["include_val"] is True
+    assert verified["val_labels_present"] == 1
+    assert verified["test_labels_present"] == 0
+
+
+def test_include_val_rejects_train_val_group_overlap(tmp_path):
+    ds_path, lb_path = _synthetic_cascade_dataset_and_labels(
+        tmp_path, shared_train_val_group=True
+    )
+    with pytest.raises(ValueError, match="Group leakage detected"):
+        prepare_kaggle_bundle(ds_path, lb_path, tmp_path / "bundle_overlap", include_val=True)
+
+
+def test_verify_bundle_rejects_test_row_injected_into_val_labels(tmp_path):
+    ds_path, lb_path = _synthetic_cascade_dataset_and_labels(tmp_path)
+    out_dir = tmp_path / "bundle_tamper_val"
+    prepare_kaggle_bundle(ds_path, lb_path, out_dir, include_val=True)
+
+    val_path = out_dir / VAL_LABELS_FILENAME
+    rows = load_jsonl(val_path)
+    rows.append(
+        {
+            "id": "00006",
+            "group_id": "grp-f",
+            "source": "vigsm8k",
+            "question": "Một hình vuông có cạnh $a = 4$, tính diện tích.",
+            "label": 1,
+            "correct_local": False,
+            "correct_flash": True,
+            "correct_pro": None,
+        }
+    )
+    _write_jsonl(val_path, rows)
+
+    manifest_path = out_dir / MANIFEST_FILENAME
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["val_labels_present"] = len(rows)
+    manifest["files"][VAL_LABELS_FILENAME]["sha256"] = sha256_file(val_path)
+    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="Leakage detected"):
+        verify_bundle(out_dir)
+
+
+@pytest.mark.parametrize(
+    "mutator",
+    [
+        lambda r: r.__setitem__("correct_flash", True),
+        lambda r: r.__setitem__("correct_local", False),
+        lambda r: r["slot_status"].__setitem__("flash", "complete"),
+        lambda r: r.__setitem__("skipped", ["pro"]),
+        lambda r: r.__setitem__("status", "unknown"),
+    ],
+)
+def test_cascade_validation_rejects_contradictory_records(tmp_path, mutator):
+    ds_path, lb_path = _synthetic_cascade_dataset_and_labels(tmp_path)
+    rows = load_jsonl(lb_path)
+    mutator(rows[0])  # row 00001 has label=0
+    bad_lb = _write_jsonl(tmp_path / "bad-cascade.jsonl", rows)
+
+    with pytest.raises(ValueError):
+        prepare_kaggle_bundle(ds_path, bad_lb, tmp_path / "out_bad_cascade")
+
+
+def test_3tier_validation_rejects_label_boolean_mismatch(tmp_path):
+    ds_path, lb_path = _synthetic_dataset_and_labels(tmp_path)
+    rows = load_jsonl(lb_path)
+    rows[0]["correct_local"] = False  # label=0 contradicts correct_local=False
+    bad_lb = _write_jsonl(tmp_path / "bad-3tier.jsonl", rows)
+
+    with pytest.raises(ValueError, match="3-tier label mismatch"):
+        prepare_kaggle_bundle(ds_path, bad_lb, tmp_path / "out_bad_3tier")

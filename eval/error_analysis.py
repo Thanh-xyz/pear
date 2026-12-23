@@ -66,8 +66,10 @@ def _is_missing_scalar(value: Any) -> bool:
     return bool(result) if isinstance(result, (bool, np.bool_)) else False
 
 
-def _source_bucket(value: Any) -> Any:
-    return MISSING_SOURCE if _is_missing_scalar(value) else value
+def _source_bucket(value: Any) -> tuple[bool, Any]:
+    """Use tagged identity, never a display sentinel alone, as the group key."""
+    missing = _is_missing_scalar(value)
+    return missing, MISSING_SOURCE if missing else value
 
 
 def _summaries(
@@ -80,8 +82,9 @@ def _summaries(
         groups[_source_bucket(row.get(source_col))].append(row)
     overall = summarize(rows)
     by_source = pd.DataFrame(
-        [{"source": source, **summarize(group)} for source, group in groups.items()],
-        columns=["source", *overall], dtype=object,
+        [{"source": source, "source_is_missing": missing, **summarize(group)}
+         for (missing, source), group in groups.items()],
+        columns=["source", "source_is_missing", *overall], dtype=object,
     )
     return {"overall": overall, "by_source": by_source}
 
@@ -159,11 +162,19 @@ def sample_error_cases(
     rows: Sequence[Mapping[str, Any]], *, n_under: int = 30, n_over: int = 20,
     seed: int = 42, pred_col: str = "predicted_tier", label_col: str = "label",
 ) -> dict[str, list[dict[str, Any]]]:
-    """Sample eligible rows without replacement and reset review status on copies."""
+    """Sample eligible rows without replacement and reset review status on copies.
+
+    ``seed`` must be a nonnegative Integral, excluding Python/NumPy booleans.
+    Validate it before reading rows and normalize it to a Python int for NumPy;
+    arbitrarily large nonnegative integers are supported (no uint32 cap).
+    """
     limits = {"under_route": n_under, "over_route": n_over}
     if any(isinstance(limit, bool) or not isinstance(limit, Integral) or limit < 0
            for limit in limits.values()):
         raise ValueError("Sample sizes must be nonnegative integers")
+    if isinstance(seed, (bool, np.bool_)) or not isinstance(seed, Integral) or seed < 0:
+        raise ValueError("seed must be a nonnegative integer")
+    seed = int(seed)
     pools = {route: [] for route in limits}
     for row in rows:
         route = classify_route_error(row.get(pred_col), row.get(label_col))
@@ -176,6 +187,81 @@ def sample_error_cases(
         indices = rng.choice(len(pool), size=min(limits[route], len(pool)), replace=False)
         samples[route] = [dict(pool[index], review_status="not_reviewed") for index in indices]
     return samples
+
+
+def sample_error_cases_by_source(
+    rows: Sequence[Mapping[str, Any]], *, n_under: int = 30, n_over: int = 20,
+    seed: int = 42, pred_col: str = "predicted_tier", label_col: str = "label",
+    source_col: str = "source",
+) -> dict[str, Any]:
+    """Opt-in balanced review preparation; never evidence of completed review.
+
+    Sources use first-appearance order. Uncapped equal quotas (remainder to
+    earlier sources) are reported as target. Actual allocation uses capped
+    round-robin, skipping exhausted sources and redistributing their quota.
+    Missing sources form one bucket, distinct from every literal source name.
+    Rows require unique nonempty string IDs and string-or-missing sources.
+    See examples/error_review_sampling_README.md for the sampling limitations.
+    """
+    limits = {"under_route": n_under, "over_route": n_over}
+    if any(isinstance(n, (bool, np.bool_)) or not isinstance(n, Integral) or n < 0
+           for n in limits.values()):
+        raise ValueError("Sample sizes must be nonnegative integers")
+    if isinstance(seed, (bool, np.bool_)) or not isinstance(seed, Integral) or seed < 0:
+        raise ValueError("seed must be a nonnegative integer")
+    if any(not isinstance(col, str) or not col for col in (pred_col, label_col, source_col)):
+        raise ValueError("Column names must be nonempty strings")
+
+    groups: dict[tuple[bool, str], dict[str, list[Mapping[str, Any]]]] = {}
+    seen: set[str] = set()
+    for row in rows:
+        identifier = row.get("id")
+        if not isinstance(identifier, str) or not identifier or identifier in seen:
+            raise ValueError("Rows require unique nonempty string IDs")
+        seen.add(identifier)
+        source = row.get(source_col)
+        missing = _is_missing_scalar(source)
+        if not missing and not isinstance(source, str):
+            raise ValueError("Sources must be strings or missing")
+        key = (missing, "" if missing else source)
+        pools = groups.setdefault(key, {route: [] for route in limits})
+        route = classify_route_error(row.get(pred_col), row.get(label_col))
+        if route in pools:
+            pools[route].append(row)
+
+    rng = np.random.default_rng(int(seed))
+    samples: dict[str, list[dict[str, Any]]] = {}
+    accounting, overall = [], []
+    for route, requested in limits.items():
+        available = [len(pools[route]) for pools in groups.values()]
+        allocated = [0] * len(groups)
+        remaining = min(int(requested), sum(available))
+        # Each pass gives one slot to each non-exhausted source. This covers
+        # every eligible source before giving any source a second slot.
+        while remaining:
+            for index, capacity in enumerate(available):
+                if allocated[index] < capacity:
+                    allocated[index] += 1
+                    remaining -= 1
+                    if not remaining:
+                        break
+        base, extra = divmod(int(requested), len(groups)) if groups else (0, 0)
+        samples[route] = []
+        for index, ((missing, source), pools) in enumerate(groups.items()):
+            pool = pools[route]
+            indices = rng.choice(len(pool), size=allocated[index], replace=False)
+            samples[route].extend(dict(pool[i], review_status="not_reviewed") for i in indices)
+            accounting.append({"route": route, "source": None if missing else source,
+                               "source_missing": missing, "target": base + (index < extra),
+                               "available": available[index], "selected": allocated[index]})
+        selected = len(samples[route])
+        overall.append({"route": route, "target": int(requested),
+                        "available": sum(available), "selected": selected,
+                        "shortfall": int(requested) - selected})
+    return {"samples": samples,
+            "by_source": pd.DataFrame(accounting, columns=[
+                "route", "source", "source_missing", "target", "available", "selected"]),
+            "overall": pd.DataFrame(overall)}
 
 
 def analyze_non_monotonicity(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
@@ -259,7 +345,12 @@ def plot_error_analysis_figures(
         unavailable = plot_by_source[["under_route_rate", "over_route_rate"]].isna().all(axis=1)
         for position in positions[unavailable]:
             axis.text(position, 0.02, "N/A", ha="center", transform=axis.get_xaxis_transform())
-        axis.set_xticks(positions, plot_by_source["source"].astype(str), rotation=20, ha="right")
+        source_labels = plot_by_source["source"].astype(str).tolist()
+        if "source_is_missing" in plot_by_source:
+            # Quote literal names so '<missing>' remains visually distinct too.
+            source_labels = [MISSING_SOURCE if missing else repr(source)
+                             for source, missing in zip(source_labels, plot_by_source["source_is_missing"])]
+        axis.set_xticks(positions, source_labels, rotation=20, ha="right")
         if len(positions):
             axis.set_xlim(-0.5, len(positions) - 0.5)
             axis.legend(loc="upper left", bbox_to_anchor=(1, 1))
