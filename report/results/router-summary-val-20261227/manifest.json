@@ -1,0 +1,43 @@
+{
+  "task_id": "AP12009",
+  "split": "val only; no test metrics used",
+  "inputs": {
+    "router_metrics": {
+      "path": "report/results/val-router-20261226/routers.csv",
+      "sha256": "4928cd6a73d5bd8590425130ddbf03b5024add58ba30f5fef6e34b6ae9098182"
+    },
+    "router_bounds": {
+      "path": "report/results/val-router-20261226/router_bounds.csv",
+      "sha256": "1bbc7c1ab3aed00389ed3c6f5dd74df68554d4a2d8f4e393f64ed4531dde937a"
+    },
+    "heldout_bounds_comparison": {
+      "path": "report/results/val-heldout-comparison-20261226/router_bounds_comparison.csv",
+      "sha256": "b637c3cae6e2cc372e6219d2e56183a5aa63280a31c8429b8be90a3c9bdc9d72"
+    },
+    "phobert_val_auc": {
+      "path": "report/results/phobert-val-20261227/auc_val.csv",
+      "sha256": "2236ba3c5f398d62f273fb99b06cf4aabf3cc379fa6d51a19f64ac90dbec83b5"
+    },
+    "phobert_latency": {
+      "path": "report/results/phobert-latency-kaggle-20261227/latency_kaggle_cpu.json",
+      "sha256": "f814c25eade6c3835dc1b6a6766d1854b7bad7f57f4852e523fd27f672cb4b6b"
+    },
+    "cascade_labels": {
+      "path": "data/processed/audits/2026-12-26/cascade-export/labels-cascade.jsonl",
+      "sha256": "ff4caeb4b9ee207c125825fa6f649193a32991714fc1623bd3614581ec04d75d"
+    },
+    "phobert_val_predictions": {
+      "path": "models/phobert_router/val_predictions_phobert.jsonl",
+      "sha256": "13f8688ca1a9d86b6b2c10fa58f397c28ee848c8d266f97f629389a2930c0c6a"
+    }
+  },
+  "outputs": {
+    "summary.csv": "d9c5e99d1656a9901a525a786b5a4f4d63acb273a47a05997c36267747c3df2e"
+  },
+  "rows": 10,
+  "notes": [
+    "Cost is null because no verified cost source is available.",
+    "R4 has AUC by tier and two separately measured Kaggle CPU latency variants; bounds/coverage absent.",
+    "R1/R2/R3 bounds are source values; APGR/CPT/optimal-threshold accuracy are not computed."
+  ]
+}

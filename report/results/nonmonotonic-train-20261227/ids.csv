@@ -1,0 +1,15 @@
+pair,id,source
+flash_correct_pro_wrong,math-algebra-1031,math_vi
+flash_correct_pro_wrong,vigsm8k-train-3457,vigsm8k
+flash_correct_pro_wrong,vigsm8k-train-5834,vigsm8k
+local_correct_flash_wrong,vigsm8k-test-800,vigsm8k
+local_correct_flash_wrong,vigsm8k-test-889,vigsm8k
+local_correct_flash_wrong,vigsm8k-train-2416,vigsm8k
+local_correct_flash_wrong,vigsm8k-train-3118,vigsm8k
+local_correct_flash_wrong,vigsm8k-train-5204,vigsm8k
+local_correct_flash_wrong,vimathqa-vimathqa_train_v1-2473,vimathqa
+local_correct_flash_wrong,vnhsge-MET_Math_IE_2023_49,vnhsge
+local_correct_pro_wrong,vigsm8k-test-889,vigsm8k
+local_correct_pro_wrong,vigsm8k-train-5204,vigsm8k
+local_correct_pro_wrong,vigsm8k-train-5834,vigsm8k
+local_correct_pro_wrong,vnhsge-MET_Math_IE_2023_49,vnhsge

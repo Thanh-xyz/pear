@@ -1,0 +1,89 @@
+{
+  "task_id": "AP9804",
+  "source_task": "AP9701",
+  "inputs_sha256": {
+    "data/processed/audits/2026-12-26/val-tier-ablation/manifest.json": "d90bc2a86f95b663b8c3defd9d68d96b77ad67c1497783f5ed30875dfc6c0f03",
+    "data/processed/audits/2026-12-26/val-tier-ablation/policies.csv": "8ac6bebbaff7522d7d942606b8165682030a841adb57d248321c49167c371375",
+    "data/processed/audits/2026-12-26/val-tier-ablation/paired.csv": "12e91395f5d1a99ed3415b5d24859900abacd39bde2cb181fb9b15001fc95409"
+  },
+  "outputs": {
+    "policies.csv": {
+      "source": "data/processed/audits/2026-12-26/val-tier-ablation/policies.csv",
+      "rows": 10,
+      "columns": [
+        "router",
+        "val_excluded_total",
+        "test_excluded_total",
+        "policy",
+        "assigned_n",
+        "pred_local",
+        "pred_flash",
+        "pred_pro",
+        "cloud_calls",
+        "cloud_calls_per_assigned",
+        "observed_correct",
+        "observed_n",
+        "skipped_n",
+        "lower_bound",
+        "upper_bound",
+        "cost_usd",
+        "cost_savings_rate",
+        "cost_reason"
+      ],
+      "sha256": "8ac6bebbaff7522d7d942606b8165682030a841adb57d248321c49167c371375"
+    },
+    "paired.csv": {
+      "source": "data/processed/audits/2026-12-26/val-tier-ablation/paired.csv",
+      "rows": 5,
+      "columns": [
+        "router",
+        "val_excluded_total",
+        "test_excluded_total",
+        "assigned_n",
+        "same_tier_n",
+        "same_tier_skipped_n",
+        "moved_flash_skipped_n",
+        "moved_flash_correct_n",
+        "cloud_calls_three",
+        "cloud_calls_two",
+        "cloud_calls_avoided",
+        "avoided_rate_of_two",
+        "delta_lower_count",
+        "delta_upper_count",
+        "delta_lower_bound",
+        "delta_upper_bound",
+        "cost_usd",
+        "cost_savings_rate",
+        "cost_reason"
+      ],
+      "sha256": "12e91395f5d1a99ed3415b5d24859900abacd39bde2cb181fb9b15001fc95409"
+    }
+  },
+  "null_literal": "null",
+  "val_n": 493,
+  "scope": "Assigned val only. Nominal cloud calls are not measured cost or savings.",
+  "mode": "offline_assigned_val_only",
+  "routers": [
+    "R1_rule",
+    "R1_tree",
+    "R2_tfidf_binary",
+    "R2_tfidf_multiclass",
+    "R3_embed"
+  ],
+  "seed": 42,
+  "diagnostic_threshold": 0.5,
+  "rule": "Frozen AP9603 choices: local -> Flash only. Not a separately optimized two-tier router. No fitting, threshold change or selection.",
+  "val_assigned": 475,
+  "val_excluded_total": 18,
+  "excluded_status": {
+    "unknown_review": 17,
+    "incomplete": 1
+  },
+  "test_evaluated": 0,
+  "test_excluded_context": "29 from brief only; no test labels or metrics",
+  "calls": "One nominal cloud call per Flash or Pro choice, not retries or measured traffic. avoided_rate_of_two = (two - three) / two, where two = 475 cloud calls.",
+  "accuracy": "Three minus two, divided by 475 including label 3. Unchanged tiers cancel even if skipped. Moved labels: 0 gives [0,1] (Flash skipped); 1 gives -1; 2 and 3 give 0. Identification bounds, not confidence intervals.",
+  "cost_usd": null,
+  "cost_savings_rate": null,
+  "cost_reason": "No verified per-call usage and pricing for both policies"
+}

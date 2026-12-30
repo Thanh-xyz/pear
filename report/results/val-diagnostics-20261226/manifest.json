@@ -1,0 +1,118 @@
+{
+  "task_id": "AP9972",
+  "split": "val",
+  "scope": "Assigned val only",
+  "val_assigned": 475,
+  "val_excluded": 18,
+  "val_solvable": 465,
+  "test_evaluated": 0,
+  "selection_or_lock": false,
+  "cost_usd": null,
+  "inputs_sha256": {
+    "data/processed/audits/2026-12-26/val-router-vs-baseline/manifest.json": "bc9d05d33c0e56cedfef159c6072a9a41bc3e5c5906f4fb4861e1445d5dae6b2",
+    "data/processed/audits/2026-12-26/val-router-vs-baseline/paired.csv": "7add59f5714b50fe4ed5e751dedac754dbc46748404eb2ea4ca3798cfe898126",
+    "data/processed/audits/2026-12-26/val-tier-agreement-bootstrap/manifest.json": "a6ff1bbe0dca7cc4e62e18e25c33d2e57f667a81c632adb027a020697e5f4ce6",
+    "data/processed/audits/2026-12-26/val-tier-agreement-bootstrap/pairs.csv": "4d57c7225d72897f7f4c4ca93ef573a5b69784ecb6ec59207f63afe749d3c161",
+    "data/processed/audits/2026-12-26/val-route-distance/manifest.json": "a1d59e95950cc3047bf1e086f1310114c13afa74e3e0f87048a2e1259788deae",
+    "data/processed/audits/2026-12-26/val-route-distance/distance.csv": "fa4eea28e1715853113c61ffa4aa17e30f7b62103144e00c83390077db1f1a53",
+    "data/processed/audits/2026-12-26/val-missing-slot-inventory/manifest.json": "5d791c2034417cf40a23f179ae12e1d4095e0f48fc163ca8d2c9fba566167ad4",
+    "data/processed/audits/2026-12-26/val-missing-slot-inventory/inventory.csv": "1859ed16214cd36e0398ab9473659a30850d538178a863ab0c79bb7bf95ca994"
+  },
+  "outputs": {
+    "paired.csv": {
+      "source_task": "AP9961",
+      "source": "data/processed/audits/2026-12-26/val-router-vs-baseline/paired.csv",
+      "sha256": "7add59f5714b50fe4ed5e751dedac754dbc46748404eb2ea4ca3798cfe898126",
+      "rows": 15,
+      "keys": [
+        "router",
+        "baseline"
+      ],
+      "columns": [
+        "router",
+        "baseline",
+        "assigned_n",
+        "same_tier_n",
+        "same_tier_skipped_n",
+        "delta_lower_count",
+        "delta_upper_count",
+        "delta_lower_bound",
+        "delta_upper_bound"
+      ],
+      "denominator": "assigned_n (475); router minus baseline identification bounds, not CIs."
+    },
+    "pairs.csv": {
+      "source_task": "AP9962",
+      "source": "data/processed/audits/2026-12-26/val-tier-agreement-bootstrap/pairs.csv",
+      "sha256": "4d57c7225d72897f7f4c4ca93ef573a5b69784ecb6ec59207f63afe749d3c161",
+      "rows": 10,
+      "keys": [
+        "router_a",
+        "router_b"
+      ],
+      "columns": [
+        "router_a",
+        "router_b",
+        "solvable_n",
+        "groups_n",
+        "exact_a",
+        "exact_b",
+        "agreement_a",
+        "agreement_b",
+        "delta_a_minus_b",
+        "ci95_low",
+        "ci95_high"
+      ],
+      "denominator": "solvable_n (465 IDs, 465 groups); paired minimum-tier agreement, not accuracy."
+    },
+    "distance.csv": {
+      "source_task": "AP9963",
+      "source": "data/processed/audits/2026-12-26/val-route-distance/distance.csv",
+      "sha256": "fa4eea28e1715853113c61ffa4aa17e30f7b62103144e00c83390077db1f1a53",
+      "rows": 25,
+      "keys": [
+        "router",
+        "source"
+      ],
+      "columns": [
+        "router",
+        "source",
+        "assigned_n",
+        "all_wrong_n",
+        "solvable_denominator",
+        "local_instead_of_pro_n",
+        "local_instead_of_pro_rate",
+        "under_one_n",
+        "under_one_rate",
+        "exact_n",
+        "exact_rate",
+        "over_one_n",
+        "over_one_rate",
+        "pro_instead_of_local_n",
+        "pro_instead_of_local_rate"
+      ],
+      "denominator": "solvable_denominator per source (TOTAL 465); ordinal tier distance only."
+    },
+    "inventory.csv": {
+      "source_task": "AP9964",
+      "source": "data/processed/audits/2026-12-26/val-missing-slot-inventory/inventory.csv",
+      "sha256": "1859ed16214cd36e0398ab9473659a30850d538178a863ab0c79bb7bf95ca994",
+      "rows": 55,
+      "keys": [
+        "policy",
+        "source"
+      ],
+      "columns": [
+        "policy",
+        "source",
+        "panel_ids",
+        "missing_ids",
+        "missing_slots",
+        "local",
+        "flash",
+        "pro"
+      ],
+      "denominator": "panel_ids per source (ALL 475); missing slots count distinct (ID, tier), not cost."
+    }
+  }
+}

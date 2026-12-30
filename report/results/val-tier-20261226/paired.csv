@@ -1,0 +1,6 @@
+router,val_excluded_total,test_excluded_total,assigned_n,same_tier_n,same_tier_skipped_n,moved_flash_skipped_n,moved_flash_correct_n,cloud_calls_three,cloud_calls_two,cloud_calls_avoided,avoided_rate_of_two,delta_lower_count,delta_upper_count,delta_lower_bound,delta_upper_bound,cost_usd,cost_savings_rate,cost_reason
+R1_rule,18,29,475,417,213,34,21,417,475,58,0.12210526315789473,-21,13,-0.04421052631578947,0.02736842105263158,null,null,No verified per-call usage and pricing for both policies
+R1_tree,18,29,475,180,60,162,117,180,475,295,0.6210526315789474,-117,45,-0.2463157894736842,0.09473684210526316,null,null,No verified per-call usage and pricing for both policies
+R2_tfidf_binary,18,29,475,224,83,136,101,224,475,251,0.5284210526315789,-101,35,-0.21263157894736842,0.07368421052631578,null,null,No verified per-call usage and pricing for both policies
+R2_tfidf_multiclass,18,29,475,219,84,135,105,219,475,256,0.5389473684210526,-105,30,-0.22105263157894736,0.06315789473684211,null,null,No verified per-call usage and pricing for both policies
+R3_embed,18,29,475,214,74,145,103,214,475,261,0.5494736842105263,-103,42,-0.2168421052631579,0.08842105263157894,null,null,No verified per-call usage and pricing for both policies

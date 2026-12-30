@@ -3,7 +3,7 @@
 
 Mỗi key bổ sung nằm trong một file riêng, ví dụ:
 
-    ~/.config/opencode/xingchiapiN.env   -> provider "workerN"  (N = 1..6)
+    ~/.config/opencode/xingchiapiN.env   -> provider "workerN"  (N = 1..12)
 
 XingchiAPI key 1 dùng file ``xingchiapi.env`` sẵn có; key N>1 dùng
 ``xingchiapiN.env``. Mỗi file một dòng API key, chmod 600.
@@ -122,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--key-dir", type=Path, default=KEY_DIR)
-    parser.add_argument("--max-keys", type=int, default=6, help="số key tối đa muốn khai báo")
+    parser.add_argument("--max-keys", type=int, default=12, help="số key tối đa muốn khai báo")
     parser.add_argument("--dry-run", action="store_true", help="chỉ in việc sẽ làm, không ghi file")
     parser.add_argument(
         "--assign-project",

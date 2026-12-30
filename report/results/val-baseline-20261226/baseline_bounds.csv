@@ -1,0 +1,4 @@
+baseline,tier,panel_n,observed_correct,observed_wrong,unobserved,observed_n,observed_accuracy,lower_bound,upper_bound,panel_accuracy,panel_accuracy_reason,apgr,cpt,cost_usd,max_savings,split,excluded_val
+B0,local,475,219,256,0,475,0.4610526315789474,0.4610526315789474,0.4610526315789474,0.4610526315789474,null,null,null,null,null,val,18
+B1,flash,475,234,22,219,256,0.9140625,0.4926315789473684,0.9536842105263158,null,unobserved_counterfactuals,null,null,null,null,val,18
+B2,pro,475,12,10,453,22,0.5454545454545454,0.02526315789473684,0.9789473684210527,null,unobserved_counterfactuals,null,null,null,null,val,18

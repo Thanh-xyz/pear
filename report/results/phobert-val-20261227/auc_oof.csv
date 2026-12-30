@@ -1,0 +1,4 @@
+split,tier,auc,n_valid,n_positive,n_negative,ci95_low,ci95_high,bootstrap_requested,bootstrap_valid,bootstrap_method
+oof_train,local,0.6684685513613815,724,387,337,0.6298860379556438,0.7092956182406738,2000,2000,iid_rows_percentile
+oof_train,flash,0.5804332386363635,724,704,20,0.42575880246166264,0.7224412094064949,2000,2000,iid_rows_percentile
+oof_train,pro,0.6003501400560225,724,714,10,0.44708510689682235,0.7221805905515487,2000,2000,iid_rows_percentile

@@ -1,6 +1,8 @@
 """Single-worker cascade adapters. Build one generator per locked chunk."""
 from __future__ import annotations
 
+import hashlib
+
 import time
 
 import requests
@@ -41,7 +43,12 @@ def _score(item, response):
     return result['pred'], result['correct']
 
 
-def make_grade(plan):
+def make_grade(plan, manual=None):
+    """`manual`: optional {slot_key: {value, response_text_sha256}} of hash-bound human grades.
+
+    It only fills in where the strict grader returns None, and only when the stored
+    response text still hashes to the reviewed text.
+    """
     items = _items(plan)
 
     def grade(response) -> bool | None:
@@ -50,7 +57,15 @@ def make_grade(plan):
         identifier = response.get('id')
         if not isinstance(identifier, str) or identifier not in items:
             return None
-        return _score(items[identifier], response)[1]
+        strict = _score(items[identifier], response)[1]
+        if strict is not None or not manual:
+            return strict
+        entry = manual.get(f"{identifier}/{response.get('tier')}")
+        text = response.get('text')
+        if (entry and type(entry.get('value')) is bool and isinstance(text, str)
+                and hashlib.sha256(text.encode()).hexdigest() == entry.get('response_text_sha256')):
+            return entry['value']
+        return None
 
     return grade
 

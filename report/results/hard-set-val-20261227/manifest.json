@@ -1,0 +1,24 @@
+{
+  "task_id": "AP12003",
+  "selection": "cascade label in {2,3} AND registry split == val; inner join by id",
+  "rows": 23,
+  "counts_by_label": {
+    "2": 13,
+    "3": 10
+  },
+  "counts_by_source": {
+    "math_vi": 2,
+    "vigsm8k": 15,
+    "vimathqa": 5,
+    "vnhsge": 1
+  },
+  "inputs": {
+    "data/processed/audits/2026-12-27/cascade-export-v5/labels-cascade.jsonl": {
+      "sha256": "3925fd656b4475a2879158caa88e2dcbb8435353053fa34e1e9332c1b5096edf"
+    },
+    "data/processed/versions/150506-226498-data-registry-v2/dataset.jsonl": {
+      "sha256": "4fc89fd8af686239079451c14ae3f2cf616a4b06ce4c315f465ee1ca5dfe7128"
+    }
+  },
+  "output": "hard_val_ids.csv"
+}

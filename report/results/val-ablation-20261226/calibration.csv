@@ -1,0 +1,4 @@
+method,ece,brier,auc,n,n_val,coverage,assigned_coverage,seed,bins,n_splits,split,source_path,input_sha256,export_status,export_reason
+raw,0.059294443667792636,0.23780866718855337,0.6346318493150684,475,493,0.9634888438133874,1.0,42,10,5,val,data/processed/audits/2026-12-26/val-local-calibration/summary.json,b66c527cc9bb06e4cbcde279a6c6a9c32184693e394963a236b5d8462d766dde,available,
+platt,0.0403183538516425,0.23564927094145122,0.6323309075342466,475,493,0.9634888438133874,1.0,42,10,5,val,data/processed/audits/2026-12-26/val-local-calibration/summary.json,b66c527cc9bb06e4cbcde279a6c6a9c32184693e394963a236b5d8462d766dde,available,
+isotonic,0.0696456100389549,0.23238221514239835,0.6255707762557077,475,493,0.9634888438133874,1.0,42,10,5,val,data/processed/audits/2026-12-26/val-local-calibration/summary.json,b66c527cc9bb06e4cbcde279a6c6a9c32184693e394963a236b5d8462d766dde,available,

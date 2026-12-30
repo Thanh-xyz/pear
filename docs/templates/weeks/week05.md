@@ -40,9 +40,9 @@ Thiết kế 4 cấu hình (cùng model Pro, hoặc thêm Flash để so sánh):
 
 ## Ngày 3 (T4 23/12): Chạy chính thức
 
-- [ ] `scripts/run_chains.py` trên **tập khó** (nhãn 2–3, từ val; test để dành cho tuần 6). Có resume.
+- [x] `scripts/run_chains.py` trên **tập khó** (nhãn 2–3, từ val; test để dành cho tuần 6). Có resume. _(30/12: chạy bằng `scripts/live_chain_val_panel.py` (có resume) trên 22 câu val nhãn 2–3, 88 bản ghi; `docs/2026-12-30/reports/chain-val-c0-c2.md`)_
 - [ ] Bảng: accuracy, cost/câu, latency p50/p95, số vòng verify trung bình, cho C0, C1, C2, C2-mix.
-- [ ] Đặc biệt xem **nhãn 3** (câu không model nào đúng khi gọi 1 lần): chain cứu được bao nhiêu câu?
+- [x] Đặc biệt xem **nhãn 3** (câu không model nào đúng khi gọi 1 lần): chain cứu được bao nhiêu câu? _(30/12: nhãn 3 chấm được C0 2/7, C2 4/8, C2-mix 2/7; xét tay do AI, mẫu nhỏ; cùng report)_
 
 ## Ngày 4 (T5 24/12): Đánh giá Tutor (định tính)
 

@@ -1,0 +1,4 @@
+variant,diagnostic_only,n_features,n_train,n_eval,seed,auc_local,delta_vs_embedding,delta_ci95_low,delta_ci95_high,bootstrap_seed,split,source_path,input_sha256,export_status,export_reason
+embedding_only,False,1024,724,475,42,0.5651041666666665,0.0,0.0,0.0,42,val,data/processed/audits/2026-12-26/val-feature-ablation/metrics.json,80e5ebde42180e5c4c637ce63b6a04546d332561f5564c39157e244196e0d27b,available,
+embedding_manual,False,1046,724,475,42,0.5684574771689498,0.0033533105022832688,-0.0040574018437378925,0.010748124926195651,42,val,data/processed/audits/2026-12-26/val-feature-ablation/metrics.json,80e5ebde42180e5c4c637ce63b6a04546d332561f5564c39157e244196e0d27b,available,
+embedding_manual_source,True,1050,724,475,42,0.5714183789954338,0.006314212328767277,-0.0013685478982317228,0.013940768372901332,42,val,data/processed/audits/2026-12-26/val-feature-ablation/metrics.json,80e5ebde42180e5c4c637ce63b6a04546d332561f5564c39157e244196e0d27b,available,

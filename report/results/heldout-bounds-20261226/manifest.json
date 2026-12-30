@@ -1,0 +1,47 @@
+{
+  "bounds": "Assigned test only; skipped outcomes unknown. Delta = A minus B.",
+  "cost_usd": null,
+  "lock_sha256": "6130ddcbe4cefb71a379b19f6546ba59837386d5cda1312acd0d881fe38cbdf3",
+  "output_sha256": {
+    "test_pairwise_bounds.csv": "560de6335fe0ed5555cd68094bbf86048e341fa51b34afdad2680e97f90b914e",
+    "test_router_bounds.csv": "9c385ab5ffb70a23606c502e6db7ea89d558c0761f6ae68e58b2d5eb858426ae"
+  },
+  "primary_router": "R1_tree",
+  "router_count": 5,
+  "routers": [
+    "R1_rule",
+    "R1_tree",
+    "R2_tfidf_binary",
+    "R2_tfidf_multiclass",
+    "R3_embed"
+  ],
+  "seed": 42,
+  "selection_on_test": false,
+  "sources": {
+    "TEST_ONCE_DONE.json": {
+      "path": "data/processed/audits/2026-12-26/heldout/test-once-out/TEST_ONCE_DONE.json",
+      "sha256": "ec62db49b26e1b3b218c59043437ce7762e6a50fda8f628c57477072cef6557b"
+    },
+    "TEST_ONCE_STARTED.json": {
+      "path": "data/processed/audits/2026-12-26/heldout/TEST_ONCE_STARTED.json",
+      "sha256": "b99f3cc4a64377d1a728854e63dc1b97fa94514764a94b3a4877b19d452e9b4c"
+    },
+    "test_manifest.json": {
+      "path": "data/processed/audits/2026-12-26/heldout/test-once-out/test_manifest.json",
+      "sha256": "db62b279b118cca7c73fd946669e3caaff1613c8705b0ad1c2562eb8ac44c426"
+    },
+    "test_pairwise_bounds.csv": {
+      "path": "data/processed/audits/2026-12-26/heldout/test-once-out/test_pairwise_bounds.csv",
+      "sha256": "560de6335fe0ed5555cd68094bbf86048e341fa51b34afdad2680e97f90b914e"
+    },
+    "test_router_bounds.csv": {
+      "path": "data/processed/audits/2026-12-26/heldout/test-once-out/test_router_bounds.csv",
+      "sha256": "9c385ab5ffb70a23606c502e6db7ea89d558c0761f6ae68e58b2d5eb858426ae"
+    }
+  },
+  "test_assigned": 465,
+  "test_excluded": 29,
+  "train_assigned": 724,
+  "train_only_fit": true,
+  "unordered_pair_count": 10
+}

@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 import math
+import os
 import re
 from typing import Any
 from urllib.parse import urlsplit
@@ -407,7 +408,8 @@ def build_demo(client: ProxyDemoClient | None = None, *, base_url: str = _BASE_U
         raise ImportError("Cần cài Gradio để mở giao diện. Chạy pip install gradio") from exc
 
     if client is None:
-        client = ProxyDemoClient(base_url)
+        # Chain tier Pro trên quota có giới hạn rpm có thể lâu hơn 120 s mặc định.
+        client = ProxyDemoClient(base_url, timeout_s=float(os.environ.get("DEMO_TIMEOUT_S", "120")))
     levels = {"easy": "Dễ", "medium": "Vừa", "hard": "Khó"}
     samples = {item["id"]: item["question"] for item in DEMO_QUESTIONS}
     choices = [

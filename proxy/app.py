@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import os
 import sys
 import time
 from collections.abc import AsyncIterator
@@ -170,6 +171,31 @@ def create_app(
     always_pro_cost_per_req: float | None = None,
 ) -> FastAPI:
     """Create a lazy in-memory request log unless a pipeline or store is supplied."""
+    # Router construction remains lazy: importing the ASGI module must not load
+    # torch/model assets. A directory opt-in preserves the historical fixed-pro
+    # policy when no router configuration is provided.
+    router_dir = os.environ.get("PROXY_ROUTER_DIR")
+    router_backend_configured = "PROXY_ROUTER_BACKEND" in os.environ
+    router_backend = os.environ.get("PROXY_ROUTER_BACKEND", "pytorch_int8")
+    raw_threshold = os.environ.get("PROXY_THRESHOLD")
+    if router_backend not in ("pytorch", "pytorch_int8", "onnx"):
+        raise ValueError(
+            "PROXY_ROUTER_BACKEND must be one of ('pytorch', 'pytorch_int8', 'onnx')"
+        )
+    if router_backend_configured and router_dir is None:
+        raise ValueError("PROXY_ROUTER_DIR is required when PROXY_ROUTER_BACKEND is set")
+    try:
+        threshold = 0.5 if raw_threshold is None else float(raw_threshold)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("PROXY_THRESHOLD must be a finite number in [0,1]") from exc
+    from src.routers.base import validate_threshold
+
+    try:
+        threshold = validate_threshold(threshold)
+    except ValueError as exc:
+        raise ValueError("PROXY_THRESHOLD must be a finite number in [0,1]") from exc
+    if router_dir is not None and not router_dir.strip():
+        raise ValueError("PROXY_ROUTER_DIR must be a nonempty path")
     pipeline_store = getattr(pipeline, "store", None)
     if pipeline is not None and store is not None and pipeline_store is not None and pipeline_store is not store:
         raise ValueError("Conflicting store: pipeline.store differs from explicit store")
@@ -209,7 +235,22 @@ def create_app(
                     from proxy.store import RequestStore
 
                     store = RequestStore(":memory:")
-                pipeline = ProxyPipeline(store=store)
+                options: dict[str, Any] = {"store": store}
+                if router_dir is not None:
+                    from src.routers.phobert import PhoBERTRouter
+
+                    options.update(
+                        router=PhoBERTRouter(
+                            model_dir=router_dir,
+                            backend=router_backend,
+                            word_segment=False,
+                            max_length=256,
+                        ),
+                        threshold=threshold,
+                    )
+                elif raw_threshold is not None:
+                    options["threshold"] = threshold
+                pipeline = ProxyPipeline(**options)
             return pipeline
 
     @app.get("/health")

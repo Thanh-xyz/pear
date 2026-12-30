@@ -1,0 +1,23 @@
+{
+  "task_id": "AP12008",
+  "seed": 20261227,
+  "bootstrap_replicates": 2000,
+  "input_files": {
+    "val": {
+      "path": "models/phobert_router/val_predictions_phobert.jsonl",
+      "sha256": "13f8688ca1a9d86b6b2c10fa58f397c28ee848c8d266f97f629389a2930c0c6a",
+      "rows": 480
+    },
+    "oof": {
+      "path": "models/phobert_router/oof_predictions_phobert.jsonl",
+      "sha256": "f22e83b2a8cc6f8300ac2c9af5b76d73bd0c2ad703590538199581675026011c",
+      "rows": 724
+    }
+  },
+  "outputs": [
+    "auc_val.csv",
+    "auc_oof.csv"
+  ],
+  "mask": "only rows with non-null correct_tier and p_tier",
+  "bootstrap": "iid row resampling; percentile 95% CI; undefined one-class replicates omitted"
+}

@@ -1,0 +1,11 @@
+router,val_excluded_total,test_excluded_total,policy,assigned_n,pred_local,pred_flash,pred_pro,cloud_calls,cloud_calls_per_assigned,observed_correct,observed_n,skipped_n,lower_bound,upper_bound,cost_usd,cost_savings_rate,cost_reason
+R1_rule,18,29,three_tier,475,58,378,39,417,0.8778947368421053,220,262,213,0.4631578947368421,0.911578947368421,null,null,No verified per-call usage and pricing for both policies
+R1_rule,18,29,local_to_flash,475,0,436,39,475,1.0,207,228,247,0.4357894736842105,0.9557894736842105,null,null,No verified per-call usage and pricing for both policies
+R1_tree,18,29,three_tier,475,295,177,3,180,0.37894736842105264,276,415,60,0.5810526315789474,0.7073684210526315,null,null,No verified per-call usage and pricing for both policies
+R1_tree,18,29,local_to_flash,475,0,472,3,475,1.0,231,253,222,0.4863157894736842,0.9536842105263158,null,null,No verified per-call usage and pricing for both policies
+R2_tfidf_binary,18,29,three_tier,475,251,224,0,224,0.47157894736842104,269,392,83,0.5663157894736842,0.7410526315789474,null,null,No verified per-call usage and pricing for both policies
+R2_tfidf_binary,18,29,local_to_flash,475,0,475,0,475,1.0,234,256,219,0.4926315789473684,0.9536842105263158,null,null,No verified per-call usage and pricing for both policies
+R2_tfidf_multiclass,18,29,three_tier,475,256,219,0,219,0.4610526315789474,264,391,84,0.5557894736842105,0.7326315789473684,null,null,No verified per-call usage and pricing for both policies
+R2_tfidf_multiclass,18,29,local_to_flash,475,0,475,0,475,1.0,234,256,219,0.4926315789473684,0.9536842105263158,null,null,No verified per-call usage and pricing for both policies
+R3_embed,18,29,three_tier,475,261,214,0,214,0.45052631578947366,276,401,74,0.5810526315789474,0.7368421052631579,null,null,No verified per-call usage and pricing for both policies
+R3_embed,18,29,local_to_flash,475,0,475,0,475,1.0,234,256,219,0.4926315789473684,0.9536842105263158,null,null,No verified per-call usage and pricing for both policies

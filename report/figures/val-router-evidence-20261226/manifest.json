@@ -1,0 +1,33 @@
+{
+  "scope": "Val only, R1–R3 fixed diagnostic threshold; not optimized, not R1–R7 or official KPIs.",
+  "sources_sha256": {
+    "report/results/val-router-20261226/manifest.json": "712f82d085bf54bc7bf8efc1c70564a1be731c867a2b67d5fa27f21c4789521f",
+    "report/results/val-router-20261226/error_rates.csv": "c6f3f0fc1ebb9f19072e97b8a2b971786a1f6ef07903f9d1e13b4b33679a6f50",
+    "report/results/val-router-20261226/router_bounds.csv": "1bbc7c1ab3aed00389ed3c6f5dd74df68554d4a2d8f4e393f64ed4531dde937a",
+    "report/results/val-baseline-20261226/manifest.json": "3d5792eb01576769f64fbe1dfb49e31270732124e4010d2c486e20582134cfd0",
+    "report/results/val-baseline-20261226/coverage_by_source.csv": "390a1d38df9206bc221166af88533a6a8ad7596350f11d4496a65dfd5e975d7e"
+  },
+  "router_order": [
+    "R1_rule",
+    "R1_tree",
+    "R2_tfidf_binary",
+    "R2_tfidf_multiclass",
+    "R3_embed"
+  ],
+  "val_excluded": 18,
+  "val_all_wrong": 10,
+  "figures": {
+    "tier_rates.png": {
+      "sha256": "a56c6217f2455d5825924c876cb0def3b2a2bad15bb1248fed9c3864b06267b4",
+      "caption_vi": "Trong 475 câu thuộc panel val, 10 câu nhãn 3 không có tầng đúng nên không tính vào tỷ lệ chọn tầng.\n18 ID val nằm ngoài panel. Chọn đúng tầng không đồng nghĩa với độ chính xác của câu trả lời.",
+      "source": "error_rates.csv",
+      "denominator": 465
+    },
+    "accuracy_bounds.png": {
+      "sha256": "a9f58435a264c73e9c78f6f94823722b5014e54d6debf37970a11b5ebc08a068",
+      "caption_vi": "Panel val gồm 475 câu (kể cả 10 câu nhãn 3), không gồm 18 ID ngoài panel. Đây không phải khoảng tin cậy.\nHai cận ứng với mọi câu chưa quan sát đều sai hoặc đều đúng. Không thể dùng tỷ lệ chọn đúng tầng thay thế.",
+      "source": "router_bounds.csv",
+      "denominator": 475
+    }
+  }
+}

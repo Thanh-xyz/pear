@@ -1,0 +1,8 @@
+pair,source,numerator,denominator,rate
+local_correct_flash_wrong,vigsm8k,5,724,0.006906077348066298
+local_correct_flash_wrong,vimathqa,1,724,0.0013812154696132596
+local_correct_flash_wrong,vnhsge,1,724,0.0013812154696132596
+local_correct_pro_wrong,vigsm8k,3,724,0.004143646408839779
+local_correct_pro_wrong,vnhsge,1,724,0.0013812154696132596
+flash_correct_pro_wrong,math_vi,1,724,0.0013812154696132596
+flash_correct_pro_wrong,vigsm8k,2,724,0.0027624309392265192

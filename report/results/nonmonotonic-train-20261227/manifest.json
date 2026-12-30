@@ -1,0 +1,15 @@
+{
+  "scope": "diagnostic train only",
+  "input": "data/processed/audits/2026-12-27/kaggle-bundle-v3/train_labels_diagnostic.jsonl",
+  "input_sha256": "e3b249c4cc21dd79d59dafe810023c903a04995276967b01d83dfcc4e5281515",
+  "input_rows": 724,
+  "valid_all_three_rows": 724,
+  "invalid_rows_excluded": 0,
+  "pair_count": 3,
+  "selected_pair_rows": 14,
+  "outputs": [
+    "pairs.csv",
+    "ids.csv",
+    "by_source.csv"
+  ]
+}
