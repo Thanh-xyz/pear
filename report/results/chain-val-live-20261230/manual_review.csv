@@ -1,0 +1,804 @@
+config,id,gold,candidate,response_tail,verdict,reviewer
+C0,vigsm8k-test-1187,5,5 giờ,Đáp án: 5 giờ,,
+C1,vigsm8k-test-1187,5,5 giờ,"Tốc độ ròng}= \frac13-\frac{2}{15}
+               =\frac{5}{15}-\frac{2}{15}
+               =\frac{3}{15}
+               =\frac15\text{ quả/phút}.
+\]
+
+**Bước 4: Đặt phương trình thời gian cần thiết để có 60 quả**
+
+Nếu \(t\) là thời gian (phút) cần thiết, ta có  
+
+\[
+\left(\frac15\right)t = 60 \quad\Longrightarrow\quad 
+t = 60 \times 5 = 300 \text{ phút}.
+\]
+
+**Bước 5: Đổi ra giờ**
+
+\[
+300\text{ phút}= \frac{300}{60}\text{ giờ}=5\text{ giờ}.
+\]
+
+\[
+\boxed{5\text{ giờ}}
+\]
+
+---
+
+**Đáp án:** 5 giờ.",,
+C2,vigsm8k-test-1187,5,5 giờ,"}
+= \frac{3}{15}
+= \frac15 \;\text{quả/phút}.
+\]
+
+Nghĩa là sau khi tính cả việc làm và việc tan, Jay thực sự **tăng** số lượng bóng tuyết được \(\frac15\) quả mỗi phút.
+
+---
+
+### 3. Tính thời gian cần để đạt 60 quả
+
+\[
+\text{Thời gian}= \frac{\text{Mục tiêu}}{\text{Tốc độ ròng}}
+= \frac{60}{\frac15}=60 \times 5 = 300\;\text{phút}.
+\]
+
+---
+
+### 4. Đổi ra giờ
+
+\[
+300\;\text{phút}= \frac{300}{60}=5\;\text{giờ}.
+\]
+
+---
+
+## Kết luận
+Jay cần **5 giờ** để có được 60 quả bóng tuyết.
+
+**Đáp án:** 5 giờ.",,
+C2-mix,vigsm8k-test-1187,5,5 giờ**,"
+\]
+
+---
+
+**Bước 2: Tính tốc độ tạo ròng (net)**  
+
+Tốc độ Jay tạo bóng tuyết:  
+
+\[
+20\ \text{quả/giờ}.
+\]
+
+Do có mất 8 quả/giờ, nên tốc độ tạo ròng:
+
+\[
+\text{Tốc độ ròng}=20-8=12\ \text{quả/giờ}.
+\]
+
+\[
+\boxed{12\ \text{quả/giờ}}.
+\]
+
+---
+
+**Bước 3: Tính thời gian cần để có 60 quả**
+
+Với tốc độ ròng \(12\ \text{quả/giờ}\), thời gian \(t\) (giờ) để đạt 60 quả được tính bởi
+
+\[
+t=\frac{60\ \text{quả}}{12\ \text{quả/giờ}}=5\ \text{giờ}.
+\]
+
+---
+
+\[
+\boxed{t=5\ \text{giờ}}.
+\]
+
+**Đáp án: 5 giờ**.",,
+C0,vigsm8k-test-510,525,525 calo mỗi ngày,Đáp án: 525 calo mỗi ngày,,
+C1,vigsm8k-test-510,525,} \; \approx 522\ \text{cal/ngày}},"
+\begin{aligned}
+\text{Thiếu hụt mỗi ngày}
+   &= \frac{105\,000\ \text{cal}}{201\ \text{ngày}}\\[4pt]
+   &= \frac{3500\times30}{201}\ \text{cal/ngày}\\[4pt]
+   &= \frac{35\,000}{67}\ \text{cal/ngày}\\[4pt]
+   &\approx 522.4\ \text{cal/ngày}.
+\end{aligned}
+\]
+
+**Kết luận:** Andy cần tạo ra một thâm hụt năng lượng ròng khoảng **522 cal mỗi ngày** (làm tròn tới số nguyên gần nhất là 522 cal/ngày) để giảm được 30 lb trước ngày sinh nhật.
+
+\[
+\boxed{\text{Đáp án: } \; \approx 522\ \text{cal/ngày}}
+\]",,
+C2,vigsm8k-test-510,525,525 calo/ngày," vì vậy:
+
+\[
+\text{Tổng thâm hụt}=30\times3500=105\,000\;\text{calo}
+\]
+
+---
+
+**Bước 3: Tính thâm hụt calo trung bình mỗi ngày**  
+
+\[
+\text{Thâm hụt hằng ngày}
+   =\frac{\text{Tổng thâm hụt}}{\text{Số ngày còn lại}}
+   =\frac{105\,000}{200}=525\;\text{calo/ngày}
+\]
+
+---
+
+**Kết luận**  
+
+Để giảm 30 pound trong 200 ngày, Andy cần tạo ra một **thiếu hụt ròng khoảng 525 calo mỗi ngày** (số calo đốt cháy nhiều hơn lượng calo tiêu thụ).
+
+\[
+\boxed{525\ \text{calo/ngày}}
+\]
+
+**Đáp án:** 525 calo/ngày.",,
+C2-mix,vigsm8k-test-510,525,}522\ \text{calo/ngày (xấp xỉ)}},"g **201 ngày**.
+
+---
+
+**Bước 3: Tính lượng calo thiếu trung bình mỗi ngày**
+
+\[
+\text{Calo thiếu/ngày}= \frac{\text{Tổng calo thiếu}}{\text{Số ngày}}
+= \frac{105\,000}{201}\ \text{cal/day}
+\approx 522.4\ \text{cal/day}.
+\]
+
+Ta làm tròn tới số nguyên gần nhất:
+
+\[
+\boxed{ \approx 522\ \text{calo mỗi ngày} }.
+\]
+
+---
+
+**Kết luận**
+
+Andy cần tạo ra một mức thiếu calo ròng khoảng **522 calo mỗi ngày** để có thể giảm 30 lb trước ngày 19 /7.
+
+\[
+\boxed{\text{Đáp án: }522\ \text{calo/ngày (xấp xỉ)}}
+\]",,
+C2-mix,vigsm8k-test-942,205,,"rbrace{35 \times (\text{số giờ làm})}_{\text{phí giờ làm}} \;+\; \underbrace{60}_{\text{phí vật tư}}
+\]
+
+Trong đó “số giờ làm” bằng \(2,25\) giờ.
+
+---
+
+### 2. Tính chi phí lao động (phí giờ làm)
+
+\[
+\text{Phí giờ làm} = 35 \times 2,25 = 78,75 \text{ đôla}
+\]
+
+---
+
+### 3. Tính tổng chi phí
+
+\[
+\begin{aligned}
+\text{Tổng chi phí} &= 40 \;+\; 78,75 \;+\; 60 \\
+&= 178,75 \text{ đôla}
+\end{aligned}
+\]
+
+---
+
+**Kết luận:** Patty sẽ tính cho khách **\$178,75**.
+
+\[
+\boxed{178,75}
+\]
+
+**Đáp án:** 178,75.",,
+C0,vigsm8k-train-1111,42,$282.00,Đáp án: $282.00,,
+C1,vigsm8k-train-1111,42,79.5 USD,"\]
+
+- **Thịt gà (ngực gà)**  
+  Cô ấy mua một pound và nửa ( \(1\frac12\) pound ) ngực gà, tức là  
+
+\[
+1\frac12\;\text{pound}= \frac{3}{2}\;\text{pound}.
+\]
+
+  Giá của ngực gà là \$8.00 cho mỗi pound, nên chi phí cho gà là  
+
+\[
+\text{Chi phí gà}= \frac{3}{2}\times 8
+                = 12\;\text{USD}.
+\]
+
+**Bước 2: Tính tổng chi phí**
+
+\[
+\text{Tổng chi phí}= \text{Chi phí bò} + \text{Chi phí gà}
+                   = 67.5 + 12
+                   = 79.5\;\text{USD}.
+\]
+
+---
+
+**Đáp án:** 79.5 USD.",,
+C2,vigsm8k-train-1111,42,282 \$,"g, mỗi miếng \(4\frac12 = \frac{9}{2}\) pound, nên  
+
+\[
+\text{Tổng khối lượng bò}=4 \times \frac{9}{2}= \frac{36}{2}=18\ \text{pound}.
+\]
+
+### 3. Tính chi phí bò  
+
+\[
+\text{Chi phí bò}=18\ \text{pound}\times 15\ \frac{\$}{\text{pound}}=270\ \$
+\]
+
+### 4. Tính chi phí gà  
+
+\[
+\text{Chi phí gà}= \frac{3}{2}\ \text{pound}\times 8\ \frac{\$}{\text{pound}} = \frac{3}{2}\times 8 = 12\ \$
+\]
+
+### 5. Cộng các chi phí lại  
+
+\[
+\text{Tổng chi phí}=270\ \$ + 12\ \$ = 282\ \$
+\]
+
+---
+
+**Đáp án:** 282 \$",,
+C2-mix,vigsm8k-train-1111,42,79.50 USD,"bò**  
+\[
+\text{Chi phí bò}=4.5\text{ lb}\times 15.00\frac{\text{USD}}{\text{lb}}
+                 =67.50\text{ USD}
+\]
+
+2. **Chi phí thịt gà**  
+\[
+\text{Chi phí gà}=1.5\text{ lb}\times 8.00\frac{\text{USD}}{\text{lb}}
+                 =12.00\text{ USD}
+\]
+
+**Bước 3: Cộng hai chi phí lại**  
+
+\[
+\text{Tổng chi phí}=67.50\text{ USD}+12.00\text{ USD}
+                  =79.50\text{ USD}
+\]
+
+---
+
+**Kết luận:** Barbara phải trả tổng cộng **79.50 USD** cho các món thịt ở cửa hàng.
+
+Đáp án: 79.50 USD.",,
+C0,vigsm8k-train-4186,12,$1.5,Đáp án: $1.5,,
+C1,vigsm8k-train-4186,12,$1.5\ \text{đô la}$,"a}.
+\]
+
+**Bước 3: Tính tổng số tiền mà John mất**  
+
+John đã chi $40$ đô la để mua các hộp, nhưng chỉ nhận được vật phẩm trị giá $28$ đô la. Vì vậy tổng số tiền mất là  
+
+\[
+\text{tổng mất} = 40 - 28 = 12\ \text{đô la}.
+\]
+
+**Bước 4: Tính mức mất trung bình trên mỗi hộp**  
+
+\[
+\text{mất trung bình mỗi hộp}= \frac{12}{8}=1.5\ \text{đô la}.
+\]
+
+Vậy trung bình John mất **$1.5$ đô la cho mỗi hộp** (tức là mất $1.5$ đô la so với giá trị trung bình của các vật phẩm).
+
+**Đáp án:** $1.5\ \text{đô la}$.",,
+C2,vigsm8k-train-4186,12,,,,
+C0,vigsm8k-train-4555,4,2 tuần và 6 ngày,Đáp án: 2 tuần và 6 ngày,,
+C1,vigsm8k-train-4555,4,2 tuần,"}.
+\]
+
+**Bước 4: Kiểm tra phần dư (nếu muốn biết thời gian còn lại)**  
+
+\[
+\text{phần dư} = N - 2 \times C_{\text{tuần}} = 40 - 2 \times 14 = 12 \text{ quả}.
+\]
+
+12 quả còn lại sẽ đủ cho  
+
+\[
+\frac{12}{c}= \frac{12}{2}=6 \text{ ngày} \; (\approx 0,86 \text{ tuần}).
+\]
+
+Nhưng câu hỏi yêu cầu “đủ bao nhiêu tuần”, nên chỉ cần số tuần nguyên.
+
+**Kết luận**
+
+Maddy có thể ăn trứng chocolate trong **2 tuần** đầy đủ (và còn dư 12 quả, đủ cho thêm 6 ngày).
+
+\[
+\boxed{2\ \text{tuần}}
+\]
+
+Đáp án: 2 tuần.",,
+C2,vigsm8k-train-4555,4,2 tuần. (còn dư 6 ngày),"g tuần
+
+Mỗi tuần có 7 ngày, nên số tuần nguyên có thể tính bằng  
+
+\[
+\text{số tuần}= \left\lfloor \frac{\text{số ngày}}{7} \right\rfloor .
+\]
+
+\[
+\text{số tuần}= \left\lfloor \frac{20}{7} \right\rfloor = 2\text{ tuần}.
+\]
+
+---
+
+### 3. Ngày còn lại (nếu cần)
+
+Số ngày dư sau khi chia thành tuần là  
+
+\[
+\text{số ngày còn lại}= 20 \bmod 7 = 6\text{ ngày}.
+\]
+
+---
+
+### 4. Kết luận
+
+Vì Maddy ăn 2 quả mỗi ngày, 40 quả sẽ đủ cho **2 tuần** và còn dư **6 ngày** nữa.
+
+**Đáp án:** 2 tuần. (còn dư 6 ngày)",,
+C2-mix,vigsm8k-train-4555,4,\(\displaystyle \frac{20}{7}\text{ tuần}\approx 2.86\text{ tuần}\) (hay \(2\) tuần + \(6\) ngày),"g đương \(14\) ngày) còn lại **\(6\) ngày** nữa, vì  
+
+\[
+20\ \text{ngày}= 2\times7\ \text{ngày}+6\ \text{ngày}.
+\]
+
+Nếu muốn biểu diễn dưới dạng thập phân:
+
+\[
+\frac{20}{7}\approx 2.857\ \text{tuần}\;\;(khoảng\;2\ \text{tuần và}\;6\ \text{ngày}).
+\]
+
+---
+
+## Kết luận
+Maddy có thể ăn trứng chocolate trong **\(2\) tuần và \(6\) ngày** (tương đương \(\dfrac{20}{7}\) tuần ≈ \(2.86\) tuần).
+
+**Đáp án:** \(\displaystyle \frac{20}{7}\text{ tuần}\approx 2.86\text{ tuần}\) (hay \(2\) tuần + \(6\) ngày).",,
+C2,vigsm8k-train-5563,4,,"điều kiện “cùng số lượng lệnh vi phạm cho vứt rác và chó”.
+
+Vì đề bài ngầm định rằng **cả ba nhóm vi phạm đều xuất hiện**, ta loại bỏ các trường hợp có \(x=0\) hoặc \(y=0\).
+
+Do đó, các nghiệm còn lại là:
+
+\[
+(x,y) = (9,2),\;(6,4),\;(3,6).
+\]
+
+---
+
+### 5. Kết luận  
+
+Số lệnh vi phạm **vứt rác** (\(x\)) có thể nhận ba giá trị khả dĩ:
+
+\[
+x = 9,\;6,\;\text{hoặc}\;3.
+\]
+
+Nếu không có thông tin bổ sung nào khác, bài toán không cho một đáp án duy nhất.  
+
+**Đáp án:** 9, 6 hoặc 3 lệnh vi phạm vứt rác.",,
+C2-mix,vigsm8k-train-5563,4,," phạm còn lại (tức là gấp đôi \(x+x = 2x\)):
+
+\[
+y = 2\,(2x)=4x.
+\]
+
+Thay \(y=4x\) vào tổng 24:
+
+\[
+x + x + 4x = 24.
+\]
+
+---
+
+## 3. Giải phương trình  
+
+\[
+\begin{aligned}
+6x &= 24\\[4pt]
+x &= \frac{24}{6}=4.
+\end{aligned}
+\]
+
+Vậy số lệnh vi phạm **vứt rác** là **4**.
+
+---
+
+## 4. Kiểm tra  
+
+- Lệnh vi phạm về vứt rác: \(x=4\)  
+- Lệnh vi phạm về chó không ràng buộc: \(x=4\)  
+- Lệnh vi phạm về đỗ xe: \(y=4x=16\)
+
+Tổng cộng: \(4+4+16 = 24\) lệnh → **đúng** với dữ kiện đề bài.
+
+---
+
+**Đáp án:** 4.",,
+C0,vigsm8k-train-6025,14,"Bạn của Kendra nhận 10 cây bút, bạn của Tony nhận 4 cây bút","Đáp án: Bạn của Kendra nhận 10 cây bút, bạn của Tony nhận 4 cây bút.",,
+C1,vigsm8k-train-6025,14,"Bạn của Kendra nhận \(10\) cây bút, bạn của Tony nhận \(4\) cây bút","i 2 cây bút.  
+
+\[
+\begin{aligned}
+\text{Bút Kendra giữ lại}&=2\\
+\text{Bút Tony giữ lại}&=2
+\end{aligned}
+\]
+
+**Bước 4: Tính số bút còn lại để tặng cho bạn bè**  
+
+\[
+\begin{aligned}
+\text{Bút Kendra tặng}&=12-2 = 10\ \text{cây}\\[4pt]
+\text{Bút Tony tặng}&=6-2 = 4\ \text{cây}
+\end{aligned}
+\]
+
+**Bước 5: Kết luận**  
+
+Bạn của Kendra sẽ nhận được \(10\) cây bút, còn bạn của Tony sẽ nhận được \(4\) cây bút.  
+
+---  
+
+**Đáp án:** Bạn của Kendra nhận \(10\) cây bút, bạn của Tony nhận \(4\) cây bút.",,
+C2-mix,vigsm8k-train-6025,14,"Nếu Kendra có \(n\) người bạn và Tony có \(m\) người bạn, mỗi người bạn của Kendra nhận \(\frac{10}{n}\) cây bút, còn mỗi người bạn của Tony nhận \(\frac{4}{m}\) cây bút. (Ví dụ: \(n=m=2\) → 5 cây và 2 cây cho mỗi bạn)","ủa Kendra: \(10\) cây.  
+- Tổng bút còn lại của Tony: \(4\) cây.  
+- Số bút mỗi người bạn nhận phụ thuộc vào số người bạn của mỗi người:  
+
+\[
+\boxed{\text{Bạn của Kendra nhận } \dfrac{10}{n}\ \text{cây},\qquad 
+\text{Bạn của Tony nhận } \dfrac{4}{m}\ \text{cây}.}
+\]
+
+**Đáp án:** Nếu Kendra có \(n\) người bạn và Tony có \(m\) người bạn, mỗi người bạn của Kendra nhận \(\frac{10}{n}\) cây bút, còn mỗi người bạn của Tony nhận \(\frac{4}{m}\) cây bút. (Ví dụ: \(n=m=2\) → 5 cây và 2 cây cho mỗi bạn).",,
+C0,vigsm8k-train-6121,90,$90,Đáp án: $90,,
+C1,vigsm8k-train-6121,90,$90$ USD," < \quad \text{Giá United} = 770 \text{ USD}
+\]
+
+Vậy chuyến bay rẻ nhất là **Delta Airlines** với giá $680$ USD.
+
+---
+
+**Bước 3: Tính số tiền tiết kiệm so với lựa chọn còn lại**
+
+\[
+\text{Tiết kiệm} = \text{Giá United} - \text{Giá Delta}
+                = 770 - 680
+                = 90 \text{ USD}
+\]
+
+---
+
+**Kết luận:** Khi chọn chuyến bay rẻ nhất (Delta Airlines), Carrie sẽ tiết kiệm được **90 USD** so với việc chọn chuyến bay United Airlines.
+
+\[
+\boxed{90\text{ USD}}
+\]
+
+**Đáp án:** $90$ USD.",,
+C2,vigsm8k-train-6121,90,90 USD,"USD}
+\]
+
+---
+
+### 4. So sánh hai giá sau giảm  
+
+\[
+\text{Giá}_{\Delta}=680\ \text{USD} \quad < \quad \text{Giá}_{\text{U}}=770\ \text{USD}
+\]
+
+Vì vậy **chuyến bay rẻ nhất** là chuyến của Delta Airlines với giá 680 USD.
+
+---
+
+### 5. Tính số tiền tiết kiệm khi chọn chuyến rẻ hơn  
+
+\[
+\text{Tiết kiệm}= \text{Giá}_{\text{U}}-\text{Giá}_{\Delta}=770-680=90\ \text{USD}
+\]
+
+---
+
+**Kết luận**  
+Carrie sẽ tiết kiệm được **90 USD** nếu cô ấy chọn chuyến bay rẻ nhất (Delta Airlines).
+
+**Đáp án:** 90 USD.",,
+C2-mix,vigsm8k-train-7135,288,,,,
+C0,vimathqa-vimathqa_train_v1-1137,A,Sai,Đáp án: Sai,,
+C0,vimathqa-vimathqa_train_v1-2115,B,a = 0;9,Đáp án: a = 0;9,,
+C1,vimathqa-vimathqa_train_v1-2115,B,C. a = 0;9,"(a\equiv 0 \pmod 9\) trong tập này chỉ có:
+
+\[
+a = 0 \quad \text{hoặc} \quad a = 9.
+\]
+
+**Bước 5: Kiểm tra lại**  
+
+- Khi \(a=0\): số thành \(048 = 48\); tổng chữ số \(0+4+8+6 = 18\) chia hết cho 9 → đúng.  
+- Khi \(a=9\): số thành \(9486\); tổng chữ số \(9+4+8+6 = 27\) chia hết cho 9 → đúng.
+
+Vậy cả hai giá trị đều thỏa mãn yêu cầu.
+
+**Kết luận**  
+
+Các đáp án đúng là \(a = 0\) và \(a = 9\). Trong các lựa chọn đã cho, đáp án tương ứng là:
+
+\[
+\textbf{C. } a = 0;9
+\]
+
+---
+
+**Đáp án: C. a = 0;9**",,
+C2,vimathqa-vimathqa_train_v1-2115,B,," số thỏa mãn \(a\equiv 0\pmod 9\) là  
+
+\[
+a = 0 \quad \text{hoặc} \quad a = 9 .
+\]
+
+---
+
+### 5. Kiểm tra lại  
+
+- Nếu \(a=0\): số thành \(0486 = 486\).  
+  Tổng chữ số \(=0+4+8+6=18\), chia hết cho \(9\) → đúng.  
+
+- Nếu \(a=9\): số thành \(9486\).  
+  Tổng chữ số \(=9+4+8+6=27\), chia hết cho \(9\) → đúng.  
+
+Vậy cả hai giá trị đều thỏa mãn yêu cầu.
+
+---
+
+## Kết luận  
+
+Các chữ số \(a\) thỏa mãn là \(a = 0\) hoặc \(a = 9\).  
+
+**Đáp án:** C. \(a = 0;9\)   (hoặc viết dưới dạng tập \(\{0,9\}\)).",,
+C2-mix,vimathqa-vimathqa_train_v1-2115,B,,"hoặc} \quad a = 9.
+\]
+
+---
+
+### 4. Kiểm tra lại  
+
+- Với \(a = 0\): số thành \(\;0486 = 486\).  
+  Tổng chữ số \(=0+4+8+6 = 18\), chia hết cho 9 → đúng.  
+
+- Với \(a = 9\): số thành \(\;9486\).  
+  Tổng chữ số \(=9+4+8+6 = 27\), chia hết cho 9 → đúng.
+
+Vậy cả hai giá trị đều thỏa mãn.
+
+---
+
+### 5. Kết luận  
+
+Các chữ số \(a\) thỏa mãn yêu cầu là \(a = 0\) hoặc \(a = 9\).  
+Trong các đáp án đã cho, đáp án **C** (a = 0;9) là đúng.
+
+\[
+\boxed{a = 0 \text{ hoặc } a = 9}
+\]
+
+**Đáp án:** a = 0 hoặc 9.",,
+C0,vimathqa-vimathqa_train_v1-3246,A,ĐÚNG,Đáp án: ĐÚNG,,
+C0,vimathqa-vimathqa_train_v1-3398,C,"678,9","Đáp án: 678,9",,
+C1,vimathqa-vimathqa_train_v1-3398,C,"678,9","mẫu số cùng với \(10\) (vì \(0,1\) có 1 chữ số thập phân):
+
+\[
+\frac{67,89}{0,1}\times\frac{10}{10}
+   =\frac{67,89\times 10}{0,1\times 10}
+   =\frac{678,9}{1}
+\]
+
+**Bước 3: Thực hiện phép nhân ở tử số**  
+
+\[
+67,89 \times 10 = 678,9
+\]
+
+**Bước 4: Vì mẫu số bây giờ là \(1\), kết quả của phân số chính là tử số**  
+
+\[
+\frac{678,9}{1}=678,9
+\]
+
+**Kết luận:**  
+Thương của \(67,89\) và \(0,1\) là \(678,9\), tương ứng với đáp án **C** trong các lựa chọn đã cho.
+
+\[
+\boxed{678,9}
+\]
+
+**Đáp án: 678,9**",,
+C2,vimathqa-vimathqa_train_v1-3398,C,"678,9","ắc chia cho 0,1**  
+Khi chia cho \(0,1\) (tức là \(1/10\)), ta có  
+
+\[
+a \div 0,1 = a \times \frac{1}{0,1}=a \times 10,
+\]
+
+vì  
+
+\[
+\frac{1}{0,1}= \frac{1}{\frac{1}{10}} = 10.
+\]
+
+**Bước 3: Thực hiện phép nhân**  
+
+\[
+67,89 \times 10 = 678,9.
+\]
+
+**Bước 4: Kiểm tra kết quả**  
+Ta có  
+
+\[
+\frac{67,89}{0,1}=678,9,
+\]
+
+đúng với quy tắc chuyển dấu thập phân sang phải một chữ số khi nhân với 10.
+
+**Kết luận**  
+Kết quả của phép chia là \(678,9\), tương ứng với đáp án **C**.
+
+---
+
+**Đáp án: 678,9**",,
+C2-mix,vimathqa-vimathqa_train_v1-3398,C,"678,9","chia cho phân số  
+
+\[
+\frac{a}{\frac{c}{d}} = a \times \frac{d}{c}.
+\]
+
+Với \(a=67,89,\;c=1,\;d=10\) ta có  
+
+\[
+\frac{67,89}{\frac{1}{10}} = 67,89 \times 10.
+\]
+
+---
+
+### 4. Tính tích  
+
+\[
+67,89 \times 10 = 678,9.
+\]
+
+---
+
+### 5. Kiểm tra với các đáp án
+
+- A. \(6,789\) – không khớp.  
+- B. \(67,89\) – không khớp.  
+- **C. \(678,9\)** – trùng khớp.  
+- D. \(0,6789\) – không khớp.
+
+Vậy đáp án đúng là **C. \(678,9\)**.
+
+---
+
+\[
+\boxed{\displaystyle \frac{67,89}{0,1}=678,9}
+\]
+
+**Đáp án:** 678,9.",,
+C0,vimathqa-vimathqa_train_v1-6460,A,"5,246","Đáp án: 5,246",,
+C1,vimathqa-vimathqa_train_v1-6460,A,"5,246**","là **6**.
+- **Chữ số thứ tư** (phần mười nghìn) là **3**.
+
+Vì \(3 < 5\), nên **không tăng** chữ số thứ ba.
+
+Do đó, phần thập phân được giữ nguyên tới ba chữ số:
+
+\[
+\tilde a = 5,246.
+\]
+
+---
+
+### 4. Kiểm tra độ chính xác
+
+\[
+|a-\tilde a| = |5,2463 - 5,246| = 0,0003 \le 0,001.
+\]
+
+Vậy \(\tilde a = 5,246\) thỏa mãn yêu cầu độ chính xác.
+
+---
+
+### 5. Lựa chọn đáp án
+
+Trong các đáp án đã cho:
+
+- A. \(5,25\)
+- B. \(5,24\)
+- **C. \(5,246\)**
+- D. \(5,2\)
+
+Đáp án đúng là **C**.
+
+---
+
+**Đáp án: 5,246**.",,
+C2,vimathqa-vimathqa_train_v1-6460,A,"} 5,246"," giữ **ba chữ số** sau dấu phẩy: \(5, \underline{2}\underline{4}\underline{6}\).
+
+### Bước 2: Kiểm tra chữ số thứ tư
+
+Chữ số thứ tư sau dấu phẩy là **3** (số trong \(5,246\mathbf{3}\)).
+
+- So sánh \(3\) với 5: \(3 < 5\).
+
+### Bước 3: Áp dụng quy tắc làm tròn
+
+Vì chữ số thứ tư **nhỏ hơn 5**, nên ba chữ số thập phân đã giữ lại không thay đổi.
+
+\[
+\boxed{5,246}
+\]
+
+Do đó, số gần đúng của \(a\) với độ chính xác \(d = 0,001\) là \(5,246\).
+
+**Lựa chọn đúng:** C. \(5,246\)
+
+\[
+\text{Đáp án: } 5,246
+\]",,
+C2-mix,vimathqa-vimathqa_train_v1-6460,A,C}},"|--------------------------|
+| A | \(5,25\) | \(|5,2463-5,25| = 0,0037\) | \(0,0037 > 0,001\) → **không thỏa** |
+| B | \(5,24\) | \(|5,2463-5,24| = 0,0063\) | \(0,0063 > 0,001\) → **không thỏa** |
+| C | \(5,246\) | \(|5,2463-5,246| = 0,0003\) | \(0,0003 \le 0,001\) → **thỏa** |
+| D | \(5,2\)   | \(|5,2463-5,2| = 0,0463\) | \(0,0463 > 0,001\) → **không thỏa** |
+
+---
+
+### Kết luận
+Chỉ đáp án **C. \(5,246\)** có sai số không vượt quá độ chính xác yêu cầu \(d=0,001\).
+
+\[
+\boxed{\text{Đáp án: C}}
+\]",,
+C2,vnhsge-MET_Math_IE_2023_32,D,D}}," chỉ tại \(x=2\); tại điểm này \(f'(2)=0\) nhưng không ảnh hưởng tới dấu trên các miền mở.
+
+---
+
+### 4. Kết luận về tính tăng (đông biến)
+
+- Trên \((-\infty,1)\): \(f'(x)>0\) ⇒ \(f\) **tăng**.
+- Trên \((1,2)\) và \((2,+\infty)\): \(f'(x)<0\) ⇒ \(f\) **giảm**.
+
+Do vậy, hàm số \(f\) **đông biến** đúng trên khoảng \((-\infty , 1)\) và không trên các khoảng còn lại.
+
+---
+
+### 5. Lựa chọn đáp án
+
+Trong các lựa chọn đã cho, chỉ **đáp án D** (\((- \infty ; 1)\)) phù hợp.
+
+\[
+\boxed{\text{Đáp án: D}}
+\]",,
+C2-mix,vnhsge-MET_Math_IE_2023_32,D,,,,

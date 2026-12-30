@@ -1,0 +1,4 @@
+pair,left_tier,right_tier,numerator,denominator,rate
+local_correct_flash_wrong,local,flash,7,724,0.009668508287292817
+local_correct_pro_wrong,local,pro,4,724,0.0055248618784530384
+flash_correct_pro_wrong,flash,pro,3,724,0.004143646408839779

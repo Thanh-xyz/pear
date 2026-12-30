@@ -866,3 +866,41 @@ def test_acc_at_30pct_b2_cost_exact_value_and_latency_clock_monkeypatch(tmp_path
     assert df.loc["R1_rule", "acc_at_30pct_b2_cost"] == pytest.approx(1.0)
     assert df.loc["R7_cost_aware", "router_latency_ms_p50"] == pytest.approx(2.5)
     assert df.loc["R7_cost_aware", "acc_at_30pct_b2_cost"] >= 0.875
+
+
+def test_labeled_subset_is_opt_in_and_reports_exclusions(tmp_path):
+    ds_path, lbl_path = _make_synthetic_bundle(tmp_path, val_unknown_count=2, test_unknown_count=1)
+    # default stays strictly fail-closed
+    rc, rep = run_heldout_eval(mode="check", labels_path=lbl_path, dataset_path=ds_path)
+    assert rc == 2 and rep["coverage"]["allow_labeled_subset"] is False
+    # explicit subset mode: unknown rows excluded and listed, never guessed
+    rc, rep = run_heldout_eval(
+        mode="check", labels_path=lbl_path, dataset_path=ds_path, allow_labeled_subset=True
+    )
+    assert rc == 0 and rep["status"] == "READY"
+    cov = rep["coverage"]["splits"]
+    assert len(cov["val"]["excluded_unknown_ids"]) == 2
+    assert len(cov["test"]["excluded_unknown_ids"]) == 1
+    assert cov["val"]["complete"] is False and cov["val"]["labeled_subset_usable"] is True
+
+
+def test_labeled_subset_lock_is_bound_to_labels_and_flag(tmp_path):
+    ds_path, lbl_path = _make_synthetic_bundle(tmp_path, val_unknown_count=1, test_unknown_count=1)
+    out = tmp_path / "results"
+    rc, rep = run_heldout_eval(
+        mode="val", labels_path=lbl_path, dataset_path=ds_path, output_dir=out,
+        n_bootstrap=20, measure_latency=False, allow_labeled_subset=True,
+    )
+    assert rc == 0
+    lock = rep["val_lock"]
+    assert lock["allow_labeled_subset"] is True
+    assert lock["excluded_unknown_counts"] == {"val": 1, "test": 1}
+    # a test run that does not repeat the explicit flag must be refused
+    rc2, rep2 = run_heldout_eval(
+        mode="test", labels_path=lbl_path, dataset_path=ds_path, output_dir=out,
+        val_lock_file=Path(rep["val_lock_file"]), confirm_test_once=True,
+        n_bootstrap=20, measure_latency=False,
+    )
+    assert rc2 == 2
+    assert rep2["status"] == "BLOCKED_TEST_LABELS_INCOMPLETE"
+    assert not (out / "test_summary.csv").exists()

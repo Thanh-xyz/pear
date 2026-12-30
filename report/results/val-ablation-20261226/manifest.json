@@ -1,0 +1,93 @@
+{
+  "expected_panel": {
+    "assigned": 475,
+    "excluded": 18
+  },
+  "inputs": {
+    "ablation_features": {
+      "path": "data/processed/audits/2026-12-26/val-feature-ablation/metrics.json",
+      "sha256": "80e5ebde42180e5c4c637ce63b6a04546d332561f5564c39157e244196e0d27b"
+    },
+    "ablation_loso": {
+      "path": "data/processed/audits/2026-12-26/val-loso/summary.json",
+      "sha256": "ce47acee2c16236459ada0183d25bb340412dbd817573326fd47f58cf2340099"
+    },
+    "ablation_train_size": {
+      "path": "data/processed/audits/2026-12-26/val-train-size/curve.csv",
+      "sha256": "6cf02e97fbd76fecfee138d8086dd9332b33843cac423861ecf86211d257e29d"
+    },
+    "audit": {
+      "path": "data/processed/audits/2026-12-26/val-train-size/audit.json",
+      "sha256": "f5585de6ed68d934f61580486f98a0abab6365dac971e16b2bf5db1fa43681ba"
+    },
+    "calibration": {
+      "path": "data/processed/audits/2026-12-26/val-local-calibration/summary.json",
+      "sha256": "b66c527cc9bb06e4cbcde279a6c6a9c32184693e394963a236b5d8462d766dde"
+    },
+    "train_size_by_seed": {
+      "path": "data/processed/audits/2026-12-26/val-train-size/by_seed.csv",
+      "sha256": "4e9f40bb62e64f6c43414bfc6a89ae092c14be7eea128657f53ba0454aec0c02"
+    }
+  },
+  "scope": "Assigned val only; no imputation, train-CV, test, threshold selection or shared baseline. Original units; blank metric cells are null. Pending rows are not measurements.",
+  "split": "val",
+  "tables": {
+    "ablation_features": {
+      "inputs": [
+        "ablation_features"
+      ],
+      "path": "ablation_features.csv",
+      "pending": 0,
+      "rows": 3,
+      "scope": "Train-standardized blocks, logistic lbfgs; source diagnostic only. Deltas vs embedding_only here only.",
+      "sha256": "6bd609d8aa881cf4f135e5c55288bb537ed8798c1ee4859f5da68e89bb26d5fd",
+      "task": "AP9406"
+    },
+    "ablation_loso": {
+      "inputs": [
+        "ablation_loso"
+      ],
+      "path": "ablation_loso.csv",
+      "pending": 0,
+      "rows": 4,
+      "scope": "Fit-only StandardScaler, logistic liblinear. Full-train control and LOSO scored on same source val rows.",
+      "sha256": "268ca98e2555cd5eb56e5e81d19197c29e78a9811d2fd25787c9c56031d9a21b",
+      "task": "AP9407"
+    },
+    "ablation_train_size": {
+      "inputs": [
+        "ablation_train_size",
+        "audit"
+      ],
+      "path": "ablation_train_size.csv",
+      "pending": 0,
+      "rows": 4,
+      "scope": "Normalized BGE-M3 LR lbfgs; fractions of train groups; paired val group bootstrap. AUC is not APGR.",
+      "sha256": "2b9d6184fc63fc101fe31f0cd48b83cd7dabdad2ee1680b528a113d571c7fd4e",
+      "task": "AP9405"
+    },
+    "calibration": {
+      "inputs": [
+        "calibration"
+      ],
+      "path": "calibration.csv",
+      "pending": 0,
+      "rows": 3,
+      "scope": "BGE-M3 logistic C=1; Platt/isotonic group OOF on assigned val, coverage n/n_val.",
+      "sha256": "b66535b56ec23147446c893f6680571c5e09db67541c03473cb4691bce6bf0ab",
+      "task": "AP9404"
+    },
+    "train_size_by_seed": {
+      "inputs": [
+        "train_size_by_seed",
+        "audit"
+      ],
+      "path": "train_size_by_seed.csv",
+      "pending": 0,
+      "rows": 20,
+      "scope": "Normalized BGE-M3 LR lbfgs; fractions of train groups; paired val group bootstrap. AUC is not APGR.",
+      "sha256": "85b11ab9696fd946da9001f37f2cff73c8f83bcd524d3ad90506b6e3a4cb897d",
+      "task": "AP9405"
+    }
+  }
+}

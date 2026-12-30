@@ -203,8 +203,15 @@ def _is_valid_assigned_record(rec: Mapping[str, Any]) -> bool:
     )
 
 
-def inspect_split_coverage(labels_path: Path, dataset_path: Path) -> dict[str, Any]:
-    """Read dataset and labels JSONL files and return exact per-split coverage without leaking test."""
+def inspect_split_coverage(
+    labels_path: Path, dataset_path: Path, allow_labeled_subset: bool = False
+) -> dict[str, Any]:
+    """Read dataset and labels JSONL files and return exact per-split coverage without leaking test.
+
+    With ``allow_labeled_subset`` a val/test split is ready when every dataset row has a label record
+    (none missing/inconsistent) and at least one is assigned; rows left ``unknown`` are excluded and
+    their ids are reported (never guessed). Default stays strictly fail-closed.
+    """
     dataset_rows = _read_jsonl(dataset_path)
     label_rows = _read_jsonl(labels_path)
 
@@ -232,6 +239,7 @@ def inspect_split_coverage(labels_path: Path, dataset_path: Path) -> dict[str, A
         unknown = 0
         missing_in_labels = 0
         inconsistent_assigned = 0
+        excluded_unknown_ids: list[str] = []
         label_counts = {"0": 0, "1": 0, "2": 0, "3": 0}
         skipped_tier_counts = {tier: 0 for tier in TIERS}
         for rid in ds_ids:
@@ -260,8 +268,10 @@ def inspect_split_coverage(labels_path: Path, dataset_path: Path) -> dict[str, A
                 else:
                     inconsistent_assigned += 1
                     unknown += 1
+                    excluded_unknown_ids.append(rid)
             else:
                 unknown += 1
+                excluded_unknown_ids.append(rid)
         splits[split] = {
             "total_dataset_rows": len(ds_ids),
             "assigned_rows": assigned,
@@ -278,6 +288,10 @@ def inspect_split_coverage(labels_path: Path, dataset_path: Path) -> dict[str, A
             ),
             "label_counts": label_counts,
             "skipped_tier_counts": skipped_tier_counts,
+            "labeled_subset_usable": (
+                assigned > 0 and missing_in_labels == 0 and inconsistent_assigned == 0
+            ),
+            "excluded_unknown_ids": sorted(excluded_unknown_ids) if split != "train" else [],
         }
 
     if not seen_formats:
@@ -287,8 +301,9 @@ def inspect_split_coverage(labels_path: Path, dataset_path: Path) -> dict[str, A
     else:
         label_format = "mixed"
 
-    val_ready = bool(splits["train"]["assigned_rows"] > 0 and splits["val"]["complete"] and not orphan_label_ids)
-    test_ready = bool(val_ready and splits["test"]["complete"])
+    ready_key = "labeled_subset_usable" if allow_labeled_subset else "complete"
+    val_ready = bool(splits["train"]["assigned_rows"] > 0 and splits["val"][ready_key] and not orphan_label_ids)
+    test_ready = bool(val_ready and splits["test"][ready_key])
     return {
         "dataset_path": str(dataset_path),
         "dataset_sha256": sha256_file(dataset_path),
@@ -297,6 +312,7 @@ def inspect_split_coverage(labels_path: Path, dataset_path: Path) -> dict[str, A
         "label_format": label_format,
         "orphan_label_ids_count": len(orphan_label_ids),
         "splits": splits,
+        "allow_labeled_subset": bool(allow_labeled_subset),
         "val_ready": val_ready,
         "test_ready": test_ready,
     }
@@ -751,6 +767,7 @@ def run_heldout_eval(
     r3_head: str = "logreg",
     r7_base_router: str = "auto",
     measure_latency: bool = True,
+    allow_labeled_subset: bool = False,
 ) -> tuple[int, dict[str, Any]]:
     """Run fail-closed held-out evaluation and return (exit_code, report_dict)."""
     if mode not in ("check", "val", "test"):
@@ -760,7 +777,7 @@ def run_heldout_eval(
     if r7_base_router not in R7_BASE_ROUTERS:
         raise ValueError(f"Unsupported r7_base_router: {r7_base_router!r}")
 
-    coverage = inspect_split_coverage(labels_path, dataset_path)
+    coverage = inspect_split_coverage(labels_path, dataset_path, allow_labeled_subset)
 
     if mode == "check":
         ready = coverage["val_ready"] and coverage["test_ready"]
@@ -901,6 +918,16 @@ def run_heldout_eval(
             "label_format": coverage["label_format"],
             "dataset_sha256": coverage["dataset_sha256"],
             "labels_sha256": coverage["labels_sha256"],
+            "allow_labeled_subset": bool(allow_labeled_subset),
+            "excluded_unknown_counts": {
+                split: len(coverage["splits"][split]["excluded_unknown_ids"]) for split in ("val", "test")
+            },
+            "excluded_unknown_ids_sha256": sha256(
+                json.dumps(
+                    {split: coverage["splits"][split]["excluded_unknown_ids"] for split in ("val", "test")},
+                    sort_keys=True,
+                ).encode()
+            ).hexdigest(),
             "val_summary_csv": str(val_csv),
             "val_summary_sha256": sha256_file(val_csv),
         }
@@ -958,6 +985,16 @@ def run_heldout_eval(
             "mode": "test",
             "status": "BLOCKED_VAL_LOCK_MISMATCH",
             "reason": "val_lock.json dataset_sha256 does not match current dataset",
+            "coverage": coverage,
+        }
+    lock_labels_sha = val_lock.get("labels_sha256")
+    if (lock_labels_sha is not None and lock_labels_sha != coverage["labels_sha256"]) or bool(
+        val_lock.get("allow_labeled_subset", False)
+    ) != bool(allow_labeled_subset):
+        return 2, {
+            "mode": "test",
+            "status": "BLOCKED_VAL_LOCK_MISMATCH",
+            "reason": "val_lock.json labels_sha256 or allow_labeled_subset does not match this run",
             "coverage": coverage,
         }
     selected_name = val_lock.get("selected_router")
@@ -1126,6 +1163,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--r3-head", choices=R3_HEADS, default="logreg")
     parser.add_argument("--r7-base-router", choices=R7_BASE_ROUTERS, default="auto")
     parser.add_argument("--no-measure-latency", action="store_true")
+    parser.add_argument(
+        "--allow-labeled-subset",
+        action="store_true",
+        help="evaluate val/test on assigned rows only; unknown rows are excluded and reported, never guessed",
+    )
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
@@ -1144,6 +1186,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             r3_head=args.r3_head,
             r7_base_router=args.r7_base_router,
             measure_latency=not args.no_measure_latency,
+            allow_labeled_subset=args.allow_labeled_subset,
         )
     except (OSError, ValueError, KeyError) as exc:
         err = {"status": "ERROR", "error": str(exc)}

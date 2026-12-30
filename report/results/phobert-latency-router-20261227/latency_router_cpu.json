@@ -1,0 +1,39 @@
+{
+ "cpu_count": 16,
+ "threads": 2,
+ "torch": "2.14.1+cpu",
+ "processor": "x86_64",
+ "n_questions": 100,
+ "results": [
+  {
+   "n": 100,
+   "mean_ms": 128.16799702988646,
+   "p50_ms": 118.32049049917259,
+   "p95_ms": 212.88153505302031,
+   "device": "cpu",
+   "backend": "pytorch",
+   "word_segment": false,
+   "checkpoint_metadata": {
+    "model_name": "vinai/phobert-base-v2",
+    "seed": 42,
+    "fold": 0,
+    "smoke_test": false
+   }
+  },
+  {
+   "n": 100,
+   "mean_ms": 41.82600549989729,
+   "p50_ms": 37.129639502381906,
+   "p95_ms": 86.26972685306099,
+   "device": "cpu",
+   "backend": "pytorch_int8",
+   "word_segment": false,
+   "checkpoint_metadata": {
+    "model_name": "vinai/phobert-base-v2",
+    "seed": 42,
+    "fold": 0,
+    "smoke_test": false
+   }
+  }
+ ]
+}

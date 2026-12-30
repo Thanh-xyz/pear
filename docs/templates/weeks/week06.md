@@ -33,15 +33,15 @@ eval/benchmark_live.py
   → Hệ thống chung của nhóm chỉ cần đổi `base_url` là dùng được.
 - [x] `GET /stats`: tổng request, % theo tầng, tổng chi phí, p50/p95, hit rate cache, **tiết kiệm so với luôn Pro** (ước tính). _(đóng offline 23/12/2026, review AP5003 CLOSE: `data/processed/autopilot/20261222-sol2/artifacts/AP5003/`; không chứng nhận chạy thật/chất lượng model)_
 - [x] `GET /health`. _(đóng offline 23/12/2026, review AP5003 CLOSE: `data/processed/autopilot/20261222-sol2/artifacts/AP5003/`; không chứng nhận chạy thật/chất lượng model)_
-- [ ] Test bằng `curl` và bằng SDK `openai` (chỉ đổi base_url), ghi ví dụ vào README.
+- [x] Test bằng `curl` và bằng SDK `openai` (chỉ đổi base_url), ghi ví dụ vào README. _(30/12: chạy thật tầng local qua curl và SDK, ví dụ ở README; `docs/2026-12-30/reports/proxy-curl-sdk-smoke.md`; chưa kiểm auto/flash/pro)_
   - 22/12 `AP021` (WARN): app factory offline + README curl/SDK, 21 pass/8 skip do thiếu `openai`; chưa tick: chưa kiểm bằng SDK thật.
 
 ## Ngày 3 (T4 30/12): Demo Gradio
 
-- [ ] Ô nhập câu hỏi, chọn mode (full/hint), chọn "auto" hoặc ép tầng.
-- [ ] Hiển thị: câu trả lời, **badge tầng được chọn**, cost, latency, trace chain (accordion).
-- [ ] Tab "So sánh": cùng câu hỏi chạy auto và luôn Pro song song, để thấy chênh lệch cost/latency.
-- [ ] Tab "Thống kê": lấy dữ liệu từ `/stats`.
+- [x] Ô nhập câu hỏi, chọn mode (full/hint), chọn "auto" hoặc ép tầng. _(30/12: chạy thật trên Chrome, `docs/2026-12-30/reports/gradio-demo-smoke.md`)_
+- [x] Hiển thị: câu trả lời, **badge tầng được chọn**, cost, latency, trace chain (accordion). _(30/12: chạy thật trên Chrome, `docs/2026-12-30/reports/gradio-demo-smoke.md`)_
+- [x] Tab "So sánh": cùng câu hỏi chạy auto và luôn Pro song song, để thấy chênh lệch cost/latency. _(30/12: chạy thật trên Chrome, `docs/2026-12-30/reports/gradio-demo-smoke.md`)_
+- [x] Tab "Thống kê": lấy dữ liệu từ `/stats`. _(30/12: chạy thật trên Chrome, `docs/2026-12-30/reports/gradio-demo-smoke.md`)_
 - [x] Chuẩn bị 10 câu demo (3 dễ, 4 vừa, 3 khó, trong đó 1 câu lặp lại để demo cache). _(đóng offline 23/12/2026, review AP5003 CLOSE: `data/processed/autopilot/20261222-sol2/artifacts/AP5003/`; không chứng nhận chạy thật/chất lượng model)_
 
 ## Ngày 4–5 (T5–T6 31/12–01/01): Benchmark end-to-end (TEST SET, chạy một lần)

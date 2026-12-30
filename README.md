@@ -196,6 +196,27 @@ curl --fail http://127.0.0.1:8000/health
 curl --fail http://127.0.0.1:8000/stats
 ```
 
+Gọi hỏi đáp bằng `curl` (tầng local, cần Ollama đang chạy `qwen2.5:3b`):
+
+```bash
+curl --fail http://127.0.0.1:8000/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"local","messages":[{"role":"user","content":"Tính 12 x 8."}]}'
+```
+
+Bằng SDK `openai` (chỉ đổi `base_url`; `api_key` là chuỗi giữ chỗ, proxy không xác thực):
+
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="http://127.0.0.1:8000/v1", api_key="local-unused", timeout=180)
+r = client.chat.completions.create(
+    model="local", messages=[{"role": "user", "content": "Tính 17 + 25."}]
+)
+print(r.choices[0].message.content)
+print(r.model_extra["x_router"])
+```
+
 `/health` chỉ chứng minh HTTP app sống, không kiểm key, router, quota hay model.
 API hỏi đáp là `POST /v1/chat/completions`; schema xem tại `/docs` của server.
 `model` nhận `auto/local/flash/pro`, `mode` nhận `full/hint`. Gửi yêu cầu thật cần
@@ -267,7 +288,7 @@ python -m scripts.translate_math --dry-run     # chọn 900 câu pinned offline;
 
 Mở `notebooks/01_snapshot_preparation.ipynb` để xem accounting, correction trước/sau, nhóm trùng, split và kiểm hash version bằng logic dùng chung. Correction sai revision/hash/before sẽ dừng; export từ chối ghi đè. Các nhóm xung đột chưa giải quyết vào quarantine. [Kế hoạch/phạm vi](docs/templates/history/snapshot-normalization.md).
 
-Mở `notebooks/02_gold_math_preparation.ipynb` để xem review 15 nhóm gold, version sau correction, batch MATH đại diện và trạng thái thử API. Bản dịch mặc định `not_reviewed`; build chỉ nhận khi có quyết định accept khớp source/translation/batch hash. Model tiện ích translator đã cập nhật riêng sang `gemini-3.8-flash` theo tài liệu Google/catalog ngày 30/11; ba tầng routing giữ nguyên, giá thực vẫn unknown.
+Mở `notebooks/02_gold_math_preparation.ipynb` để xem review 15 nhóm gold, version sau correction, batch MATH đại diện và trạng thái thử API. Bản dịch mặc định `not_reviewed`; build chỉ nhận khi có quyết định accept khớp source/translation/batch hash. Tier tiện ích `translator` trong profile mặc định `configs/models.yaml` dùng provider `groq`, model `openai/gpt-oss-20b` và `GROQ_API_KEY`; khi chọn profile khác, translator dùng cấu hình của profile đó. Ba tầng routing giữ nguyên, giá thực vẫn unknown.
 
 ```bash
 python -m scripts.translate_math --limit 20 --prepare-only --output-dir data/interim/math-translations/my-smoke
@@ -298,10 +319,10 @@ python -m pip install -r requirements-notebook.txt
 
 Mở `notebooks/00_data_quality.ipynb` trong trình đọc notebook, chọn kernel `.venv/bin/python`, rồi **Restart Kernel → Run All**. Notebook lưu sẵn output và biểu đồ của lần audit hiện tại. Các cell có tham số cho phép đổi nguồn/loại lỗi/nhóm trùng để xem ID và đề gốc.
 
-Notebook và CLI dùng chung logic audit, không sửa dataset. Chạy lại không cần gọi API model:
+Notebook và CLI dùng chung logic audit, không sửa dataset. CLI cần `--data` trỏ đúng phiên bản vừa build (ví dụ `my-new-version` ở trên); bỏ cờ này sẽ dùng `data/processed/dataset.jsonl` legacy. Với notebook, cũng kiểm tra input trỏ đúng version cần audit. Chạy lại không cần gọi API model:
 
 ```bash
-python -m scripts.audit_dataset
+python -m scripts.audit_dataset --data data/processed/versions/my-new-version/dataset.jsonl
 ```
 
 CLI trả `0` nếu không có ERROR chặn, `2` khi dữ liệu **BLOCKED** nhưng vẫn xuất báo cáo, `1` khi lệnh không chạy xong. Mã `2` không phải lỗi thực thi. Mặc định report ở `docs/YYYY-MM-DD/reports/HHMMSS-ffffff-data-audit.md`, artifact JSON/JSONL/PNG ở `data/processed/audits/YYYY-MM-DD/<run-id>/`; số findings không phải số câu sai toán học. Chi tiết bàn giao: [báo cáo notebook/audit](docs/2026-11-29/reports/03-notebook-handoff.md).
@@ -322,6 +343,8 @@ Mở [01_eda.ipynb](notebooks/01_eda.ipynb), dùng kernel `.venv` và Run All. N
 [Notebook16](notebooks/16_baseline_offline_readiness.ipynb) dùng chung [src/baselines.py](src/baselines.py) với CLI. Fixture được đánh dấu synthetic; số liệu không phải benchmark model. Saved responses phải qua shared label join/hash/model/config/regrade. Thiếu một response trong scope sẽ block so sánh, không loại câu thiếu để tính accuracy. Cost chưa biết giữ null; tier-order và min-USD Oracle tách riêng, cả ba sai vẫn tính fallback local.
 
 Lệnh sau chỉ đọc readiness của 30 train IDs đã pin, không gọi model hoặc ghi labels; exit2 là INCOMPLETE khi thiếu response:
+
+Thư mục `data/responses/gemini3-candidate-20261202` là artifact cục bộ, không có trong clone sạch. Muốn tái tạo baseline cần khôi phục bộ responses/manifest đã duyệt, đúng contract và scope, rồi dựng lại baseline; nếu chưa có, lệnh dưới chỉ kiểm readiness, không tái tạo được kết quả baseline.
 
 ```bash
 .venv/bin/python -m scripts.run_baselines \

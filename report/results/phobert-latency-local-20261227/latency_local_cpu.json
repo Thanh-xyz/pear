@@ -1,0 +1,68 @@
+{
+ "host": "x86_64",
+ "torch": "2.14.1+cpu",
+ "threads": 2,
+ "n_per_cell": 100,
+ "missing": [],
+ "unexpected": [],
+ "ckpt_sha256": "8cf4a1a489b91a41c72d9194ecc41b27f76749d9437aa34291de125574340750",
+ "note": "forward only, token id giả, batch 1; không gồm tokenizer",
+ "rows": [
+  {
+   "mode": "fp32",
+   "seq_len": 16,
+   "p50_ms": 56.5,
+   "p95_ms": 64.51,
+   "mean_ms": 57.86
+  },
+  {
+   "mode": "fp32",
+   "seq_len": 32,
+   "p50_ms": 77.44,
+   "p95_ms": 98.49,
+   "mean_ms": 80.59
+  },
+  {
+   "mode": "fp32",
+   "seq_len": 64,
+   "p50_ms": 110.93,
+   "p95_ms": 135.44,
+   "mean_ms": 115.24
+  },
+  {
+   "mode": "fp32",
+   "seq_len": 128,
+   "p50_ms": 168.67,
+   "p95_ms": 170.57,
+   "mean_ms": 168.91
+  },
+  {
+   "mode": "int8_dynamic",
+   "seq_len": 16,
+   "p50_ms": 12.64,
+   "p95_ms": 12.91,
+   "mean_ms": 12.64
+  },
+  {
+   "mode": "int8_dynamic",
+   "seq_len": 32,
+   "p50_ms": 19.81,
+   "p95_ms": 20.52,
+   "mean_ms": 19.89
+  },
+  {
+   "mode": "int8_dynamic",
+   "seq_len": 64,
+   "p50_ms": 35.3,
+   "p95_ms": 35.75,
+   "mean_ms": 35.34
+  },
+  {
+   "mode": "int8_dynamic",
+   "seq_len": 128,
+   "p50_ms": 70.24,
+   "p95_ms": 71.38,
+   "mean_ms": 70.28
+  }
+ ]
+}

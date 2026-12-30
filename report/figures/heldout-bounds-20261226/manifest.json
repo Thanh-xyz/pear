@@ -1,0 +1,77 @@
+{
+  "test_assigned": 465,
+  "test_excluded": 29,
+  "primary_router": "R1_tree",
+  "seed": 42,
+  "selection_on_test": false,
+  "cost_usd": null,
+  "lock_sha256": "6130ddcbe4cefb71a379b19f6546ba59837386d5cda1312acd0d881fe38cbdf3",
+  "sources_sha256": {
+    "report/results/heldout-bounds-20261226/manifest.json": "fa1f83527cc5bc9bfb12e743f477cd68c796a4381196aff8105b085682ad082e",
+    "report/results/heldout-bounds-20261226/test_router_bounds.csv": "9c385ab5ffb70a23606c502e6db7ea89d558c0761f6ae68e58b2d5eb858426ae",
+    "report/results/heldout-bounds-20261226/test_pairwise_bounds.csv": "560de6335fe0ed5555cd68094bbf86048e341fa51b34afdad2680e97f90b914e"
+  },
+  "router_order": [
+    "R1_rule",
+    "R1_tree",
+    "R2_tfidf_binary",
+    "R2_tfidf_multiclass",
+    "R3_embed"
+  ],
+  "figures": {
+    "accuracy_bounds.png": {
+      "sha256": "6cb3734025d86819b46ff82fe1bd8a57129131a04cd74e8521d12134b5376542",
+      "caption_vi": "Hai cận giả định mọi câu chưa quan sát đều sai hoặc đều đúng. Đây không phải khoảng tin cậy.\nMỗi router: 465 câu test; 29 ID bị loại nằm ngoài mẫu số.  * R1_tree: router chính đã khóa.",
+      "source": "test_router_bounds.csv",
+      "denominator": 465
+    },
+    "observed_coverage.png": {
+      "sha256": "6fb4ecd0ea1887c842fd19d463908eb2addcfc34248951950176dc3a3b6e0bd7",
+      "caption_vi": "Độ phủ cho biết tỷ lệ câu có kết quả quan sát, không phải tỷ lệ trả lời đúng. Không suy đoán kết quả bị thiếu.\nMỗi router: 465 câu test; 29 ID bị loại nằm ngoài mẫu số.  * R1_tree: router chính đã khóa.",
+      "source": "test_router_bounds.csv",
+      "denominator": 465
+    }
+  },
+  "coverage": {
+    "R1_rule": {
+      "observed_n": 263,
+      "skipped_n": 202
+    },
+    "R1_tree": {
+      "observed_n": 413,
+      "skipped_n": 52
+    },
+    "R2_tfidf_binary": {
+      "observed_n": 395,
+      "skipped_n": 70
+    },
+    "R2_tfidf_multiclass": {
+      "observed_n": 393,
+      "skipped_n": 72
+    },
+    "R3_embed": {
+      "observed_n": 406,
+      "skipped_n": 59
+    }
+  },
+  "plot": {
+    "figsize_inches": [
+      12,
+      6
+    ],
+    "dpi": 160,
+    "xlim_percent": [
+      0,
+      100
+    ],
+    "colors": [
+      "#155576",
+      "#F3B65B"
+    ],
+    "font": [
+      "DejaVu Sans"
+    ],
+    "font_size_pt": 12,
+    "matplotlib": "3.10.9"
+  }
+}

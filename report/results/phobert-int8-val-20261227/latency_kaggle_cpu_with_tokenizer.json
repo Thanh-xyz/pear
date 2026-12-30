@@ -1,0 +1,30 @@
+{
+ "source": "Kaggle notebook notebook3f64876b6a Version 3 (int8-val480-tokenizer), CPU, Internet on, transcribed from run log + latency_val480.json",
+ "hardware": {
+  "cpu_count": 4,
+  "torch_threads": 2,
+  "torch": "2.11.0+cpu"
+ },
+ "checkpoint": "phobert_router_fold0.pt sha256 8cf4a1a4…0750",
+ "n_questions": 493,
+ "max_length": 256,
+ "batch": 1,
+ "includes_tokenizer": true,
+ "results": [
+  {
+   "variant": "fp32",
+   "mean_ms": 136.7,
+   "p50_ms": 125.59,
+   "p95_ms": 235.66
+  },
+  {
+   "variant": "int8_dynamic",
+   "mean_ms": 85.62,
+   "p50_ms": 75.28,
+   "p95_ms": 148.78
+  }
+ ],
+ "max_abs_prob_diff_fp32_vs_int8": 0.2688,
+ "mean_abs_prob_diff": 0.0727,
+ "note": "493 = toàn bộ ID val (gồm 18 ID ngoài panel); AUC chỉ tính trên 480 dòng có nhãn."
+}

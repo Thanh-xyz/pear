@@ -113,7 +113,7 @@ def export_tutor_review_packet(packet: dict, path: str | Path) -> Path:
     return path
 
 
-def load_tutor_review_packet(path: str | Path) -> dict:
+def parse_review_json(data: bytes) -> Any:
     """Reject ambiguous/non-finite JSON recursively before validating evidence."""
     def object_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
         result = {}
@@ -132,9 +132,12 @@ def load_tutor_review_packet(path: str | Path) -> dict:
             raise ValueError("non-finite number")
         return value
 
-    packet = json.loads(Path(path).read_text(encoding="utf-8"),
-                        object_pairs_hook=object_pairs,
-                        parse_constant=constant, parse_float=finite_float)
+    return json.loads(data.decode('utf-8'), object_pairs_hook=object_pairs,
+                      parse_constant=constant, parse_float=finite_float)
+
+
+def load_tutor_review_packet(path: str | Path) -> dict:
+    packet = parse_review_json(Path(path).read_bytes())
     validate_tutor_review_packet(packet)
     return packet
 

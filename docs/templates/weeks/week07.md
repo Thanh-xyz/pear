@@ -10,22 +10,22 @@
 
 ## Ngày 1 (T2 04/01): Phân tích lỗi router
 
-- [ ] Ma trận nhầm lẫn (tầng dự đoán × nhãn thật) trên test.
+- [x] Ma trận nhầm lẫn (tầng dự đoán × nhãn thật) trên test. _(27/12: AP10801 xuất, AP12013 review độc lập PASS 5/5 — R1_tree 465/465 quan sát (hàng 299 local + 165 flash + 1 pro), under 141 / over 52 khớp số ID và không trùng, 8/8 hash đầu vào và 4/4 hash output khớp, công thức under/over và xử lý nhãn 3 đúng code, nhãn khớp test-once (sha `281dc9ec…`); `data/processed/audits/2026-12-26/heldout/test-analysis/`. Chỉ xác nhận tính toàn vẹn/phép tính, không chứng nhận chất lượng model; mô tả 30 under + 20 over đã đọc tay ở dòng 18–19.)_
 - [ ] Hai loại lỗi, **chi phí khác nhau**:
   - **Under-route** (câu khó gửi xuống tầng rẻ): làm **mất chất lượng**
   - **Over-route** (câu dễ gửi lên Pro): làm **mất tiền**
   → Tính tỉ lệ từng loại theo nguồn.
-- [ ] Xem tay 30 câu under-route: có điểm chung không (câu ngắn nhưng khó? đánh đố? cần tính toán nhiều bước?).
-- [ ] Xem tay 20 câu over-route.
-- [ ] Phân tích các câu "non-monotonic" (local đúng, Pro sai): vì sao?
+- [x] Xem tay 30 câu under-route: có điểm chung không (câu ngắn nhưng khó? đánh đố? cần tính toán nhiều bước?). _(Ghi chú 27/12: AP11201 đọc 30 câu under-route của R1_tree trên test (mẫu tất định theo sha256 id, 30/141): nhiều lỗi tính/đổi đơn vị, bỏ sót điều kiện hoặc ánh xạ đáp án; một số câu ngắn vẫn đòi hỏi chú ý điều kiện, bài văn bản có thể cần nhiều bước; gold `math-number_theory-463` chưa xác minh chắc; rà soát bằng worker, chưa phải kiểm định của người, mẫu nhỏ không suy rộng, không dùng để tinh chỉnh router; artifact `data/processed/autopilot/20261222-sol2/artifacts/AP11201/verdict.jsonl`.)_
+- [x] Xem tay 20 câu over-route. _(Ghi chú 27/12: AP11202 đọc 20 câu over-route của R1_tree trên test (mẫu tất định theo sha256 id, 20/52): 14/20 là bài số học/toán cơ bản có dữ kiện dài hoặc nhiều bước nhưng giải trực tiếp, local đa số đáp đúng; rà soát bằng worker, chưa phải kiểm định của người, mẫu nhỏ không suy rộng; artifact `data/processed/autopilot/20261222-sol2/artifacts/AP11202/verdict.jsonl`.)_
+- [x] Phân tích các câu "non-monotonic" (local đúng, Pro sai): vì sao? _(Ghi chú 27/12: AP12001 trên val cho 0/261 (local đúng–flash sai), 0/23 (local đúng–pro sai) — **do thiết kế cascade** (flash chỉ được gọi khi local sai), không phải bằng chứng "không có lỗi"; chưa tick. AP12006 làm lại trên train 724 nhãn đủ ba tầng.)_ _(27/12 AP12006 gate PASS: trên 724 nhãn train chẩn đoán đủ ba tầng — local đúng–flash sai 7/724 (0,97%), local đúng–pro sai 4/724 (0,55%), flash đúng–pro sai 3/724 (0,41%); nguồn chủ yếu vigsm8k; nguyên nhân chỉ là giả thuyết từ rà tay vài ID (khác biệt diễn giải điều kiện, lỗi nhiều bước ở tầng cao, sai số tính), không suy rộng; nhãn một lần gọi/tầng nên có ngẫu nhiên model. Báo cáo `docs/2026-12-27/reports/AP12006.md`, số liệu `report/results/nonmonotonic-train-20261227/`.)_
 
 ## Ngày 2 (T3 05/01): Ablation
 
-- [ ] **Kích thước dữ liệu train:** train router với 10/25/50/100% train set → AUC/APGR. Tức là cần bao nhiêu nhãn là đủ? _(Ghi chú chẩn đoán 23/12/2026, CHƯA tick: đã chạy train-CV (n=724, nhãn `correct_local`, review AP8200): AUC OOF 0,545→0,605→0,635→0,670 ở 10/25/50/100% nhãn, chưa phẳng (không kết luận đủ nhãn); APGR null; chưa có số trên val)_
-- [ ] **Feature:** embedding chỉ dùng một mình / + feature thủ công / + nguồn dữ liệu. _(Ghi chú chẩn đoán 23/12/2026, CHƯA tick: train-CV AUC embedding 0,640 / +22 thủ công 0,637 / +nguồn 0,639 — không cải thiện; chưa có số trên val)_
+- [x] **Kích thước dữ liệu train:** train router với 10/25/50/100% train set → AUC/APGR. Tức là cần bao nhiêu nhãn là đủ? _(Xong 26/12/2026 trên 475 val (loại 18), 5 seed × 4 mức train lồng nhau theo nhóm; AP9405 PASS + review PASS, 7 test; `val-train-size/`: AUC local 0,5524 → 0,5928 → 0,6216 → 0,6347 ở 10/25/50/100% (CI 95% mức 100%: 0,5840–0,6832), chưa phẳng nên chưa kết luận đủ nhãn; **APGR = null** (thiếu endpoint all-strong))_
+- [x] **Feature:** embedding chỉ dùng một mình / + feature thủ công / + nguồn dữ liệu. _(Xong 26/12/2026 trên 475 val (loại 18), bootstrap ghép cặp 5.000 lượt theo nhóm; AP9406 PASS + review WARN (12/12 hash khớp; chênh 0,00005 AUC ở cấu hình nguồn do float32/float64 trong StandardScaler, đã xác định nguyên nhân); `val-feature-ablation/`: AUC local BGE-M3 0,5651 / +22 thủ công 0,5685 / +nguồn 0,5714; hai delta (+0,0034, +0,0063) có CI 95% chứa 0 → không có bằng chứng đặc trưng thêm giúp)_
   - 22/12 `AP030` (review `AP030-R1` PASS): helper `eval/feature_ablation.py` so embedding / +thủ công / +nguồn, cùng split/head/seed; chưa tick: chưa có kết quả ablation thật.
-- [ ] **Số tầng:** router 2 tầng (Flash/Pro) so với 3 tầng (local/Flash/Pro). Tầng local đóng góp bao nhiêu phần tiết kiệm?
-- [ ] **Tổng quát hóa giữa các nguồn:** train trên 3 nguồn, test trên nguồn còn lại (leave-one-source-out). Router có bị "học thuộc nguồn" không? _(Ghi chú chẩn đoán 23/12/2026, CHƯA tick: LOSO AUC math_vi 0,597, vigsm8k 0,592, vimathqa 0,514, vnhsge 0,689 (CV thường 0,625); CI chênh lệch đều chứa 0; chỉ trên train)_
+- [ ] **Số tầng:** router 2 tầng (Flash/Pro) so với 3 tầng (local/Flash/Pro). Tầng local đóng góp bao nhiêu phần tiết kiệm? _(Ghi chú 26/12/2026, CHƯA tick: `AP9701` PASS + review PASS, trên 475 val (loại 18, 0 test), 5 router, đối chứng local→Flash: số lượt cloud tránh được R1_rule 58 (12,21%), R1_tree 295 (62,11%), R2_binary 251 (52,84%), R2_multiclass 256 (53,89%), R3_embed 261 (54,95%); cả 5 khoảng Δ accuracy ghép cặp chứa 0; **chi phí và tỷ lệ tiết kiệm tiền = null** (chưa có giá/cost trong panel) nên chưa trả lời được 'tiết kiệm bao nhiêu')_
+- [x] **Tổng quát hóa giữa các nguồn:** train trên 3 nguồn, test trên nguồn còn lại (leave-one-source-out). Router có bị "học thuộc nguồn" không? _(Xong 26/12/2026 trên 475 val; AP9407 PASS + review PASS, 10 test; `val-loso/`: Δ AUC (LOSO − fit toàn bộ train) math_vi −0,0432, vigsm8k −0,0168, vimathqa +0,0260, vnhsge −0,1667; cả 4 CI 95% chứa 0 → chưa có bằng chứng router học thuộc nguồn, nhưng vnhsge giảm nhiều nhất và mẫu nhỏ)_
 - [ ] (Nếu có thời gian) Độ nhạy với giá: nếu giá Pro giảm 50% thì τ tối ưu thay đổi thế nào?
 
 ## Ngày 3–5 (T4–T6 06–08/01): Viết báo cáo
@@ -49,7 +49,7 @@ Dàn ý (tận dụng `docs/templates/notes/*`):
 ## Ngày 6–7 (T7–CN 09–10/01): Rà soát
 
 - [ ] Kiểm tra mọi số liệu trong báo cáo khớp với file kết quả (`report/results/*.csv`), không chép tay.
-- [ ] Tất cả hình có caption, trục có đơn vị, font đọc được.
+- [x] Tất cả hình có caption, trục có đơn vị, font đọc được. _(27/12: AP12010 kiểm 5 hình (1 đạt, 4 thiếu nhúng) → AP12011 nhúng đủ 4 hình vào `report/draft.md` mục 6.3–6.4 (Hình 6.1–6.4) kèm caption từ manifest và câu tham chiếu; coordinator đã mở xem trực tiếp cả 4 PNG: trục có đơn vị (% trên 475/465 câu, câu test, Router), chữ đọc được, chú thích nêu rõ cận không phải khoảng tin cậy; hình có trong `report/figures/`. Hình 4.1 đạt theo AP12010. Giới hạn: chưa kiểm khi xuất PDF.)_
 - [ ] Trích dẫn đầy đủ.
 - [ ] Nhờ một bạn đọc thử chương 1 và chương 6.
 - [ ] docs/templates/progress.md.

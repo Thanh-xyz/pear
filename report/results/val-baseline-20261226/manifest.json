@@ -1,0 +1,101 @@
+{
+  "scope": "val-only; aggregate offline diagnostics, not an official benchmark",
+  "val_n": 493,
+  "assigned_val": 475,
+  "excluded_val": 18,
+  "excluded_by_status": {
+    "incomplete": 1,
+    "unknown_review": 17
+  },
+  "inputs_sha256": {
+    "data/processed/audits/2026-12-26/val-cascade-coverage/manifest.json": "d3ab23f507b99f359d34fb4240739dcfb969b3e4a5d240c76188e37992d939d7",
+    "data/processed/audits/2026-12-26/val-baseline-bounds/manifest.json": "f02fb8f00a18269fb2274840c9db8925a7aacb00cde387824dc30d0fb008e206",
+    "data/processed/audits/2026-12-26/val-cascade-coverage/coverage_by_source.csv": "30e84514db0bfe6403cea961293538c1a72a3ef5d8b6d3cd4d1c3ea1fd47b1b8",
+    "data/processed/audits/2026-12-26/val-cascade-coverage/label_distribution.csv": "f80598bf51e33ef3b96f662f13f4986578740f87421f65c1776806a698d4b541",
+    "data/processed/audits/2026-12-26/val-baseline-bounds/baseline_bounds.csv": "3401057580d3a0ce6934ff62700e4437324e2f859a91c588104763587a241377"
+  },
+  "outputs": {
+    "coverage_by_source.csv": {
+      "sha256": "390a1d38df9206bc221166af88533a6a8ad7596350f11d4496a65dfd5e975d7e",
+      "rows": 5,
+      "schema": {
+        "source": "string",
+        "ids": "integer",
+        "groups": "integer",
+        "assigned": "integer",
+        "unknown_review": "integer",
+        "incomplete": "integer",
+        "coverage": "number",
+        "local_observed": "integer",
+        "local_skipped": "integer",
+        "flash_observed": "integer",
+        "flash_skipped": "integer",
+        "pro_observed": "integer",
+        "pro_skipped": "integer",
+        "split": "string",
+        "excluded_val": "integer"
+      }
+    },
+    "label_distribution.csv": {
+      "sha256": "0ca23095852a70347bc00a0b6a40f7dd7c1aaca14f498750df58d0de4f130e64",
+      "rows": 20,
+      "schema": {
+        "source": "string",
+        "label": "integer",
+        "count": "integer",
+        "assigned_denominator": "integer",
+        "share": "number",
+        "split": "string",
+        "excluded_val": "integer"
+      }
+    },
+    "baseline_bounds.csv": {
+      "sha256": "603f7f5d9d21de5dedd9b4777f0070a60ea8f7852339db0af052cbd3e8bbd9a0",
+      "rows": 3,
+      "schema": {
+        "baseline": "string",
+        "tier": "string",
+        "panel_n": "integer",
+        "observed_correct": "integer",
+        "observed_wrong": "integer",
+        "unobserved": "integer",
+        "observed_n": "integer",
+        "observed_accuracy": "number",
+        "lower_bound": "number",
+        "upper_bound": "number",
+        "panel_accuracy": "number",
+        "panel_accuracy_reason": "string",
+        "apgr": "number",
+        "cpt": "number",
+        "cost_usd": "number",
+        "max_savings": "number",
+        "split": "string",
+        "excluded_val": "integer"
+      }
+    }
+  },
+  "null_literal": "null",
+  "definitions": "coverage = assigned / ids; share = count / assigned_denominator; blank = undefined. TOTAL counts distinct groups across sources. Tier counts use assigned only; skipped is unobserved, not incorrect. Never sum TOTAL with source rows.",
+  "limitations": "Cascade labels with conservative review are not absolute ground truth. Coverage differences establish neither causality nor random missingness. Assigned label shares need not represent all validation IDs.",
+  "observed_accuracy": "correct / observed_n, conditional on reaching the tier; null if none.",
+  "panel_accuracy": "Only identified when all N assigned val outcomes are observed.",
+  "bounds": "Missingness identification bounds [correct/N, (correct+unobserved)/N]; not confidence intervals. No monotonicity or imputation.",
+  "unavailable": {
+    "apgr": {
+      "reason": "No router curve or fully observed strong endpoint on this panel.",
+      "value": null
+    },
+    "cost_usd": {
+      "reason": "No complete always-tier usage and verified pricing in the panel.",
+      "value": null
+    },
+    "cpt": {
+      "reason": "No router curve or fully observed strong endpoint on this panel.",
+      "value": null
+    },
+    "max_savings": {
+      "reason": "No identified reference and counterfactual costs.",
+      "value": null
+    }
+  }
+}

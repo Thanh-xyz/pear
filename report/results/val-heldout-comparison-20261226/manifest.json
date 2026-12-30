@@ -1,0 +1,26 @@
+{
+  "description": "Descriptive comparison of frozen aggregate router bounds; splits differ; not paired inference or model selection.",
+  "source_sha256": {
+    "report/results/val-router-20261226/router_bounds.csv": "1bbc7c1ab3aed00389ed3c6f5dd74df68554d4a2d8f4e393f64ed4531dde937a",
+    "report/results/heldout-bounds-20261226/test_router_bounds.csv": "9c385ab5ffb70a23606c502e6db7ea89d558c0761f6ae68e58b2d5eb858426ae",
+    "report/results/val-router-20261226/manifest.json": "712f82d085bf54bc7bf8efc1c70564a1be731c867a2b67d5fa27f21c4789521f",
+    "report/results/heldout-bounds-20261226/manifest.json": "fa1f83527cc5bc9bfb12e743f477cd68c796a4381196aff8105b085682ad082e",
+    "data/processed/audits/2026-12-26/heldout/test-once-out/test_manifest.json": "db62b279b118cca7c73fd946669e3caaff1613c8705b0ad1c2562eb8ac44c426"
+  },
+  "output_sha256": {
+    "router_bounds_comparison.csv": "b637c3cae6e2cc372e6219d2e56183a5aa63280a31c8429b8be90a3c9bdc9d72"
+  },
+  "router_count": 5,
+  "routers": [
+    "R1_rule",
+    "R1_tree",
+    "R2_tfidf_binary",
+    "R2_tfidf_multiclass",
+    "R3_embed"
+  ],
+  "val_n": 475,
+  "test_n": 465,
+  "delta_definition": "test minus val, percentage points, calculated before rounding",
+  "test_once_consumed": true,
+  "selection_on_test": false
+}

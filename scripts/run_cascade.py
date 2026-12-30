@@ -159,6 +159,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--tag", default="cascade")
     parser.add_argument("--log", default=None, help="JSON log path (defaults beside job dir)")
     parser.add_argument("--ram-mib", type=int, default=6144)
+    parser.add_argument("--manual-grades", default=None,
+                        help="hash-bound human grades JSON {slot_key: {value, response_text_sha256}}")
+    parser.add_argument("--manual-grades-sha", default=None)
     parser.add_argument("--dry-run", action="store_true", help="list IDs, touch nothing")
     return parser
 
@@ -166,6 +169,13 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv=None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    manual = None
+    if args.manual_grades:
+        import hashlib
+        raw = Path(args.manual_grades).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != args.manual_grades_sha:
+            raise SystemExit("manual_grades_sha_mismatch")
+        manual = json.loads(raw)
     job_dir = Path(args.job_dir).resolve()
     plan = json.loads((job_dir / "plan.json").read_text())
     if not 1 <= args.chunk_size <= plan["chunk_max_ids"]:
@@ -229,7 +239,7 @@ def main(argv=None) -> int:
         try:
             with Ledger(job_dir, registry_path=args.registry) as ledger, guard:
                 generate = make_generate(ledger, plan, args.proof, args.proof_sha, ram_guard=guard)
-                grade = make_grade(plan)
+                grade = make_grade(plan, manual)
                 # Charge admitted IDs even if a review or cooldown interrupts the chunk.
                 admitted += len(targets)
                 entry.update(run_ids(ledger, targets, chunk_id, generate, grade))

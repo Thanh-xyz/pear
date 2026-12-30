@@ -17,13 +17,13 @@ src/routers/threshold.py            # R7: chọn τ theo ngân sách
 
 ## Ngày 1–2 (T2–T3 14–15/12): R4 PhoBERT trên Kaggle
 
-- [ ] Notebook Kaggle (bật GPU T4, Internet ON):
+- [ ] Notebook Kaggle (bật GPU T4, Internet ON): _(Ghi chú 27/12: đã chạy thật Version 5, val AUC trung bình 0,6518, local 0,7053/flash 0,6577/pro 0,5923 — pro chỉ 23 mẫu hợp lệ; chưa tick vì thiếu so sánh model thứ hai; chi tiết `docs/templates/progress.md`.)_
   - Model: `vinai/phobert-base-v2`. Đầu vào cần **tách từ** (PhoBERT yêu cầu word-segmented, dùng `py_vncorenlp` hoặc `underthesea.word_tokenize`). Max length 256.
   - Head: multi-label 3 output (P(local đúng), P(flash đúng), P(pro đúng)), loss BCE, `pos_weight` theo tỉ lệ lớp.
   - Train 3–5 epoch, lr 2e-5, batch 16, early stopping theo AUC trên val.
   - So sánh thêm: `xlm-roberta-base` (không cần tách từ) hoặc `bge-m3` fine-tune.
-- [ ] Xuất model + tokenizer, tải về `models/phobert_router/`.
-- [ ] `src/routers/phobert.py`: inference trên **CPU**, đo latency/câu. PhoBERT-base trên CPU khoảng 30–80ms; nếu quá chậm thì dùng ONNX hoặc quantize int8.
+- [ ] Xuất model + tokenizer, tải về `models/phobert_router/`. _(27/12: mới có 1/5 fold — `phobert_router_fold0.pt` (sha `8cf4a1a4…`) + tokenizer/config ở `models/phobert-base-v2-hf/`, thư mục nạp được `models/phobert_router_dir/` (manifest + backbone cấu hình rỗng, trọng số từ state_dict); 4 checkpoint còn lại và so sánh model thứ hai chưa tải → chưa tick.)_
+- [x] `src/routers/phobert.py`: inference trên **CPU**, đo latency/câu. PhoBERT-base trên CPU khoảng 30–80ms; nếu quá chậm thì dùng ONNX hoặc quantize int8. _(27/12/2026: đo qua `PhoBERTRouter.benchmark_latency_ms` (src/routers/phobert.py), CPU máy local 16 lõi dùng 2 luồng, 100 câu val, batch 1, `word_segment=False` như lúc huấn luyện, checkpoint fold0: **fp32 p50 118,3 / p95 212,9 ms (quá chậm so với mốc 30–80 ms)**; **int8 `pytorch_int8` p50 37,1 / p95 86,3 ms (đạt)**. Kaggle CPU 4 lõi có tokenizer toàn val: fp32 p50 125,6, int8 75,3 ms; AUC local int8 0,687 so với fp32 0,709. Quyết định dùng backend int8. `report/results/phobert-latency-router-20261227/latency_router_cpu.json`, `report/results/phobert-int8-val-20261227/`. Giới hạn: một checkpoint, một lần đo, 100 câu.)_
 - [ ] Đánh giá bằng simulator, so với R2/R3.
 
 ## Ngày 3 (T4 16/12): R5 LLM-as-router
@@ -46,15 +46,15 @@ src/routers/threshold.py            # R7: chọn τ theo ngân sách
 ## Ngày 5 (T6 18/12): R7 Ngưỡng & chọn router
 
 - [x] Hàm chọn τ theo ràng buộc: (a) "tối đa accuracy với ngân sách ≤ X$/1000 câu"; (b) "chi phí nhỏ nhất với acc ≥ 95% B2". _(đóng offline 23/12/2026, review AP5001 CLOSE: `data/processed/autopilot/20261222-sol2/artifacts/AP5001/`; không chứng nhận chạy thật/chất lượng model)_
-- [ ] Hiệu chỉnh xác suất (calibration: Platt / isotonic) trên val. Vẽ reliability diagram. _(Ghi chú chẩn đoán 23/12/2026, CHƯA tick (yêu cầu trên val): train-CV lồng nhau, ECE gộp raw 0,0375 → Platt 0,0262, nhưng Brier và ECE trung bình theo fold không cải thiện; chưa có reliability diagram trên val)_
-- [ ] **Bảng tổng hợp trên val** (R1–R7): AUC, APGR, CPT50, CPT80, acc và cost ở τ tối ưu, latency router.
+- [x] Hiệu chỉnh xác suất (calibration: Platt / isotonic) trên val. Vẽ reliability diagram. _(Xong 26/12/2026, trên 475 val có nhãn cascade (loại 18 ID chưa gán), cross-fit 5 fold theo nhóm; AP9404 PASS + review độc lập PASS, 11 test; artifact `data/processed/audits/2026-12-26/val-local-calibration/`: raw Brier 0,23781 / ECE 0,05929 / AUC 0,63463; Platt 0,23565 / 0,04032 / 0,63233; isotonic 0,23238 / 0,06965 / 0,62557. Platt giảm ECE; isotonic giảm Brier nhưng tăng ECE; AUC không đổi đáng kể. Chưa chọn calibrator cho policy; không đánh giá test)_
+- [ ] **Bảng tổng hợp trên val** (R1–R7): AUC, APGR, CPT50, CPT80, acc và cost ở τ tối ưu, latency router. _(Ghi chú 27/12: AP12009 gate PASS/review WARN — `report/results/router-summary-val-20261227/summary.csv`: R1–R3 n=475 (AUC R1_tree 0,638; R2 binary 0,627; R2 multiclass 0,620; R3 embed 0,635; cận accuracy + độ phủ + latency router), R4 PhoBERT AUC theo tầng + latency Kaggle, R5–R7 CHƯA CHẠY; thiếu APGR/CPT50/CPT80/accuracy tại τ tối ưu/cost → chưa tick.)_
 - [ ] Chọn **router chính** (dự kiến R3 hoặc R4, kèm cascade C) cho proxy.
 
 ## Ngày 6–7 (T7–CN 19–20/12): Củng cố
 
 - [ ] Cập nhật Pareto v2 với tất cả router.
-- [ ] Ghi chú phương pháp R4–R7 vào `docs/templates/notes/methods.md`.
-- [ ] Chọn **tập câu khó** cho tuần 5: các câu trong val + test có nhãn 2 hoặc 3 (dự kiến 200–300 câu).
+- [x] Ghi chú phương pháp R4–R7 vào `docs/templates/notes/methods.md`. _(27/12: AP12002 viết nháp, chuyển vào `docs/templates/notes/methods.md` mục "R4–R7"; review WARN: R5–R7 chưa có kết quả thực, chỉ mô tả cơ chế/giới hạn.)_
+- [ ] Chọn **tập câu khó** cho tuần 5: các câu trong val + test có nhãn 2 hoặc 3 (dự kiến 200–300 câu). _(Ghi chú 27/12: AP12003 — trên **val** chỉ có **23** câu nhãn 2/3 (nhãn 2: 13, nhãn 3: 10; vigsm8k 15, vimathqa 5, math_vi 2, vnhsge 1), `report/results/hard-set-val-20261227/`; thiếu xa so với 200–300 dự kiến; chưa tick. Đề xuất: mở rộng định nghĩa khó = val có nhãn ≥1 (local sai, ~260 câu) cho chain rẻ, giữ 23 câu nhãn 2/3 là tập con "khó nhất"; test để dành tuần 6.)_
 - [ ] docs/templates/progress.md.
 
 ---

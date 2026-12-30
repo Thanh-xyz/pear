@@ -1,0 +1,4 @@
+pair,left_tier,right_tier,numerator,denominator,rate
+local_correct_flash_wrong,local,flash,0,261,0.0
+local_correct_pro_wrong,local,pro,0,23,0.0
+flash_correct_pro_wrong,flash,pro,0,23,0.0

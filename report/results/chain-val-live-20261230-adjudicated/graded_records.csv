@@ -1,0 +1,89 @@
+config,id,gold,label,answer_type,record_status,correct,pred,candidate,grade_status,grade_method,cost_usd,latency_s,verify_loops,adjudicated_correct,adjudicator
+C0,math-counting_and_probability-250,\frac{2}{7},2,expr,completed,True,2/7,2/7,correct,exact_rational_expression,0.00018579,2.1233472609965247,0.0,,
+C1,math-counting_and_probability-250,\frac{2}{7},2,expr,completed,True,\(\displaystyle \frac{2}{7}\),\(\displaystyle \frac{2}{7}\),correct,exact_rational_expression,0.00048112999999999997,68.3432523349984,0.0,,
+C2,math-counting_and_probability-250,\frac{2}{7},2,expr,completed,True,2/7,2/7,correct,exact_rational_expression,0.0013177899999999999,171.65560400400136,1.0,,
+C2-mix,math-counting_and_probability-250,\frac{2}{7},2,expr,completed,True,\(\displaystyle \frac{2}{7}\),\(\displaystyle \frac{2}{7}\),correct,exact_rational_expression,0.00310366,124.71616365799855,2.0,,
+C0,vigsm8k-test-1187,5,3,number,completed,,,5 giờ,unsupported_number_format,,0.00025058999999999997,55.677415667996684,0.0,True,"AI (Claude), chưa có người duyệt"
+C1,vigsm8k-test-1187,5,3,number,completed,,,5 giờ,unsupported_number_format,,0.00049694,60.65639795899915,0.0,True,"AI (Claude), chưa có người duyệt"
+C2,vigsm8k-test-1187,5,3,number,completed,,,5 giờ,unsupported_number_format,,0.00166958,179.50143530100468,1.0,True,"AI (Claude), chưa có người duyệt"
+C2-mix,vigsm8k-test-1187,5,3,number,completed,,,5 giờ**,unsupported_number_format,,0.0017825799999999998,64.45398318200023,1.0,True,"AI (Claude), chưa có người duyệt"
+C0,vigsm8k-test-510,525,2,number,completed,,,525 calo mỗi ngày,unsupported_number_format,,0.00025083,55.657259694999084,0.0,True,"AI (Claude), chưa có người duyệt"
+C1,vigsm8k-test-510,525,2,number,completed,,,} \; \approx 522\ \text{cal/ngày}},unsupported_number_format,,0.00089975,60.930094679999456,0.0,False,"AI (Claude), chưa có người duyệt"
+C2,vigsm8k-test-510,525,2,number,completed,,,525 calo/ngày,unsupported_number_format,,0.00179609,179.38638860599895,1.0,True,"AI (Claude), chưa có người duyệt"
+C2-mix,vigsm8k-test-510,525,2,number,completed,,,}522\ \text{calo/ngày (xấp xỉ)}},unsupported_number_format,,0.0027887199999999997,64.66819417200168,1.0,False,"AI (Claude), chưa có người duyệt"
+C0,vigsm8k-test-942,205,2,number,completed,False,715/4,178.75,incorrect,exact_numeric,0.00016042,54.470971496994025,0.0,,
+C1,vigsm8k-test-942,205,2,number,completed,False,715/4,"178,75",incorrect,exact_numeric,0.00043233,60.7624884800025,0.0,,
+C2,vigsm8k-test-942,205,2,number,completed,False,715/4,178.75,incorrect,exact_numeric,0.0011891,179.92559636799706,1.0,,
+C2-mix,vigsm8k-test-942,205,2,number,error,,,,not_graded,,,82.37066908899578,1.0,,
+C0,vigsm8k-train-1111,42,3,number,completed,,,$282.00,unsupported_number_format,,0.00022979999999999997,39.33695310400071,0.0,,
+C1,vigsm8k-train-1111,42,3,number,completed,,,79.5 USD,unsupported_number_format,,0.00070548,58.69173653300095,0.0,,
+C2,vigsm8k-train-1111,42,3,number,completed,,,282 \$,unsupported_number_format,,0.00159655,179.09227195400308,1.0,,
+C2-mix,vigsm8k-train-1111,42,3,number,completed,,,79.50 USD,unsupported_number_format,,0.00139763,62.918665270997735,1.0,,
+C0,vigsm8k-train-3155,110,2,number,completed,True,110,110,correct,exact_numeric,0.00042996999999999995,57.418296403004206,0.0,,
+C1,vigsm8k-train-3155,110,2,number,completed,True,110,110,correct,exact_numeric,0.00073951,60.49884078899777,0.0,,
+C2,vigsm8k-train-3155,110,2,number,completed,True,110,110,correct,exact_numeric,0.00196016,180.83977631300513,1.0,,
+C2-mix,vigsm8k-train-3155,110,2,number,completed,True,110,110,correct,exact_numeric,0.0025274399999999997,63.6071796920005,1.0,,
+C0,vigsm8k-train-3432,8,2,number,completed,True,8,8,correct,exact_numeric,0.00022682,55.79768605600111,0.0,,
+C1,vigsm8k-train-3432,8,2,number,completed,False,17,17,incorrect,exact_numeric,0.00072877,60.80321988400101,0.0,,
+C2,vigsm8k-train-3432,8,2,number,completed,True,8,8,correct,exact_numeric,0.00131894,179.48778201200184,1.0,,
+C2-mix,vigsm8k-train-3432,8,2,number,completed,False,17,17,incorrect,exact_numeric,0.0018467800000000001,61.82003428600001,1.0,,
+C0,vigsm8k-train-4186,12,3,number,completed,,,$1.5,unsupported_number_format,,0.00028141999999999994,59.37521927000489,0.0,,
+C1,vigsm8k-train-4186,12,3,number,completed,,,$1.5\ \text{đô la}$,unsupported_number_format,,0.00058528,57.87187114099652,0.0,,
+C2,vigsm8k-train-4186,12,3,number,timeout,,,,not_graded,,,,,,
+C2-mix,vigsm8k-train-4186,12,3,number,completed,False,5,5,incorrect,exact_numeric,0.0015980400000000002,62.869171682,1.0,,
+C0,vigsm8k-train-4555,4,3,number,completed,,,2 tuần và 6 ngày,unsupported_number_format,,0.00039327,6.530416955000021,0.0,False,"AI (Claude), chưa có người duyệt"
+C1,vigsm8k-train-4555,4,3,number,completed,,,2 tuần,unsupported_number_format,,0.00052815,58.140438184999994,0.0,False,"AI (Claude), chưa có người duyệt"
+C2,vigsm8k-train-4555,4,3,number,completed,,,2 tuần. (còn dư 6 ngày),unsupported_number_format,,0.0012540799999999999,179.73912292699998,1.0,False,"AI (Claude), chưa có người duyệt"
+C2-mix,vigsm8k-train-4555,4,3,number,completed,,,\(\displaystyle \frac{20}{7}\text{ tuần}\approx 2.86\text{ tuần}\) (hay \(2\) tuần + \(6\) ngày),unsupported_number_format,,0.00111612,64.38078028200005,1.0,False,"AI (Claude), chưa có người duyệt"
+C0,vigsm8k-train-5526,625,2,number,completed,True,625,625,correct,exact_numeric,0.000158,55.389885651999975,0.0,,
+C1,vigsm8k-train-5526,625,2,number,completed,True,625,625,correct,exact_numeric,0.0005072999999999999,60.642724896000004,0.0,,
+C2,vigsm8k-train-5526,625,2,number,completed,True,625,625**,correct,exact_numeric,0.00126012,181.17008432,1.0,,
+C2-mix,vigsm8k-train-5526,625,2,number,completed,True,625,625,correct,exact_numeric,0.0016519899999999999,63.40794987000004,1.0,,
+C0,vigsm8k-train-5563,4,2,number,completed,True,4,4,correct,exact_numeric,0.00039553999999999994,55.0718563490002,0.0,,
+C1,vigsm8k-train-5563,4,2,number,completed,True,4,4,correct,exact_numeric,0.0012468099999999999,61.9985150089999,0.0,,
+C2,vigsm8k-train-5563,4,2,number,completed,,,,ambiguous_final,,0.00578039,300.73500387900003,2.0,False,"AI (Claude), chưa có người duyệt"
+C2-mix,vigsm8k-train-5563,4,2,number,error,,,,not_graded,,,89.44715674700001,1.0,,
+C0,vigsm8k-train-6025,14,3,number,completed,,,"Bạn của Kendra nhận 10 cây bút, bạn của Tony nhận 4 cây bút",unsupported_number_format,,0.00048577999999999995,28.403245979000076,0.0,,
+C1,vigsm8k-train-6025,14,3,number,completed,,,"Bạn của Kendra nhận \(10\) cây bút, bạn của Tony nhận \(4\) cây bút",unsupported_number_format,,0.00057664,60.808776827999964,0.0,,
+C2,vigsm8k-train-6025,14,3,number,completed,True,14,14,correct,exact_numeric,0.00278184,299.73695558500003,2.0,,
+C2-mix,vigsm8k-train-6025,14,3,number,completed,,,"Nếu Kendra có \(n\) người bạn và Tony có \(m\) người bạn, mỗi người bạn của Kendra nhận \(\frac{10}{n}\) cây bút, còn mỗi người bạn của Tony nhận \(\frac{4}{m}\) cây bút. (Ví dụ: \(n=m=2\) → 5 cây và 2 cây cho mỗi bạn)",unsupported_number_format,,0.0034480299999999995,123.42086708300008,2.0,,
+C0,vigsm8k-train-6121,90,2,number,completed,,,$90,unsupported_number_format,,0.00030912,55.47714999000027,0.0,True,"AI (Claude), chưa có người duyệt"
+C1,vigsm8k-train-6121,90,2,number,completed,,,$90$ USD,unsupported_number_format,,0.00074149,60.70891284900017,0.0,True,"AI (Claude), chưa có người duyệt"
+C2,vigsm8k-train-6121,90,2,number,completed,,,90 USD,unsupported_number_format,,0.00187591,179.51473512799976,1.0,True,"AI (Claude), chưa có người duyệt"
+C2-mix,vigsm8k-train-6121,90,2,number,completed,False,170,170**,incorrect,exact_numeric,0.00160352,63.32587075699985,1.0,,
+C0,vigsm8k-train-6409,90,3,number,completed,False,180,180,incorrect,exact_numeric,0.00027683,56.24530869599994,0.0,,
+C1,vigsm8k-train-6409,90,3,number,completed,False,180,180,incorrect,exact_numeric,0.0006452999999999999,61.53862967499981,0.0,,
+C2,vigsm8k-train-6409,90,3,number,completed,True,90,90,correct,exact_numeric,0.00153561,178.99593623700002,1.0,,
+C2-mix,vigsm8k-train-6409,90,3,number,completed,True,90,90**,correct,exact_numeric,0.0015679700000000001,63.99210514000015,1.0,,
+C0,vigsm8k-train-6901,2,2,number,completed,True,2,2,correct,exact_numeric,0.00019462,55.36128126199992,0.0,,
+C1,vigsm8k-train-6901,2,2,number,completed,True,2,2,correct,exact_numeric,0.00040476,60.713328041000295,0.0,,
+C2,vigsm8k-train-6901,2,2,number,completed,True,2,2,correct,exact_numeric,0.00122854,180.46432138399996,1.0,,
+C2-mix,vigsm8k-train-6901,2,2,number,completed,True,2,2,correct,exact_numeric,0.00089797,69.3134535260001,1.0,,
+C0,vigsm8k-train-7135,288,3,number,completed,True,288,288,correct,exact_numeric,0.00035518,49.756320607999896,0.0,,
+C1,vigsm8k-train-7135,288,3,number,completed,False,24,24,incorrect,exact_numeric,0.0005142,61.91390845399974,0.0,,
+C2,vigsm8k-train-7135,288,3,number,completed,False,24,24**,incorrect,exact_numeric,0.00117453,178.47331472299993,1.0,,
+C2-mix,vigsm8k-train-7135,288,3,number,error,,,,not_graded,,,58.46036101000027,0.0,,
+C0,vimathqa-vimathqa_train_v1-1137,A,3,mcq,completed,,,Sai,ambiguous_or_invalid_choice,,0.00017714999999999997,2.0569704469999124,0.0,False,"AI (Claude), chưa có người duyệt"
+C1,vimathqa-vimathqa_train_v1-1137,A,3,mcq,completed,False,B,B. Sai,incorrect,single_mcq_letter,0.00105043,62.446128529999896,0.0,,
+C2,vimathqa-vimathqa_train_v1-1137,A,3,mcq,completed,True,A,A. Đúng,correct,single_mcq_letter,0.0030662300000000005,299.43149062700013,2.0,,
+C2-mix,vimathqa-vimathqa_train_v1-1137,A,3,mcq,completed,False,B,**B. Sai**,incorrect,single_mcq_letter,0.0031656799999999997,63.77144304800004,1.0,,
+C0,vimathqa-vimathqa_train_v1-2115,B,3,mcq,completed,,,a = 0;9,ambiguous_or_invalid_choice,,0.00023257999999999997,55.836875856999995,0.0,False,"AI (Claude), chưa có người duyệt"
+C1,vimathqa-vimathqa_train_v1-2115,B,3,mcq,completed,,,C. a = 0;9,ambiguous_or_invalid_choice,,0.00060176,62.35761356499961,0.0,False,"AI (Claude), chưa có người duyệt"
+C2,vimathqa-vimathqa_train_v1-2115,B,3,mcq,completed,,,,ambiguous_final,,0.0017194900000000002,177.07417430700025,1.0,False,"AI (Claude), chưa có người duyệt"
+C2-mix,vimathqa-vimathqa_train_v1-2115,B,3,mcq,completed,,,,ambiguous_final,,0.00220873,65.00170088399955,1.0,False,"AI (Claude), chưa có người duyệt"
+C0,vimathqa-vimathqa_train_v1-3246,A,2,mcq,completed,,,ĐÚNG,ambiguous_or_invalid_choice,,0.00024148,57.48557051100033,0.0,True,"AI (Claude), chưa có người duyệt"
+C1,vimathqa-vimathqa_train_v1-3246,A,2,mcq,completed,True,A,A. ĐÚNG}},correct,single_mcq_letter,0.0008513500000000001,58.12044064499969,0.0,,
+C2,vimathqa-vimathqa_train_v1-3246,A,2,mcq,completed,True,A,A. ĐÚNG,correct,single_mcq_letter,0.0019475400000000002,184.09560747199976,1.0,,
+C2-mix,vimathqa-vimathqa_train_v1-3246,A,2,mcq,completed,True,A,A. ĐÚNG,correct,single_mcq_letter,0.00194214,62.53911538700049,1.0,,
+C0,vimathqa-vimathqa_train_v1-3398,C,2,mcq,completed,,,"678,9",ambiguous_or_invalid_choice,,0.00017986,52.42567147199952,0.0,True,"AI (Claude), chưa có người duyệt"
+C1,vimathqa-vimathqa_train_v1-3398,C,2,mcq,completed,,,"678,9",ambiguous_or_invalid_choice,,0.00048727,60.11993706599969,0.0,True,"AI (Claude), chưa có người duyệt"
+C2,vimathqa-vimathqa_train_v1-3398,C,2,mcq,completed,,,"678,9",ambiguous_or_invalid_choice,,0.0010552500000000002,180.5202548139996,1.0,True,"AI (Claude), chưa có người duyệt"
+C2-mix,vimathqa-vimathqa_train_v1-3398,C,2,mcq,completed,,,"678,9",ambiguous_or_invalid_choice,,0.0013986299999999999,62.486754317000305,1.0,True,"AI (Claude), chưa có người duyệt"
+C0,vimathqa-vimathqa_train_v1-6460,A,3,mcq,completed,,,"5,246",ambiguous_or_invalid_choice,,0.00028577999999999996,56.842586338999354,0.0,False,"AI (Claude), chưa có người duyệt"
+C1,vimathqa-vimathqa_train_v1-6460,A,3,mcq,completed,,,"5,246**",ambiguous_or_invalid_choice,,0.00061307,61.02086136200069,0.0,False,"AI (Claude), chưa có người duyệt"
+C2,vimathqa-vimathqa_train_v1-6460,A,3,mcq,completed,,,"} 5,246",ambiguous_or_invalid_choice,,0.00146546,179.14029956499962,1.0,False,"AI (Claude), chưa có người duyệt"
+C2-mix,vimathqa-vimathqa_train_v1-6460,A,3,mcq,completed,,,C}},ambiguous_or_invalid_choice,,0.00152159,62.65831295099997,1.0,False,"AI (Claude), chưa có người duyệt"
+C0,vnhsge-MET_Math_IE_2023_32,D,2,mcq,completed,True,D,D,correct,single_mcq_letter,0.00029987,57.18903774699993,0.0,,
+C1,vnhsge-MET_Math_IE_2023_32,D,2,mcq,completed,True,D,D**,correct,single_mcq_letter,0.0008792100000000001,61.256374145000336,0.0,,
+C2,vnhsge-MET_Math_IE_2023_32,D,2,mcq,completed,,,D}},ambiguous_or_invalid_choice,,0.0019277000000000003,179.4772639999992,1.0,True,"AI (Claude), chưa có người duyệt"
+C2-mix,vnhsge-MET_Math_IE_2023_32,D,2,mcq,error,,,,not_graded,,,2.36476725600005,0.0,,

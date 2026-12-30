@@ -1,0 +1,17 @@
+{
+  "seed": 20261227,
+  "scope": "val",
+  "input_hashes": {
+    "labels": "3925fd656b4475a2879158caa88e2dcbb8435353053fa34e1e9332c1b5096edf",
+    "dataset": "4fc89fd8af686239079451c14ae3f2cf616a4b06ce4c315f465ee1ca5dfe7128"
+  },
+  "input_rows": {
+    "labels": 987,
+    "dataset": 2995
+  },
+  "val_registry_ids": 493,
+  "matched_val_label_ids": 493,
+  "pair_rows": 3,
+  "selected_unique_ids": 0,
+  "null_correctness_excluded_from_pair_denominator": true
+}

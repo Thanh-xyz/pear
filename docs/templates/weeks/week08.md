@@ -8,9 +8,9 @@
 
 ## Ngày 1–2 (T2–T3 11–12/01): Bù phần bị trễ
 
-- [ ] Mở docs/templates/progress.md, liệt kê mọi checklist chưa xong từ tuần 1–7.
+- [x] Mở docs/templates/progress.md, liệt kê mọi checklist chưa xong từ tuần 1–7. _(27/12 AP12005b gate PASS: bảng phân loại ô chưa xong tuần 1–7 theo (a) API live / (b) Kaggle / (c) người / (d) offline / (e) bỏ, `docs/2026-12-27/reports/AP12005b-remaining-and-limitations.md`; chưa chuyển mục Hạn chế vào báo cáo chính.)_
 - [ ] Ưu tiên theo thứ tự: **phần bắt buộc** (PLAN.md mục 6), sau đó số liệu test còn thiếu, cuối cùng phần cộng điểm.
-- [ ] Phần nào bỏ hẳn thì chuyển thành "Hạn chế / Hướng phát triển" trong báo cáo.
+- [x] Phần nào bỏ hẳn thì chuyển thành "Hạn chế / Hướng phát triển" trong báo cáo. _(27/12 AP12012 gate PASS/review WARN: mục "Hạn chế và Hướng phát triển" đã thêm vào `report/draft.md` (28 ID cascade chưa kết luận, PhoBERT pro n=23, test chỉ có cận accuracy, hard set 23 câu, non-monotonic, cost null, chờ GPU/quota, claim lịch sử không truy được); chưa kiểm hash/link artifact độc lập.)_
 
 ## Ngày 3 (T4 13/01): Slide
 

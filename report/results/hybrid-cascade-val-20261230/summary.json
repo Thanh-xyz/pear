@@ -1,0 +1,185 @@
+{
+  "task_id": "AP14004",
+  "scope": "val only; prediction IDs intersect assigned cascade labels; test metrics not used",
+  "rows": 475,
+  "label_counts": {
+    "0": 219,
+    "1": 234,
+    "2": 12,
+    "3": 10
+  },
+  "source_counts": {
+    "math_vi": 131,
+    "vigsm8k": 165,
+    "vimathqa": 148,
+    "vnhsge": 31
+  },
+  "split_counts": {
+    "val": 475
+  },
+  "threshold_selection": {
+    "router": {
+      "selected_threshold": 0.43,
+      "selection": "maximize accuracy_lower_bound, then accuracy_upper_bound, then minimize mean_tiers_invoked",
+      "in_sample": true,
+      "grid_size": 101
+    },
+    "hybrid_cascade": {
+      "selected_threshold": 0.43,
+      "selection": "maximize accuracy_lower_bound, then accuracy_upper_bound, then minimize mean_tiers_invoked",
+      "in_sample": true,
+      "grid_size": 101
+    }
+  },
+  "policies": [
+    {
+      "policy": "always_pro",
+      "threshold": null,
+      "rows": 475,
+      "correct_observed": 22,
+      "correct_missing": 453,
+      "known_correct": 12,
+      "accuracy_known_observed": 0.5454545454545454,
+      "accuracy_lower_bound": 0.02526315789473684,
+      "accuracy_upper_bound": 0.9789473684210527,
+      "skipped_or_unknown_not_counted_as_wrong": 453,
+      "cost_usd_total": null,
+      "cost_known_subtotal_usd": null,
+      "cost_missing_rows": 475,
+      "latency_total_s": null,
+      "latency_known_subtotal_s": null,
+      "latency_missing_rows": 475,
+      "final_tier_counts": {
+        "local": 0,
+        "flash": 0,
+        "pro": 475
+      },
+      "final_tier_shares": {
+        "local": 0.0,
+        "flash": 0.0,
+        "pro": 1.0
+      },
+      "tier_invocation_rates": {
+        "local": 0.0,
+        "flash": 0.0,
+        "pro": 1.0
+      },
+      "mean_tiers_invoked": 1.0,
+      "cost_basis": "unknown_no_complete_per_tier_val_telemetry",
+      "latency_basis": "unknown_no_complete_per_tier_val_telemetry"
+    },
+    {
+      "policy": "pure_cascade",
+      "threshold": null,
+      "rows": 475,
+      "correct_observed": 475,
+      "correct_missing": 0,
+      "known_correct": 465,
+      "accuracy_known_observed": 0.9789473684210527,
+      "accuracy_lower_bound": 0.9789473684210527,
+      "accuracy_upper_bound": 0.9789473684210527,
+      "skipped_or_unknown_not_counted_as_wrong": 0,
+      "cost_usd_total": null,
+      "cost_known_subtotal_usd": null,
+      "cost_missing_rows": 475,
+      "latency_total_s": null,
+      "latency_known_subtotal_s": null,
+      "latency_missing_rows": 475,
+      "final_tier_counts": {
+        "local": 219,
+        "flash": 234,
+        "pro": 22
+      },
+      "final_tier_shares": {
+        "local": 0.4610526315789474,
+        "flash": 0.4926315789473684,
+        "pro": 0.04631578947368421
+      },
+      "tier_invocation_rates": {
+        "local": 1.0,
+        "flash": 0.5389473684210526,
+        "pro": 0.04631578947368421
+      },
+      "mean_tiers_invoked": 1.585263157894737,
+      "cost_basis": "unknown_no_complete_per_tier_val_telemetry",
+      "latency_basis": "unknown_no_complete_per_tier_val_telemetry"
+    },
+    {
+      "policy": "router",
+      "threshold": 0.43,
+      "rows": 475,
+      "correct_observed": 433,
+      "correct_missing": 42,
+      "known_correct": 295,
+      "accuracy_known_observed": 0.6812933025404158,
+      "accuracy_lower_bound": 0.6210526315789474,
+      "accuracy_upper_bound": 0.7094736842105264,
+      "skipped_or_unknown_not_counted_as_wrong": 42,
+      "cost_usd_total": null,
+      "cost_known_subtotal_usd": null,
+      "cost_missing_rows": 475,
+      "latency_total_s": null,
+      "latency_known_subtotal_s": null,
+      "latency_missing_rows": 475,
+      "final_tier_counts": {
+        "local": 311,
+        "flash": 161,
+        "pro": 3
+      },
+      "final_tier_shares": {
+        "local": 0.6547368421052632,
+        "flash": 0.3389473684210526,
+        "pro": 0.00631578947368421
+      },
+      "tier_invocation_rates": {
+        "local": 0.6547368421052632,
+        "flash": 0.3389473684210526,
+        "pro": 0.00631578947368421
+      },
+      "mean_tiers_invoked": 1.0,
+      "cost_basis": "unknown_no_complete_per_tier_val_telemetry",
+      "latency_basis": "unknown_no_complete_per_tier_val_telemetry"
+    },
+    {
+      "policy": "hybrid_cascade",
+      "threshold": 0.43,
+      "rows": 475,
+      "correct_observed": 433,
+      "correct_missing": 42,
+      "known_correct": 295,
+      "accuracy_known_observed": 0.6812933025404158,
+      "accuracy_lower_bound": 0.6210526315789474,
+      "accuracy_upper_bound": 0.7094736842105264,
+      "skipped_or_unknown_not_counted_as_wrong": 42,
+      "cost_usd_total": null,
+      "cost_known_subtotal_usd": null,
+      "cost_missing_rows": 475,
+      "latency_total_s": null,
+      "latency_known_subtotal_s": null,
+      "latency_missing_rows": 475,
+      "final_tier_counts": {
+        "local": 311,
+        "flash": 161,
+        "pro": 3
+      },
+      "final_tier_shares": {
+        "local": 0.6547368421052632,
+        "flash": 0.3389473684210526,
+        "pro": 0.00631578947368421
+      },
+      "tier_invocation_rates": {
+        "local": 0.6547368421052632,
+        "flash": 0.3452631578947368,
+        "pro": 0.00631578947368421
+      },
+      "mean_tiers_invoked": 1.0063157894736843,
+      "cost_basis": "unknown_no_complete_per_tier_val_telemetry",
+      "latency_basis": "unknown_no_complete_per_tier_val_telemetry"
+    }
+  ],
+  "limits": [
+    "Skipped cascade tiers remain unknown; accuracy bounds are lower=known correct/n and upper=(known correct+unknown)/n.",
+    "No complete per-tier val cost or latency telemetry was supplied; cumulative cost and latency are null.",
+    "Thresholds were selected on this val frame and are in-sample, not a held-out estimate."
+  ]
+}
