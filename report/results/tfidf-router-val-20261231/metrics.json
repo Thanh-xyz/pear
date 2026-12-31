@@ -1,0 +1,41 @@
+{
+  "selected": {
+    "C": 0.01,
+    "class_weight": null,
+    "mean_tier_auc": 0.5472995450363737
+  },
+  "complete_tier_rows": 23,
+  "val_rows": 480,
+  "auc_by_tier": [
+    {
+      "tier": "local",
+      "n": 480,
+      "positive": 219,
+      "negative": 261,
+      "auc": 0.6432757745936774
+    },
+    {
+      "tier": "flash",
+      "n": 261,
+      "positive": 238,
+      "negative": 23,
+      "auc": 0.537084398976982
+    },
+    {
+      "tier": "pro",
+      "n": 23,
+      "positive": 13,
+      "negative": 10,
+      "auc": 0.46153846153846156
+    }
+  ],
+  "local_baseline_accuracy": 0.0,
+  "pro_baseline_accuracy": 0.5652173913043478,
+  "apgr": 0.5,
+  "cpt50": 1.0,
+  "cpt80": 1.0,
+  "accuracy_at_cost_30pct_b2": null,
+  "cost_source": null,
+  "policy_scope": "val; selected-tier missing correctness excluded from accuracy denominator",
+  "cost_30pct_b2_note": "null: no per-tier costs in allowed inputs"
+}

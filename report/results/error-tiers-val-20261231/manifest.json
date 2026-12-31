@@ -1,0 +1,36 @@
+{
+  "task_id": "AP15003",
+  "input_files": {
+    "cascade_labels": {
+      "path": "data/processed/audits/2026-12-26/cascade-export/labels-cascade.jsonl",
+      "sha256": "ff4caeb4b9ee207c125825fa6f649193a32991714fc1623bd3614581ec04d75d"
+    },
+    "phobert_val_predictions": {
+      "path": "models/phobert_router/val_predictions_phobert.jsonl",
+      "sha256": "13f8688ca1a9d86b6b2c10fa58f397c28ee848c8d266f97f629389a2930c0c6a"
+    },
+    "router_summary_manifest": {
+      "path": "report/results/router-summary-val-20261227/manifest.json",
+      "sha256": "4abdaece05dd1569c0e41ad5370b48bc09abe27b338b3bce066830d21000351c"
+    },
+    "eval_simulate": {
+      "path": "eval/simulate.py",
+      "sha256": "5ef844d66560a87d08357bab7aacef18d3268a834ad9059f9afa8488af8aa358"
+    }
+  },
+  "manifest": {
+    "path": "report/results/hybrid-cascade-val-20261230/manifest.json",
+    "sha256": "14f32f1bb04e48c5ad5c57e5c9d3607f7c9f20382652a7a21e1bd675349df756"
+  },
+  "config": {
+    "path": "configs/models.yaml",
+    "sha256": "cf32dd6f8df4a625cdca7ff116c15b2daca3df03934a17f91870e73fc7d83985"
+  },
+  "rows": 475,
+  "outputs": {
+    "summary.json": "9be7bcf284b56e69132af31d2bf119c70a232e9b8b8082f306212da51b0035dd",
+    "threshold_sweep.csv": "c58ab734152e7ffed5547c746e1dfe179e6cc14638c3403fa35296b14500896c",
+    "details.csv": "5691a4aefec19bf3d7b160bc92f20b7a97954a8610bb2d6453c03177cf6262c2",
+    "manifest.json": "4bc07025816463db60e2fe71d06b07400a43789d6b32a3aaa4982f66ad6443f2"
+  }
+}

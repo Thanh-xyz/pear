@@ -84,11 +84,11 @@ eval/plots.py              # Pareto, latency
 
 ## Ngày 3 (T4 09/12): R2 TF-IDF
 
-- [ ] TF-IDF word (1–2 gram) + char (2–5 gram, `analyzer="char_wb"`) + Logistic Regression.
+- [x] TF-IDF word (1–2 gram) + char (2–5 gram, `analyzer="char_wb"`) + Logistic Regression. _(31/12: chạy `scripts/eval_tfidf_router_val.py`; `docs/2026-12-31/reports/cache-theta-tfidf.md`)_
   Hai cách: (a) đa lớp nhãn 0/1/2/3; (b) một bộ phân loại nhị phân cho mỗi tầng: "tầng t có đúng không".
   **(b) tốt hơn** cho routing có ngưỡng, nên làm (b) làm chính, (a) để so sánh.
 - [x] Tách từ tiếng Việt: đã thử `pyvi` cho word n-gram so với không tách trên `train394` OOF (`word_tokenizer="pyvi"` trong `TfidfRouter`); còn tùy chọn `underthesea` nếu cần.
-- [ ] Tune `C`, class_weight trên val. Báo cáo AUC từng tầng.
+- [x] Tune `C`, class_weight trên val. Báo cáo AUC từng tầng. _(31/12: C=0,01 trên val; AUC local 0,643/flash 0,537/pro 0,462)_
 
 ## Ngày 4 (T5 10/12): R3 Embedding
 
@@ -107,7 +107,7 @@ eval/plots.py              # Pareto, latency
 
 - [x] Viết ghi chú phương pháp R1–R3 vào `docs/templates/notes/methods.md` (dùng lại cho chương 5 của báo cáo).
 - [x] Lưu model đã train (`joblib`) vào `models/` (gitignore) — đã xuất 5 file chẩn đoán trên `train394` kèm `models/manifest.json` (sẽ re-export bản chính thức sau khi tune `val`).
-- [ ] Chuẩn bị dữ liệu cho PhoBERT trên Kaggle: upload `labels.jsonl` (train/val) thành Kaggle Dataset (private).
+- [x] Chuẩn bị dữ liệu cho PhoBERT trên Kaggle: upload `labels.jsonl` (train/val) thành Kaggle Dataset (private). _(31/12: dataset private `nlp-math-router` đã dùng để train trên Kaggle)_
 - [ ] docs/templates/progress.md.
 
 ---

@@ -1,0 +1,259 @@
+{
+  "task_id": "AP15003",
+  "scope": "PhoBERT val IDs intersect assigned cascade labels only; test not accessed",
+  "rows": 475,
+  "label_counts": {
+    "0": 219,
+    "1": 234,
+    "2": 12,
+    "3": 10
+  },
+  "source_counts": {
+    "math_vi": 131,
+    "vigsm8k": 165,
+    "vimathqa": 148,
+    "vnhsge": 31
+  },
+  "threshold_selection": {
+    "three_tier": {
+      "threshold": 0.42,
+      "objective": "maximize observed correctness count; tie-break fewer over, fewer under, then modeled cost when complete",
+      "in_sample": true
+    },
+    "two_tier": {
+      "threshold": 0.0,
+      "objective": "maximize observed correctness count; tie-break fewer over, fewer under, then modeled cost when complete",
+      "in_sample": true
+    }
+  },
+  "at_threshold_0_43": [
+    {
+      "policy": "three_tier_local_flash_pro",
+      "threshold": 0.43,
+      "rows": 475,
+      "error_findings": 170,
+      "under_count": 128,
+      "over_count": 42,
+      "aligned_count": 295,
+      "label3_no_correct_tier": 10,
+      "under_rate_all": 0.2694736842105263,
+      "over_rate_all": 0.08842105263157894,
+      "under_rate_label0_2": 0.2752688172043011,
+      "over_rate_label0_2": 0.09032258064516129,
+      "quality_known_correct": 295,
+      "quality_denominator_label0_2": 465,
+      "quality_on_label3": null,
+      "by_source": {
+        "math_vi": {
+          "under": 9,
+          "over": 27,
+          "aligned": 95,
+          "no_correct_tier_label3": 0
+        },
+        "vigsm8k": {
+          "under": 51,
+          "over": 12,
+          "aligned": 95,
+          "no_correct_tier_label3": 7
+        },
+        "vimathqa": {
+          "under": 52,
+          "over": 3,
+          "aligned": 90,
+          "no_correct_tier_label3": 3
+        },
+        "vnhsge": {
+          "under": 16,
+          "over": 0,
+          "aligned": 15,
+          "no_correct_tier_label3": 0
+        }
+      },
+      "modeled_cost": {
+        "modeled_usd_total": null,
+        "modeled_usd_by_routing_error": {
+          "under": {
+            "usd": null,
+            "known_calls": 0,
+            "missing_calls": 128
+          },
+          "over": {
+            "usd": null,
+            "known_calls": 0,
+            "missing_calls": 42
+          },
+          "aligned": {
+            "usd": null,
+            "known_calls": 0,
+            "missing_calls": 295
+          },
+          "no_correct_tier_label3": {
+            "usd": null,
+            "known_calls": 0,
+            "missing_calls": 10
+          }
+        },
+        "calls_with_token_records": 0,
+        "calls_missing_tokens": 475,
+        "pro_price_multiplier": 1.0,
+        "cost_basis": "public_list_price_modeled_not_billed"
+      },
+      "pro_price_minus_50pct": {
+        "modeled_usd_total": null,
+        "modeled_usd_by_routing_error": {
+          "under": {
+            "usd": null,
+            "known_calls": 0,
+            "missing_calls": 128
+          },
+          "over": {
+            "usd": null,
+            "known_calls": 0,
+            "missing_calls": 42
+          },
+          "aligned": {
+            "usd": null,
+            "known_calls": 0,
+            "missing_calls": 295
+          },
+          "no_correct_tier_label3": {
+            "usd": null,
+            "known_calls": 0,
+            "missing_calls": 10
+          }
+        },
+        "calls_with_token_records": 0,
+        "calls_missing_tokens": 475,
+        "pro_price_multiplier": 0.5,
+        "cost_basis": "public_list_price_modeled_not_billed"
+      }
+    },
+    {
+      "policy": "two_tier_flash_pro",
+      "threshold": 0.43,
+      "rows": 475,
+      "error_findings": 17,
+      "under_count": 11,
+      "over_count": 6,
+      "aligned_count": 448,
+      "label3_no_correct_tier": 10,
+      "under_rate_all": 0.023157894736842106,
+      "over_rate_all": 0.01263157894736842,
+      "under_rate_label0_2": 0.023655913978494623,
+      "over_rate_label0_2": 0.012903225806451613,
+      "quality_known_correct": 448,
+      "quality_denominator_label0_2": 465,
+      "quality_on_label3": null,
+      "by_source": {
+        "math_vi": {
+          "under": 1,
+          "over": 0,
+          "aligned": 130,
+          "no_correct_tier_label3": 0
+        },
+        "vigsm8k": {
+          "under": 7,
+          "over": 6,
+          "aligned": 145,
+          "no_correct_tier_label3": 7
+        },
+        "vimathqa": {
+          "under": 2,
+          "over": 0,
+          "aligned": 143,
+          "no_correct_tier_label3": 3
+        },
+        "vnhsge": {
+          "under": 1,
+          "over": 0,
+          "aligned": 30,
+          "no_correct_tier_label3": 0
+        }
+      },
+      "modeled_cost": {
+        "modeled_usd_total": null,
+        "modeled_usd_by_routing_error": {
+          "under": {
+            "usd": null,
+            "known_calls": 0,
+            "missing_calls": 11
+          },
+          "over": {
+            "usd": null,
+            "known_calls": 0,
+            "missing_calls": 6
+          },
+          "aligned": {
+            "usd": null,
+            "known_calls": 0,
+            "missing_calls": 448
+          },
+          "no_correct_tier_label3": {
+            "usd": null,
+            "known_calls": 0,
+            "missing_calls": 10
+          }
+        },
+        "calls_with_token_records": 0,
+        "calls_missing_tokens": 475,
+        "pro_price_multiplier": 1.0,
+        "cost_basis": "public_list_price_modeled_not_billed"
+      },
+      "pro_price_minus_50pct": {
+        "modeled_usd_total": null,
+        "modeled_usd_by_routing_error": {
+          "under": {
+            "usd": null,
+            "known_calls": 0,
+            "missing_calls": 11
+          },
+          "over": {
+            "usd": null,
+            "known_calls": 0,
+            "missing_calls": 6
+          },
+          "aligned": {
+            "usd": null,
+            "known_calls": 0,
+            "missing_calls": 448
+          },
+          "no_correct_tier_label3": {
+            "usd": null,
+            "known_calls": 0,
+            "missing_calls": 10
+          }
+        },
+        "calls_with_token_records": 0,
+        "calls_missing_tokens": 475,
+        "pro_price_multiplier": 0.5,
+        "cost_basis": "public_list_price_modeled_not_billed"
+      }
+    }
+  ],
+  "pro_price_sensitivity": {
+    "price_basis": "configs/models.yaml public list prices; modeled only, not billed",
+    "discount": 0.5,
+    "best_threshold_with_50pct_pro_price": null,
+    "reason_null": "val records have no per-tier input/output token counts; monetary objective and price-driven threshold shift are not identifiable"
+  },
+  "list_prices_per_million_usd": {
+    "local": {
+      "input": 0.0,
+      "output": 0.0
+    },
+    "flash": {
+      "input": 0.17,
+      "output": 0.36
+    },
+    "pro": {
+      "input": 0.33,
+      "output": 0.71
+    }
+  },
+  "limits": [
+    "Under/over are defined only for labels 0-2; label 3 is separate and not called a routing error.",
+    "Skipped cascade tiers are not scored as incorrect; reported quality denominator excludes label 3.",
+    "Cost requires input_tokens_<tier>/output_tokens_<tier> in val records; none are assumed.",
+    "Threshold sweep and selected threshold are in-sample; no test split read."
+  ]
+}

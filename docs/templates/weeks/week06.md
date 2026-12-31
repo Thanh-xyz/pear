@@ -19,7 +19,7 @@ eval/benchmark_live.py
 
 ## Ngày 1 (T2 28/12): Pipeline
 
-- [ ] `proxy/pipeline.py`: hàm `answer(question, mode="full"|"hint", force_tier=None)`:
+- [x] `proxy/pipeline.py`: hàm `answer(question, mode="full"|"hint", force_tier=None)`: _(30/12: router PhoBERT thật + cache + hint chạy thật; Pro dùng C2-mix; còn lỗi 502 ở một câu local; `docs/2026-12-30/reports/proxy-router-smoke.md`)_
   1. Cache lookup
   2. Router chính (load từ `models/`), chọn tầng (τ lấy từ config)
   3. Tầng 0/1: gọi trực tiếp. Tầng 2: chain C2-mix (+ Tutor nếu mode=hint)
@@ -57,7 +57,7 @@ eval/benchmark_live.py
 ## Ngày 6–7 (T7–CN 02–03/01): Hoàn thiện
 
 - [ ] Quay **video demo** 3–5 phút (OBS / SimpleScreenRecorder).
-- [ ] README: cài đặt, chạy proxy, chạy demo, tái tạo kết quả.
+- [x] README: cài đặt, chạy proxy, chạy demo, tái tạo kết quả. _(31/12: AP15001b, gate PASS/review WARN, test inventory 38/38; lệnh chưa chạy lại từ clone sạch)_
 - [x] (Tuỳ chọn) `Dockerfile` cho proxy. _(đóng offline 23/12/2026, review AP5003 CLOSE: `data/processed/autopilot/20261222-sol2/artifacts/AP5003/`; không chứng nhận chạy thật/chất lượng model)_
 - [ ] docs/templates/progress.md: bảng kết quả cuối, so với chỉ tiêu ở PLAN.md mục 1.
 

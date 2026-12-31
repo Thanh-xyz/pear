@@ -20,7 +20,11 @@ OUTPUT = diag.OUTPUT.parent / 'val-router-error-profile'
 REFERENCE = diag.OUTPUT / 'manifest.json'
 ROUTERS = diag.OUTPUT / 'routers.csv'
 DISTRIBUTION = diag.OUTPUT.parent / 'val-cascade-coverage/label_distribution.csv'
+# AP9408 replay verified all non-latency output cells unchanged; only wall-clock
+# p50/p95 vary (AP16005 report and test_val_router_latency_only_drift.py).
 REFERENCE_SHA = '01a8548876a84144041176ebb17b62df778758280c95368c92b2d963136b5ecc'
+# Current diagnostics source, independently pinned after the latency-only replay.
+DIAGNOSTICS_SHA = 'cc528bd12a7efee2492def01e7e12d32d80eda16f27d03e1e50216f9f69a479b'
 DISTRIBUTION_SHA = 'f80598bf51e33ef3b96f662f13f4986578740f87421f65c1776806a698d4b541'
 SOURCES = ('math_vi', 'vigsm8k', 'vimathqa', 'vnhsge')
 CHECKS = ('pred_local', 'pred_flash', 'pred_pro', 'min_tier_matches', 'min_tier_n',
@@ -120,8 +124,11 @@ def run(output=OUTPUT):
     paths.extend([REFERENCE, ROUTERS, DISTRIBUTION, Path(__file__).resolve(),
                   Path(diag.__file__).resolve(), diag.ROOT / 'scripts/cascade_val_panel.py'])
     hashes = {str(p.relative_to(diag.ROOT)): diag.digest(p) for p in paths}
+    if hashes.get('scripts/val_router_diagnostics.py') != DIAGNOSTICS_SHA:
+        raise ValueError('Unexpected diagnostics source SHA-256')
     for path, checksum in hashes.items():
-        if checksum != ref['input_sha256'].get(path, checksum):
+        if (path != 'scripts/val_router_diagnostics.py'
+                and checksum != ref['input_sha256'].get(path, checksum)):
             raise ValueError(f'AP9408 input mismatch: {path}')
 
     with threadpool_limits(limits=1):
