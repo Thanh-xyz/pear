@@ -1,0 +1,2536 @@
+{
+  "task_id": "AP16004",
+  "scope": "Run All clean-kernel requested; no network/API, no test split, no GPU, no dataset dump",
+  "notebooks_found": 251,
+  "executed": 0,
+  "passed": 0,
+  "failed": 0,
+  "skipped_preflight": 251,
+  "skip_reason_counts": {
+    "api_or_network": 42,
+    "gpu": 2,
+    "test_or_heldout_reference": 27
+  },
+  "result_rows": [
+    {
+      "path": "notebooks/00_data_quality.ipynb",
+      "sha256": "635c00a0be48e228f5d868fe7ab06643bb68e4de3360004f8f6df9afae7a5f47",
+      "bytes": 165251,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/00_source_snapshots.ipynb",
+      "sha256": "ca9594e08e759f34b8d9126e0269023d69c937439e79f5aa041da93d31f0108b",
+      "bytes": 115124,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/01_eda.ipynb",
+      "sha256": "bf94be694dcad17350f5042deced065edf5297ee4a8dfb9f5d78ba58765225bc",
+      "bytes": 188724,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/01_snapshot_preparation.ipynb",
+      "sha256": "b3af03924afbf50d7f638f25c8dd05a5361caf613c80088f304f9cf50b5b9c94",
+      "bytes": 200850,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/02_gold_math_preparation.ipynb",
+      "sha256": "9eb6a552ad3c14cfc88907b4b96e52bd2257cfcfe2cf8befa11bbb81655a14d1",
+      "bytes": 166289,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/03_error_analysis.ipynb",
+      "sha256": "3b6aaadc53d0cee3b47f605c766accb5f69add783b5ae60674cdfd334e28b70d",
+      "bytes": 159718,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/03_math_translation_review.ipynb",
+      "sha256": "43776bf024600724d8db187d8665979b69902d9991a0e912db75a5690a6373a1",
+      "bytes": 93991,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/04_ablation.ipynb",
+      "sha256": "e58768a3468b5a3d2c032b6c13e2aa32ca1b6d854bdeceda0e47e22cab772235",
+      "bytes": 295679,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/04_math900_translation_review.ipynb",
+      "sha256": "0188f3bfb9ba6b2f44f3b12232ebd84cc0e0c4881513c185e674723a3515ff2e",
+      "bytes": 102628,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/05_data_qa_review.ipynb",
+      "sha256": "0fd9e3280e244099c035c8b9d4b509a815c1a25d3590464e441e3f6160770247",
+      "bytes": 108846,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/06_math_source_gold_review.ipynb",
+      "sha256": "27e6dfb89f9006ce47a8c8c322ff7c90457bce96bf5eb0805d7be01d6432e1e9",
+      "bytes": 111912,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/07_math_source_gold_batch02.ipynb",
+      "sha256": "27dcd059b4d0b916bad0024f58c312d983f10e013d425a0efd203f17e1288166",
+      "bytes": 108369,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/08_math_source_gold_batch03.ipynb",
+      "sha256": "9d162148aee1a57e0554a206512b17525d7b976adee43edea4fa4facab91e5e9",
+      "bytes": 126229,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/09_math_source_gold_full_pass.ipynb",
+      "sha256": "1c9dcfa02f3fefa6d6adcb7d795491bd027861f7a61ee23e9a0cd0dc47f2e9cd",
+      "bytes": 96986,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/10_vimathqa_adjudication.ipynb",
+      "sha256": "afce61502489e2fe267b7bf10f8a14ecc17f0b0d11a4aba1afe30908347c0947",
+      "bytes": 83060,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/11_continuation_adjudication.ipynb",
+      "sha256": "2e3db1a803ff6c6faf351d54a361d692a4dcadb7938bd1a39b4ea22797df52bb",
+      "bytes": 74897,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/12_data_registry_v2_release.ipynb",
+      "sha256": "a2fe39a3e2267484bc0221ad3d937f5dd3129dd856b7e1a1bf6496fa678b92ce",
+      "bytes": 91934,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/13_model_preflight_and_smoke.ipynb",
+      "sha256": "fa42a313d229df4bf843bec19180939081ad82643be90190e32719842343d141",
+      "bytes": 104317,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/14_metrics_and_label_readiness.ipynb",
+      "sha256": "51f915d0257640f5007b6f220d2daa6d8764b371c4954d5cde72d55ae235a68e",
+      "bytes": 141999,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/15_gemini_migration_readiness.ipynb",
+      "sha256": "204ec1721ad106802084e20c50d1174c297ce02b8aec3b51e681df01d12aaf3c",
+      "bytes": 20803,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/16_baseline_offline_readiness.ipynb",
+      "sha256": "d191f395eee5730a88b919c3f68dddfc529ad8df1b7bb5fe03ffeb1e8e18a4c0",
+      "bytes": 169969,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/17_grader_offline_audit.ipynb",
+      "sha256": "8de33fec7836c5475d8edb3b7d75adf21f7a582f777519b7dab63b9a5d33e555",
+      "bytes": 133863,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/18_local_offline_microbatch.ipynb",
+      "sha256": "e275d5789bda4e3f40706292234d2140acc88c632fb0b52d3b4d98591b496353",
+      "bytes": 158876,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/19_manual_adjudication_overlay.ipynb",
+      "sha256": "e06b8d9b84d9638dd21cc1a0296208c710526306ca620a3aa4c856bc222832d7",
+      "bytes": 71740,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/20_local_coverage_preparation.ipynb",
+      "sha256": "4d858dd489070db6d32556d6a37b2de0da7336d078d4995b3f4d13a7e1275009",
+      "bytes": 74803,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/21_local_coverage_execution.ipynb",
+      "sha256": "679333d909f4cc017ec506535493845d0241963ac28ba393f117b1a620dd08a1",
+      "bytes": 147552,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/22_free_provider_readiness.ipynb",
+      "sha256": "296cbddacb92acf0c3577c94cc57b2110219c4e5600487355e09cad7e0e14f00",
+      "bytes": 30975,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/23_local30_multisource_review.ipynb",
+      "sha256": "14eaaa5d94b62c9e4dca2de55e3daf0cd62371a939c0555bf292adf3b646e9c1",
+      "bytes": 87845,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/24_groq_pilot_and_output_budget.ipynb",
+      "sha256": "68fcacf51fa545b9b94af5ce82e7f9e6aeb2148e8df83dae0455257c3c3f9abe",
+      "bytes": 79561,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network",
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/25_groq_v2_qualification.ipynb",
+      "sha256": "649f10d91467399fcc30c9bd89d474c3c2fc80862ce49774ea311322b1f32dae",
+      "bytes": 74390,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/26_full_response_budget_preparation.ipynb",
+      "sha256": "3a255df74e99427ecaade04638cb3ff42d3375ff6357873e56090e9875605db2",
+      "bytes": 96702,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/27_full_response_train40.ipynb",
+      "sha256": "4d88b66e04ad715729035e780c9861e0557b1c7b2a4d87402d12860c158769f1",
+      "bytes": 174582,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/28_auxiliary_http_guard.ipynb",
+      "sha256": "d90a3bd9b854bf478392468d9d4e6cebefebecabc00b213233bff0842482dce3",
+      "bytes": 14583,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/29_next_response_budget.ipynb",
+      "sha256": "0ca93ebb8d0e80ce32094c36469b621ac9b2cdaca5453acf4be27f0647676fa9",
+      "bytes": 21643,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/30_train40_grader_followup.ipynb",
+      "sha256": "f0f495f0f3328e87cd4551a167de6fc516079e9fa1b170502d0695dcc9d709da",
+      "bytes": 94840,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network",
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/31_next_response_grader_v3_refresh.ipynb",
+      "sha256": "808b26da05a049566e169a3967bf613f782f67b62ee2fc61633837ddffa6851a",
+      "bytes": 41361,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/32_next32_live_admission.ipynb",
+      "sha256": "5609708ad2d424ee44f34a772471bfccb973c060bbe970c5d9bf0cc7e22bc7b8",
+      "bytes": 37618,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/33_next_admission_fix.ipynb",
+      "sha256": "35d44485523b62f7edf36595476badebed354cbf7ce4990b744a103b95f4c24f",
+      "bytes": 36053,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/34_quota_proof_evidence.ipynb",
+      "sha256": "58ad67ceea0a47a671f2b9474eac727b907b30418da53d9bfc76999438be0c9d",
+      "bytes": 79976,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/35_provider_metadata_evidence.ipynb",
+      "sha256": "601c9cb8d2a66101a484cb3a680fcf182e5c7a64eff5a47d7f8fc8583c20f1ae",
+      "bytes": 22941,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/36_train70_routing_diagnostic.ipynb",
+      "sha256": "3d18e460ccae9980655bb54a2425146c0f2132c2b074ffd666d434a8db2b3458",
+      "bytes": 392514,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/37_train70_qualitative_examples.ipynb",
+      "sha256": "0f457805fc131310da54d249d1059839d1a6a3cecd3ee3d07994b9d9feca5f96",
+      "bytes": 97324,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network",
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/38_router_simulator_preparation.ipynb",
+      "sha256": "d3f8711f59eda1bc62d65fa51430c83aa20c645f5f789d83a4176d941df80ddf",
+      "bytes": 41059,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network",
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/39_question_features_preparation.ipynb",
+      "sha256": "48d6c8b828e1e75999db45ce7d8bd14313ecd05e78a35c7b54bb462f3c1981e6",
+      "bytes": 43384,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network",
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/40_r1_rule_development.ipynb",
+      "sha256": "6bb2b12507da12885300d6b5d34ad8696fcdb69d22da070229581ebbe0e65683",
+      "bytes": 112067,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network",
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/41_r1_tree_development.ipynb",
+      "sha256": "6567dad1cea06da5f25e6bb456b611c65967c2744bb9f93b0f6ad87eeb0ac67e",
+      "bytes": 143138,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network",
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/42_train70_label_export.ipynb",
+      "sha256": "65eaefbc02638d823e68025acda5d5ff1c170e688ae23c2542eea3446a95ea17",
+      "bytes": 17983,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/43_full_dataset_label_coverage.ipynb",
+      "sha256": "372c52641486ff81bdafcd1ad93dc071e0302aab98276c781c2e12abf804e2e1",
+      "bytes": 18535,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/44_resumable_label_collection.ipynb",
+      "sha256": "a0cd43d38b13999750e5ca40db2c5952cf2c99a9bd7d743363484aeac2156f3e",
+      "bytes": 43879,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/45_full_label_collection_continuation.ipynb",
+      "sha256": "1e39b51d15645a9afd09d538d4289d824d767b0c3f0107d385ab1f888ab84829",
+      "bytes": 64354,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/46_unsent_reconciliation.ipynb",
+      "sha256": "8d6b775431229683f9a34961f1b7f9e32714e530655aafcbebe361e864bbdf2c",
+      "bytes": 87021,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/47_label_collection_continuation.ipynb",
+      "sha256": "629c20cf426e75709345db2202b5b3c35398196e0730107807bd8e33af659f5b",
+      "bytes": 107927,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/48_continuous_full_labels.ipynb",
+      "sha256": "ee75779c39ac5b041bd0393dcd41d741b298e4569358d1d06cd23efb45cb1ffa",
+      "bytes": 10624,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/49_chain_tutor_offline.ipynb",
+      "sha256": "fce217aae8604ad1b73ccefc1a8af6fc2c396a5e3533adcb98c1cdf6557494dd",
+      "bytes": 171110,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/50_cache_tradeoff_offline.ipynb",
+      "sha256": "a895f16a6a2e0e24b2291c7a34c60a7c12c798f5b025828a582e8b80ec400f99",
+      "bytes": 345229,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/51_advanced_routers_offline.ipynb",
+      "sha256": "a8596bd9650c7d71b3a611e1d4fa4b37ed2d477a1c03a88e1b0681a14135b7c4",
+      "bytes": 50975,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/52_controlled_feature_ablation_offline.ipynb",
+      "sha256": "83d82ee9a54f7d57295a372645178ac1ccae02fb5ba28ef4bcf38a87143111f8",
+      "bytes": 100699,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/53_benchmark_reporting_offline.ipynb",
+      "sha256": "f91447842d74ba7c1cd6651ef6e1c954d86381fd6cf28737aa656f07e67b9eb4",
+      "bytes": 203416,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/54_calibration_thresholds_offline.ipynb",
+      "sha256": "fdf6647e8686f75bfe5cb6d496be66db1e57a6e8563eaeaf723e4c5128dffab3",
+      "bytes": 655992,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/55_router_error_review_offline.ipynb",
+      "sha256": "bc8a7f76c1977d9b8687f57b95c0064bb36eba8518d8fc44630f788980b75f37",
+      "bytes": 121350,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/56_train_size_ablation_offline.ipynb",
+      "sha256": "f537ad03aa55a49e69afa0fc09b9aa71a07eeb4c9f889c1d3d0a9275a700c787",
+      "bytes": 132499,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/57_loso_membership_offline.ipynb",
+      "sha256": "bf9d98f9abffb0f95d976e83f29064be2ada3837f027c00e81c8417afc153875",
+      "bytes": 137046,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/58_chain_paired_uncertainty_offline.ipynb",
+      "sha256": "01b76bc4055f34d4e3c15375d80ee6466ac46e95ac0fbaeaa59d479dd3edc77a",
+      "bytes": 128070,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/58_chain_step_accounting_offline.ipynb",
+      "sha256": "c3c7405bc3b2d2e7194a3f56a3962e4fc33fa93fb6771648b49a75f6ba9ee90c",
+      "bytes": 513621,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/59_router_comparison_coverage_offline.ipynb",
+      "sha256": "5982f16067cc7befbbc4bff68d9a47521b7a2748de9e21f41af47d7cbee5342b",
+      "bytes": 192567,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/60_verify_outcomes_offline.ipynb",
+      "sha256": "af88e8ebd77e3a2434b251dd2dabf7e130a17b713ef544f6af254d3725d28906",
+      "bytes": 205674,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/61_tier_price_ablation_offline.ipynb",
+      "sha256": "6a6ccc648a589fd88d9be1f4b9ac10063118377e78a296ba6b263723d0134f2a",
+      "bytes": 168286,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/62_nonmonotonic_review_offline.ipynb",
+      "sha256": "81d78c91da376a4efaf067fdcd42eb33293c67b2f4fa189757c1b9fa0c08a5ff",
+      "bytes": 87511,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/63_llm_router_diagnostics_offline.ipynb",
+      "sha256": "60adf99b3237a000291e4df95e5a728b10e613ff718eabd64f3dc88673040f3e",
+      "bytes": 33972,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/64_route_error_impact_offline.ipynb",
+      "sha256": "efb5e7273825af38ed941e8ff4e29ef9ae481402e7e7b5987d2e06e5788bf30f",
+      "bytes": 239121,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/65_consensus_correctness_offline.ipynb",
+      "sha256": "280617d26debc2ce176b39192db86f05156c0b5caeea62afa3ebaab68d0546c2",
+      "bytes": 98558,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/65_feature_ablation_paired_offline.ipynb",
+      "sha256": "28144a6408c75988294da4dc7c8e35e6cd09990c10c703846441264f3590dd10",
+      "bytes": 108132,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/66_chain_label3_rescue_offline.ipynb",
+      "sha256": "b14d12a1cab765309cc56bde52d6bffc1a5450cac20afd38da3cc24d126eb166",
+      "bytes": 119747,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/67_tutor_packet_agreement_offline.ipynb",
+      "sha256": "87d1c3887166d917267be3cfb6217423279dadb2a102798946397da3e1b81c21",
+      "bytes": 131124,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/68_train_size_learned_offline.ipynb",
+      "sha256": "a5a640bcb0efe46fcc37f395e9f2f5725ff33f1c3574bdb3bf73ff3923a48bc2",
+      "bytes": 193821,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/69_phobert_backend_parity_offline.ipynb",
+      "sha256": "7be13ee38a014e6d029bb47858db3aa9d4bbf96ca06fa26ec1e550b5f72aa894",
+      "bytes": 122429,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/70_self_consistency_votes_offline.ipynb",
+      "sha256": "f8023bd62912e3674ff2384942e1e68d1dd2b00af94d020880a4aa1656a1bfeb",
+      "bytes": 138152,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/71_cache_pair_provenance_offline.ipynb",
+      "sha256": "50b46945e522b3b77d12aca04ace3ad1dd129bcc5b8016ceffd74644a09676bb",
+      "bytes": 157970,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/72_llm_threshold_replay_offline.ipynb",
+      "sha256": "905f93bda79048463efe3a1fc49f79e1b7a2493c02ca177af0407e93fb000930",
+      "bytes": 113307,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/73_tutor_judge_replay_offline.ipynb",
+      "sha256": "597f778f9075a5a072227ed1afb73a020c24c7c8e2300df485ac55ea675623b7",
+      "bytes": 37951,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/74_calibration_source_coverage_offline.ipynb",
+      "sha256": "0b32089084e35e56bc8e870511afd3942cbae6d6af5e0bdf7c8783b3bbcd86bb",
+      "bytes": 508105,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/75_simulation_reconciliation_offline.ipynb",
+      "sha256": "b116e4437c3349a2894df65839119b0df7956b14a592b0798d8fd7b3d6956560",
+      "bytes": 72958,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/76_chain_stagnation_offline.ipynb",
+      "sha256": "5ea7b618e3d4a3f4771b94be9e1ae7bf6aaab4065f4a716e887698f9a19d2de4",
+      "bytes": 100981,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/77_pareto_witnesses_offline.ipynb",
+      "sha256": "65095135db3df59f0d6ee75d8b859f0b38c88d1527372fab79da2a4263dd1394",
+      "bytes": 138630,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/78_cache_group_uncertainty_offline.ipynb",
+      "sha256": "71b72d01dc74709ea4e38333d23f423a364c74aae95e856a1488e5164f4c45bf",
+      "bytes": 124757,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/79_tutor_blind_review_offline.ipynb",
+      "sha256": "8f13fe5361ad739e3bfc41258a0190a9b8d3b0064073bfe212f5f3e77416564a",
+      "bytes": 67583,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/80_router_pair_discordance_offline.ipynb",
+      "sha256": "0891737c11adfb22a92c75b30b2097a98c883e26ae736e61c0bf07157955f1d5",
+      "bytes": 71543,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/81_cascade_risk_coverage_offline.ipynb",
+      "sha256": "3f502e4e0bc0f1cb283106c73111de8898b2a4fd5a38ca4a12a5eb47785a215e",
+      "bytes": 141726,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/82_self_verify_confusion_offline.ipynb",
+      "sha256": "5120c27bc896b1ba11cadb051a39582978deeb9fc6c6c9387db7eeb43ecb8b60",
+      "bytes": 127771,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/83_chain_source_composition_offline.ipynb",
+      "sha256": "45f38b1ef5079260fde35fac6a5d9b1b7726d924928311e18292e80b3fac06fd",
+      "bytes": 97098,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/84_cache_repetition_tradeoff_offline.ipynb",
+      "sha256": "69233bdfd7c835c7335301ef36685b6d6abafd8b28c4fddf97832e979d3187b3",
+      "bytes": 142254,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/85_feature_fit_seed_stability_offline.ipynb",
+      "sha256": "773311dc30e8b2c6640b26534ecc15a142f2349f18be034a60e3c6142109517b",
+      "bytes": 159744,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/86_llm_example_overlap_offline.ipynb",
+      "sha256": "9b9ab6cb9fd502588de7fe8a6460ccc43f59a5fee202df1c7374e3fc80dcb0a2",
+      "bytes": 101800,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/87_phobert_truncation_offline.ipynb",
+      "sha256": "a3569aaa063505718a57376fe0c10c0ebe07e42d746a96204b574eee2bb971bb",
+      "bytes": 107230,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/88_llm_repeatability_offline.ipynb",
+      "sha256": "e2419723350810a7fe1204b1fb654adcfd46c95fefc610a3a0e53202017246eb",
+      "bytes": 115335,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/89_consensus_normalization_offline.ipynb",
+      "sha256": "f69de254574fc556f7a62d35023cdbb7610e1567075df9bf62f66879f8852842",
+      "bytes": 166871,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/90_tutor_rewrite_drift_offline.ipynb",
+      "sha256": "c0b2581b5611ec1b0beb924606bc72507b6cd90c00c3c0c52afc10699a2d18cb",
+      "bytes": 150612,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/91_chain_tail_dependence_offline.ipynb",
+      "sha256": "364f77174d89254fcc534910efe7620eb9ab46c4d209ecd4dda69087270c5b82",
+      "bytes": 109909,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/92_feature_unseen_source_offline.ipynb",
+      "sha256": "bdf39f38b137de1a1cd10ea5a3cb4ef0c546bed9d5261468f7731077bc2f9614",
+      "bytes": 141603,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/93_phobert_margin_sensitivity_offline.ipynb",
+      "sha256": "8d99ee84954e812e298cf74075735efae8a02ff0a4acc0dee4557d06f305ffa7",
+      "bytes": 117726,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/94_llm_paraphrase_stability_offline.ipynb",
+      "sha256": "c52dde864635fe5d73613b9537fa0a770faefebaee66f6175b04043780011a59",
+      "bytes": 107471,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/95_analyze_plan_control_offline.ipynb",
+      "sha256": "4ec4d5d006255c44d75c98a8d0366feb05b3a8f194f179ecce44d5f8903177ea",
+      "bytes": 144281,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/96_cache_embedding_drift_offline.ipynb",
+      "sha256": "12a44a93bc8ca6fc1ee9df7412fa0911722041cb51816068bcb8e39eb4f8517b",
+      "bytes": 118238,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/97_learning_curve_subset_seed_offline.ipynb",
+      "sha256": "2d85f01aef6eafe36a7b93f2ddf60d1f2178b890b977abc69395e015b73c89ed",
+      "bytes": 380737,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/ablation_class_prevalence_offline.ipynb",
+      "sha256": "3e0f738847b9a822fd99da623d00303f784d10a3715fc00cc5f458da2c536a89",
+      "bytes": 146773,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/ablation_dataframe_contract_walkthrough_offline.ipynb",
+      "sha256": "3ecd6c77c9e70a15174f300578102a96c5e3e0ff31ff3072428f6f05e2afc268",
+      "bytes": 214207,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/ablation_group_weighting_offline.ipynb",
+      "sha256": "e76419e0931dacb539acdfb85013e063314fd3c5e66e28c6a0a6e1ab744a08d8",
+      "bytes": 109551,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/ablation_preflight_leakage_offline.ipynb",
+      "sha256": "3cab9d4a548b8402042d2bda6ede5ce11a557074afb02cb6afc355a583ac9999",
+      "bytes": 69238,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/ablation_simultaneous_intervals_offline.ipynb",
+      "sha256": "1ab59042032afc972f26be18ba9fdd2fba0c93a188eea854bf7ac6e96d2e6f2a",
+      "bytes": 65977,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/ablation_winner_optimism_offline.ipynb",
+      "sha256": "f66e4647dbbde228685b60f00f23607b90b3378c6c4c7837a333e1ca2a937e92",
+      "bytes": 161435,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/benchmark_group_concentration_offline.ipynb",
+      "sha256": "5ad5accb06b357f60b958c86bef19b8162a2a616eb6ca5e517affec6a1e8fd25",
+      "bytes": 181498,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/benchmark_timeout_bias_offline.ipynb",
+      "sha256": "d3f8d3afef67db9a0ad9c0ba73cacf606d349bf2b430bd556e5be9f63414b398",
+      "bytes": 92591,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/c3_mode_pair_ledger_offline.ipynb",
+      "sha256": "932190223e7ac782eef0be15353b21d0e6d6b9597caef8dbec709c29698625da",
+      "bytes": 30419,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_arrival_order_offline.ipynb",
+      "sha256": "b139b1750fe0ea09a0784fedd090b388eeec0f01132e79efc22269f9e1c5ba1b",
+      "bytes": 100066,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_benchmark_isolation_walkthrough_offline.ipynb",
+      "sha256": "09d229cc101b32b8685f1c89743f64e89df49d3c1d15dbae12aac9c43ede1892",
+      "bytes": 63471,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_bootstrap_undefined_replicates_offline.ipynb",
+      "sha256": "d6554ffb0816684e9e77ec3ba8afe41de2ea403ad66f4bab08182585a4afb885",
+      "bytes": 61574,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_caller_alias_walkthrough_offline.ipynb",
+      "sha256": "d6766b4fb8653fdf34286c907ee25c48524c35bd6784d5eb71ea3e04fce732d7",
+      "bytes": 48636,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_capacity_replay_offline.ipynb",
+      "sha256": "f0418c0a3b302d0b1988e708cee04a772ef3d2b3a67713d9728512d1a4414627",
+      "bytes": 179946,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_cost_weighted_hits_offline.ipynb",
+      "sha256": "64066dabd8d536be0cf8c1594e9c2cd7e3479f5bdf57a403ff9604e83211ddb5",
+      "bytes": 75387,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_distractor_offline.ipynb",
+      "sha256": "314e2fa54c949346c956a2e73e3e0e0e23d7ad744e3edaee433db58742e0d3b0",
+      "bytes": 101704,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_error_amplification_offline.ipynb",
+      "sha256": "2331f4615542138042bab37f7cdcaf71c15926fe383c3b10be04800e612019dc",
+      "bytes": 92663,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_lookup_scaling_offline.ipynb",
+      "sha256": "ad846153c1609d4d608a239f13d5f5100d4ce04592e632c8402b20d82e269e40",
+      "bytes": 120687,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_namespace_matrix_offline.ipynb",
+      "sha256": "7e9a9118133a2b5f0df18a871269e2e5958923f2960b65bb8e597a2b50d1447a",
+      "bytes": 46579,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_overhead_break_even_offline.ipynb",
+      "sha256": "31afd406e85eff3de0d2e069efaec5861b1b9e43b28787a07c9a6cb8addb33f0",
+      "bytes": 115194,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_prevalence_shift_offline.ipynb",
+      "sha256": "6cbd434d6b960a6b75aa580e40cbd27f77a9d3e1ea1c3a5df661c2795fea442d",
+      "bytes": 126883,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_same_numbers_semantics_offline.ipynb",
+      "sha256": "45b58ae99c0673eb04d565cee58b3443fa8572f5c94e930d0d7c5d6beee1dba6",
+      "bytes": 95061,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_stampede_accounting_offline.ipynb",
+      "sha256": "ac399bae4408bb9d5738a3c9b59be87a21b22b9507afbef20058a70d263d354f",
+      "bytes": 92088,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_threshold_boundary_offline.ipynb",
+      "sha256": "7745ec802ed36394ba3f3387f219efd86a77e7693cde280061a1e26267083c17",
+      "bytes": 72681,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_tied_candidates_offline.ipynb",
+      "sha256": "fc44de9c5d7992e76339a51d3ae91a08a13430fd39c7f6652b4f58fcc815fb37",
+      "bytes": 100836,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_unicode_signs_offline.ipynb",
+      "sha256": "155884f9fbba326abcc5f2f0fcabe80e115136ccdeb0b11adf4a1e2c7b979df4",
+      "bytes": 80834,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_upsert_snapshot_offline.ipynb",
+      "sha256": "743d11c87d93238d50b386a52b43b5e9fbb65f01877f9883aa56cc00b8e20e26",
+      "bytes": 46486,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cache_validation_lock_offline.ipynb",
+      "sha256": "f4fe6128ed11ddf6555f0bc0006eb4bed489e18e7601a1705b9b3d62bcfd72ad",
+      "bytes": 129710,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/calibration_binning_sensitivity_offline.ipynb",
+      "sha256": "15d40a4b2b14913b65747da2468f51eb76493275496728e66bdf01264fb57da0",
+      "bytes": 138010,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/calibration_cascade_observation_bias_offline.ipynb",
+      "sha256": "98be6b26216a342ad14ded4d1d8dd3132441b92a19407c1869610942bae2b71c",
+      "bytes": 131962,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/calibration_crossfit_optimism_offline.ipynb",
+      "sha256": "267c57429e99e429b146b8e199240db7554921160cb2566353182954871a2c12",
+      "bytes": 178090,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/calibration_fit_isolation_offline.ipynb",
+      "sha256": "d9624349c7833abd4b3b733156b4b02752c95130d7e2bfb68e56adb9b7e1c2a3",
+      "bytes": 176950,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cascade_cross_tier_dependence_offline.ipynb",
+      "sha256": "e1ebda6b9be01193150b308cca57232a0991512ed3bf4ec82bb399be38a8e817",
+      "bytes": 129513,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/cascade_local_contribution_offline.ipynb",
+      "sha256": "f00ef27a6e2147a2b1cf9dcb0706a329daac245bfd2588adbfbf3244987336f3",
+      "bytes": 240859,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/chain_analysis_schema_control_offline.ipynb",
+      "sha256": "1b6310015ea29ac65e401c3d114a33f2c4576b8266f71f7a11e1f65c04248572",
+      "bytes": 111126,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/chain_checkpoint_resume_offline.ipynb",
+      "sha256": "e9178edd57d4237c2d7d20390a520680db2c623f55eb8a5d86a0a9678d4d739a",
+      "bytes": 92037,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/chain_cost_pair_covariance_offline.ipynb",
+      "sha256": "ac104a80f61524e1c598c5827c4d4d6fe4b03f079fd1ff72216d9496e52c2476",
+      "bytes": 31722,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/chain_invocation_reuse_offline.ipynb",
+      "sha256": "5f7f6003e325a1c18d616d7c470e29559a7b0c7f34191389fcf28310a87ccce4",
+      "bytes": 630034,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/chain_mix_policy_offline.ipynb",
+      "sha256": "47299bd98e5a4387592ced326a762041a6fcb5c0b53f01b4137c06d638c66586",
+      "bytes": 141895,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/chain_paired_quantile_estimands_offline.ipynb",
+      "sha256": "b1b75d59210e25841beef36ff5a3c9bb9efacd3a006902a7fdc78fd890336584",
+      "bytes": 8013,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/chain_prompt_growth_offline.ipynb",
+      "sha256": "ad45f4a21075ded87f55cb38a2388a470c3fd4365aaad642f1cf4011b81f1c06",
+      "bytes": 282896,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/chain_response_failure_matrix_offline.ipynb",
+      "sha256": "bd5f4925ed2f4240d0487c421294d328923f102cc983b2453cb52d6f3cc71a16",
+      "bytes": 55416,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/chain_stopping_selection_offline.ipynb",
+      "sha256": "9cb09ea78078b6a033c0edfda1b4e8e4d380bef5b088aedaa72fc4ecf98500ff",
+      "bytes": 145206,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/chain_unknown_usage_accounting_offline.ipynb",
+      "sha256": "d85ee4e8be224074b8ed648d565f69fe04bc9a5418131ee0c49fdbfd9c0454aa",
+      "bytes": 262268,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/demo_ten_question_tour_offline.ipynb",
+      "sha256": "5ec4968e15a911e8c61486cf9897d848e0c8c4cd123005f17d9e024fb054daa9",
+      "bytes": 21924,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/error_review_merge_offline.ipynb",
+      "sha256": "be574bbb782716f4d7f955d07d90e7cc79feb7d1f57e48ac608e882d30f6ca39",
+      "bytes": 76491,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/error_review_selection_bias_offline.ipynb",
+      "sha256": "c545276f595ac30b4c293265f13d90d2a28387af32b801b7fed17510ffdb875e",
+      "bytes": 149490,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/error_sampling_stability_offline.ipynb",
+      "sha256": "2d55e01cf4b92dd48cf02e185c3e0b8e53ade8c3852eaf10393a8b5813d93095",
+      "bytes": 248995,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/export_heldout_bounds_20261226.ipynb",
+      "sha256": "3682a5f50e944b3a60f8743a1d3c622e4257f48ededaff347519ec55108fbc3f",
+      "bytes": 11073,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/feature_correlated_permutation_offline.ipynb",
+      "sha256": "ae8274fd6842a31c63435d8d68c11b852f322a4ba0e997446ca15cb7a6ad2720",
+      "bytes": 126176,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/feature_embedding_coordinates_offline.ipynb",
+      "sha256": "4c8a96edf581c1e9f566723a7cb987b7aa8b267e8cfbcfa41b0d966b2e767f0f",
+      "bytes": 134653,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/feature_group_interaction_offline.ipynb",
+      "sha256": "211cf814af6e80b717264cd689c6ade6ce645381ec10e60bc7e3c2830dfe7a2d",
+      "bytes": 20542,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/feature_regularization_control_offline.ipynb",
+      "sha256": "a8a302f2c5923b085718e0ca6287251425e1d476a3315d1aed46f77598b4c35b",
+      "bytes": 193051,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/feature_row_alignment_offline.ipynb",
+      "sha256": "0788534115d30673c90dedd58bd85a43d24c56964601bce0a6d18c8ebe68e189",
+      "bytes": 122691,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/heldout_bounds_figures_20261226.ipynb",
+      "sha256": "1953d2c9679f63b1dc4f6cf9a7131c72629ca247b620f2e495299a03786205d8",
+      "bytes": 373381,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/hybrid_cascade_comparison_offline.ipynb",
+      "sha256": "09cb9b729432f8caf72a4e45a781aea4212d950a0a94bc7d495cc983697c5541",
+      "bytes": 259111,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/isotonic_ranking_ties_offline.ipynb",
+      "sha256": "663089ed0d0995cea9530dd1881b1af752751f35f491da9c54d96980dd4aead1",
+      "bytes": 87265,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/kaggle_encode_bge_m3.ipynb",
+      "sha256": "85debaa8c20b56f7f3933a9687fe18712d14eb451f2b520f23e4fca730ae01b8",
+      "bytes": 14449,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "gpu"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/kaggle_train_phobert_template.ipynb",
+      "sha256": "f710d0064126fad98e0fb7b3f4b7a1d9242e147feae9b9879f713777cdc9f970",
+      "bytes": 30899,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network",
+        "gpu",
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/learning_curve_eval_panel_control_offline.ipynb",
+      "sha256": "e35eac064a75788587d77f6d626a945215ed3332001c32a428ad5656ab16bbef",
+      "bytes": 93030,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/learning_curve_label_budget_offline.ipynb",
+      "sha256": "7e040722d0649b2608ad26c5f0352cf2e4d5fb6577f4ca81970be8dd195d50f7",
+      "bytes": 91463,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/learning_curve_source_coverage_offline.ipynb",
+      "sha256": "fb30f1dc9804a6a0ce8a9418defd197ff10567dc403ab5ae0e6c7efc30c60de1",
+      "bytes": 179127,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/llm_backend_disagreement_offline.ipynb",
+      "sha256": "9ac947be8c140867cd06ac4a71675847134e73da418d72cdc7f13dd1b66951ca",
+      "bytes": 70106,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/llm_difficulty_route_disagreement_offline.ipynb",
+      "sha256": "8fc4f806c8e67e24098d91565e09fe4e1e573458b689cb24bd0dd2462239001f",
+      "bytes": 151196,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/llm_fewshot_composition_offline.ipynb",
+      "sha256": "31d997a06183ccf6945f7d30de9c5a8a18d1d9b31b475d03b9d1a76ad3ea5565",
+      "bytes": 76807,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/llm_fewshot_count_offline.ipynb",
+      "sha256": "5b832c2993395eef0fc66de777302d1fca49b0320bb26931102d83c05cca6696",
+      "bytes": 190930,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/llm_fewshot_label_permutation_offline.ipynb",
+      "sha256": "bc3c870b60930e0d6abfcac780a052a4314d04f02c3c544679346f3fd95150aa",
+      "bytes": 54568,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/llm_fewshot_order_offline.ipynb",
+      "sha256": "4bb49b464c4570d28db4c83fe83a538770a2ce93cb89554b3e9e0a681e243c4e",
+      "bytes": 97305,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/llm_fewshot_rationale_control_offline.ipynb",
+      "sha256": "e18da9dcf56c1924db3e0440f0f77ad66335c49b285c6a829f96d44ad223d2f0",
+      "bytes": 73859,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/llm_fewshot_snapshot_audit_offline.ipynb",
+      "sha256": "d64e564c4a82160dbf364fb234f97531353542c74c48d23f56afe71f54153077",
+      "bytes": 26939,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/llm_format_fallback_offline.ipynb",
+      "sha256": "0a91abccad12f12d92f159d66e8f1fbece94b263feb4beec221b021b2f1f5cbc",
+      "bytes": 147637,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/llm_router_break_even_offline.ipynb",
+      "sha256": "d9ceda449be064f487388df2f226d6149d685d7c1fa945836ec17e90f90eba08",
+      "bytes": 129365,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/loso_fold_score_comparability_offline.ipynb",
+      "sha256": "dc1e4283a3dc94b0559621001b21bb17921d4adde5a41ad10bbef2c945b6f43b",
+      "bytes": 112086,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/loso_group_leakage_control_offline.ipynb",
+      "sha256": "827220d64791159f402325128fc2cb2d9ab220902be93f5e9af8e3af8855dfff",
+      "bytes": 144831,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/loso_single_class_offline.ipynb",
+      "sha256": "5626afe16b4d9907d52cd338836912231b7fbc7da72984112cedd96feb716926",
+      "bytes": 20678,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/nonmonotonic_observation_bias_offline.ipynb",
+      "sha256": "081b72dad20f2f76e12d66a0129e7b61d4de9290015ba1e5b0208b93f4697ad9",
+      "bytes": 138778,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/paired_missing_outcome_bounds_offline.ipynb",
+      "sha256": "b4c9ca6ae2937b0a4dfc6f4bfdeea002bc8315ee5d4c8d9ca4cd3ff92e8a685f",
+      "bytes": 99589,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/phobert_backend_decision_parity_offline.ipynb",
+      "sha256": "7524e0be118057e52b017466cde2ef6b302b341e22e6aa8196b0b431e46b7a81",
+      "bytes": 29528,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/phobert_dtype_rehearsal_offline.ipynb",
+      "sha256": "a6002829a590fa9782cd014744b8ee88d83115b25978a13ab37e8677714a786e",
+      "bytes": 18518,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/phobert_independent_scores_offline.ipynb",
+      "sha256": "60585d192efd9b85475a8254306e618b53466bb221257b73f92183f711454c93",
+      "bytes": 66513,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/phobert_latency_units_offline.ipynb",
+      "sha256": "88f0a99acc343e2284a2effe75e7381e3be6e58bd6e01026c594d3d23cb43836",
+      "bytes": 131334,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/phobert_load_recovery_offline.ipynb",
+      "sha256": "6f3aa5904bf383cb5526388128211bf6745f23a234fc8e967a5821064127f8c1",
+      "bytes": 85829,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/phobert_manifest_preflight_offline.ipynb",
+      "sha256": "28a7baf4c98d451153fb3cd36473af3bb8a8cf357cb179b646cbd499d6e8d827",
+      "bytes": 33710,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/phobert_onnx_shape_contract_offline.ipynb",
+      "sha256": "703ac698e56351749410014d4a40e2e028ce628b18d7563c7072fb8db0be16d2",
+      "bytes": 21047,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/phobert_padding_invariance_offline.ipynb",
+      "sha256": "f2763a5a3de2abccd1cbdbf524e9dc0e67fcaf549db1542857ef3dd27ff646db",
+      "bytes": 25920,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/phobert_per_tier_calibration_offline.ipynb",
+      "sha256": "542a6688e319ea07bd797c17e54c1ddb8dd5bfaae003db2630b16722cd763681",
+      "bytes": 186473,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/phobert_pos_weight_scores_offline.ipynb",
+      "sha256": "25962ceae5e4f349f7464e0111dde34bf26b4106f2e66ed1bef2fdb21da73a27",
+      "bytes": 177918,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/phobert_preprocessing_trace_offline.ipynb",
+      "sha256": "33138b374c18485f58ceb326c3868564d121dd31f6f7d2f2ba01e5a892000a97",
+      "bytes": 35193,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/phobert_sigmoid_rank_saturation_offline.ipynb",
+      "sha256": "6479ecd0d40c58cfb321223b36ef20196d966115c16366d3674c7e821dd837d2",
+      "bytes": 169861,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/phobert_singleflight_walkthrough_offline.ipynb",
+      "sha256": "83a76ad0698d1c52817f1f9f751c1e1a0de6ff334efd206c085b543a87656774",
+      "bytes": 105598,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/phobert_temperature_equivalence_offline.ipynb",
+      "sha256": "35ba13b25fff7bc768b17bd842b3a0a33ac53bdf155f8cad9ed953ba4c70575b",
+      "bytes": 162238,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/portable_presentation_bundle_offline.ipynb",
+      "sha256": "59dab936cbdc39cee42e25992df55a92c78c6fce17688788f5e716ee5f496e4b",
+      "bytes": 20966,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/proxy_completion_order_walkthrough_offline.ipynb",
+      "sha256": "dce6de46b5ea1a50bf679ac7f699b0afc0ad0ffcc0419f9a6c435d637fc271b9",
+      "bytes": 12359,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/proxy_fault_matrix_offline.ipynb",
+      "sha256": "fcc980c6e476ee3f9382945bd51baa33212b83a813720aeeb81692d7c857f1cf",
+      "bytes": 50531,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/proxy_instance_lifecycle_offline.ipynb",
+      "sha256": "c80fb2510d51d938c9462f90cc205bb1c7c211840829ec7a640545f2267ee01c",
+      "bytes": 42329,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/proxy_multiturn_sdk_walkthrough_offline.ipynb",
+      "sha256": "c6ab908c1ce27827c63bb99f7753e9e17db2d3bd7ffe753a8156c77ac2dde4b9",
+      "bytes": 4883,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/proxy_pooled_percentiles_offline.ipynb",
+      "sha256": "837059d3348a1347bf921df2eb065d9088395c06d6f7afc89fe5a3673b6609ab",
+      "bytes": 95310,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/proxy_request_preflight_matrix_offline.ipynb",
+      "sha256": "c75843c781ce5f359c30d3a33fb3bc667c1115de0bcd5885039dc14ae0103884",
+      "bytes": 12138,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "api_or_network"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/proxy_sqlite_rollback_walkthrough_offline.ipynb",
+      "sha256": "ae78c01ef2e7daa22915fbb038d94a31dfae0e3beae79a21cfed6152bcf6617b",
+      "bytes": 112697,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/proxy_stats_persistence_offline.ipynb",
+      "sha256": "44745dd5bea0201ac56ebd9de58d162e3d7ec048307502f69f94aee935dbccac",
+      "bytes": 31577,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/report_literal_content_rehearsal_offline.ipynb",
+      "sha256": "b422c6e4bcbc380372b518b71a534e938e0c40db53b950aa1ea746295c8dec95",
+      "bytes": 36356,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/route_class_mix_control.ipynb",
+      "sha256": "ac75866fd8b5afd8693ea29a1042746b673da8558950b23cb67cda08d03a1ee2",
+      "bytes": 126922,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/route_label3_denominators_offline.ipynb",
+      "sha256": "52b5f15f9e3278693744840b6f8e61c81294296cd4994e6ae1edd848802e2610",
+      "bytes": 100396,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/route_label_uncertainty_offline.ipynb",
+      "sha256": "ea9fb66b578731d8d52c8e38ebe0ecc693fa047f88edeafbb1fe86db92269cf1",
+      "bytes": 83267,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/router_auc_policy_scale_offline.ipynb",
+      "sha256": "dc94a06bc900f3d0aa70c8ad3adcf6f6e5a8db5aea9ec8e4bd228f86ae1e355c",
+      "bytes": 28748,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/router_overhead_missingness_offline.ipynb",
+      "sha256": "0d8172a788037da82807d8d19107e9900763b628e480a08097acff6fa791e14c",
+      "bytes": 88969,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/router_seed_repeated_units_offline.ipynb",
+      "sha256": "f1610b169af6fc64790763c823ee84af5654c693e60d9a2548555f290f5fb601",
+      "bytes": 22301,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/router_source_mix_offline.ipynb",
+      "sha256": "2d0be890a750a2942af16126d201b407124eb0221e5b926b9b6654a8334836a1",
+      "bytes": 183317,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/self_consistency_cluster_units_offline.ipynb",
+      "sha256": "954b5aced7eef183e6a557191a4bd57aa431581a1cb6e551454fd8f2f3c05aa0",
+      "bytes": 103316,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/self_consistency_correlated_errors_offline.ipynb",
+      "sha256": "45e0160be61e86155eb2450dd686d19e9ec241263d4b725721505c9ec87176f7",
+      "bytes": 183172,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/self_consistency_normalization_collision_offline.ipynb",
+      "sha256": "72ac6c9ade3d1d60ae5bd646943e2605bbfa27fa554e0b8545b99eec1df41217",
+      "bytes": 42128,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/self_consistency_prefix_stopping_offline.ipynb",
+      "sha256": "ac430ac02190588eb1c99572a7f873fde9bf4be559e0939a71a61c1671ab242e",
+      "bytes": 35357,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/self_consistency_selection_optimism_offline.ipynb",
+      "sha256": "4d5e68e58e4e61be61370e9549850a8f3f31a743bcfc27f6b0ca0f054004797b",
+      "bytes": 96271,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/self_consistency_tie_order_offline.ipynb",
+      "sha256": "11411ae84ddad04adb64ab0fe72eabcef250089b15cfec2e9ef3dcc98e5aca20",
+      "bytes": 134403,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/self_consistency_token_budget_offline.ipynb",
+      "sha256": "612d235bd3fd4424c223b4fc318a150fa9b0cf85c59fcfd063b337c4c3f93a2e",
+      "bytes": 136497,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/self_consistency_vote_missingness_offline.ipynb",
+      "sha256": "3256aa51031464cd724c4c6819a1cb0fcff314d1b49ec14024324e208d15da2f",
+      "bytes": 124246,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/self_consistency_wrong_answer_diversity_offline.ipynb",
+      "sha256": "ff8cdf8b444623d482780d93f20171fd6760db97c7f0381f485d5d7ee87ddea9",
+      "bytes": 92444,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/self_verify_prevalence_shift_offline.ipynb",
+      "sha256": "73f117372bf456d54195d285111506b351d5ce1da0b837e081e20afc964ce677",
+      "bytes": 135225,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/slide_math_literal_roundtrip_offline.ipynb",
+      "sha256": "704c5b344853fb6b430e5fa5a7095d448d2f1b894cf67d2efcbd8214980558be",
+      "bytes": 32288,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/slide_structure_rehearsal_offline.ipynb",
+      "sha256": "a940158fc9e37ffd914902fd13d2f020636eb8fd56b8ffeccd83cf9b6e74c063",
+      "bytes": 24397,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/source_shortcut_control_offline.ipynb",
+      "sha256": "35915b13b860e645c180627dfec49aee531f86c7b094b88b324f008e4e613231",
+      "bytes": 104867,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/source_stratified_auc_offline.ipynb",
+      "sha256": "6f0bb94c68a9acffa9eb7a4b928ccb5cfa44eaaea428a41a02a777dc7446918a",
+      "bytes": 107743,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/threshold_grid_completeness_offline.ipynb",
+      "sha256": "a752c643c5b0b212d7da105bc867d7f31f45a4dcc16129e505e0a13ca8ca3659",
+      "bytes": 87553,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/train_label_noise_control_offline.ipynb",
+      "sha256": "91625f0c66e417a8c29f50df484b0185efe2f376354e286f3b93be11285bdb53",
+      "bytes": 146807,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/train_size_membership_order_offline.ipynb",
+      "sha256": "00a622fb954c81247c0f2f5c2ec79e9daf4f67c0c66dfc159a7e9887c289fc15",
+      "bytes": 78306,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/train_size_rounding_plateaus_offline.ipynb",
+      "sha256": "e88f5af4157cd3194807a5aaf527cac3aba6967701d22270de697cefaab8cbb6",
+      "bytes": 70622,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/tutor_agreement_cluster_units_offline.ipynb",
+      "sha256": "7821291efc3d105dc90b679034d250a9b6553ded398fe0f735300365d1055db6",
+      "bytes": 17988,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/tutor_agreement_sensitivity_offline.ipynb",
+      "sha256": "0e4a8f6f716f213d3c85a81af3b813b589f0aa7413babe6ac79d05917c5bd2fd",
+      "bytes": 125658,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/tutor_hint_disclosure_offline.ipynb",
+      "sha256": "9fbe3b27a969f90e7d45ab4c3801694c8df54d91a4a7103ebea33b70b1d09f10",
+      "bytes": 46221,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/tutor_judge_author_label_bias_offline.ipynb",
+      "sha256": "475792b9f2966b400f4c329dcbcd63dee7fc2b8eb9cbc0ba2c53ae62dccc3ccc",
+      "bytes": 89670,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/tutor_judge_reference_control_offline.ipynb",
+      "sha256": "888d0cb7f31063e424d544aea895229937ba9eef566833c87ffac0936f421659",
+      "bytes": 19686,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/tutor_mode_confounded_agreement_offline.ipynb",
+      "sha256": "55ed19d2f87e674fc8226055f672c91514bb54557e34cbc188a7e732ca8165ca",
+      "bytes": 77975,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/tutor_ordinal_agreement_offline.ipynb",
+      "sha256": "ba13c20cd2549e93a022166a471aff7021e184e1ea8c41341871faf3e76dd4f0",
+      "bytes": 56178,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/tutor_rater_assignment_offline.ipynb",
+      "sha256": "bc490e3f6577bc2f173bf6053e0631e8505a2be9ca0662c6470a315e5ca97546",
+      "bytes": 19745,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/tutor_rating_attrition_offline.ipynb",
+      "sha256": "73372d2574c0e01f3d96dd7b9a22a6a6de55821ce5ff6c75706efddcf1a6945f",
+      "bytes": 176744,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/tutor_rating_position_bias_offline.ipynb",
+      "sha256": "e47b4ed887e73748a93af32094b273bacaf84afff13b789622e45366c054959e",
+      "bytes": 115559,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/tutor_rubric_dimension_cancellation_offline.ipynb",
+      "sha256": "5d1074a45002f5db72e651f17bbd289630cdd7de4dd727bd2d9c673a484a8830",
+      "bytes": 236054,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/tutor_source_confounded_agreement_offline.ipynb",
+      "sha256": "2b14d271f701179203855217d1a99421593f44cde2f26294c199f9d60778372b",
+      "bytes": 127000,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/val_heldout_bounds_comparison_20261226.ipynb",
+      "sha256": "b05f3f56edb7e8c958297931087dc0bb526af8fc26342d874e06382b7d572c8b",
+      "bytes": 20936,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "test_or_heldout_reference"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/val_router_evidence_20261226.ipynb",
+      "sha256": "46d20c7ecc25f9abca328fd7c51b971015c1d762a0d28e17924bfb52fe3237b4",
+      "bytes": 486241,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/verify_error_localization_offline.ipynb",
+      "sha256": "6ca97dd1e2aefaca485bbd003e2df9b920068d611f3aae629976376ac6f02768",
+      "bytes": 78892,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/verify_feedback_control_offline.ipynb",
+      "sha256": "5ac9c07e22d11fb40e22c9adef09d9205a50df4a8cdb0b66cae49a5bbdeee9e4",
+      "bytes": 127150,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/verify_feedback_handoff_offline.ipynb",
+      "sha256": "39a24ab7acd44d5b4efa2c374e8be1d81714262250312b38d7257ff05769c068",
+      "bytes": 127505,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/verify_oracle_control_offline.ipynb",
+      "sha256": "3607006091826446ac0147b2baa79713861d1cb73a8e9d36e611e878123b6f77",
+      "bytes": 400991,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/verify_repeated_acceptance_offline.ipynb",
+      "sha256": "9b3ea22f914a8847319f745ee86e259cfa103124980f2fc78645b9fcfe4409ae",
+      "bytes": 54052,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/verify_retry_budget_offline.ipynb",
+      "sha256": "5f0f6854a810ae6950417209e94eb32418b347a9d5aaaedc673b95b085810e35",
+      "bytes": 241778,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    },
+    {
+      "path": "notebooks/week7_artifact_walkthrough_offline.ipynb",
+      "sha256": "9f2fd0a7f036581166863c8b38e70a283d60e65405a03b92c2ec5f3c934d600c",
+      "bytes": 3550,
+      "status": "not_run_preflight",
+      "preflight_reasons": [
+        "no_execution_authorization_under_safety_gate"
+      ],
+      "parse_error": null
+    }
+  ],
+  "created_utc": "2026-12-31T03:23:50.542661+00:00"
+}

@@ -36,7 +36,7 @@ Thiết kế 4 cấu hình (cùng model Pro, hoặc thêm Flash để so sánh):
 ## Ngày 2 (T3 22/12): Chạy thử
 
 - [ ] Chạy C0–C2 trên 20 câu khó, đọc trace để sửa prompt (verify có hay báo "hợp lệ" sai không? JSON có hỏng không?).
-- [ ] Thử thay đổi: Analyze/Verify dùng **Flash** (rẻ), chỉ Solve dùng Pro. Đây là cấu hình **C2-mix** đáng thử để tối ưu chi phí.
+- [x] Thử thay đổi: Analyze/Verify dùng **Flash** (rẻ), chỉ Solve dùng Pro. Đây là cấu hình **C2-mix** đáng thử để tối ưu chi phí. _(30/12: đã thử C2-mix, đúng 8/16 so C2 14/20; `docs/2026-12-30/reports/chain-val-c0-c2.md`)_
 
 ## Ngày 3 (T4 23/12): Chạy chính thức
 
@@ -53,9 +53,9 @@ Thiết kế 4 cấu hình (cùng model Pro, hoặc thêm Flash để so sánh):
 ## Ngày 5 (T6 25/12): Semantic cache
 
 - [x] `src/cache.py`: lưu (embedding câu hỏi, câu trả lời, tier). Tìm cosine lớn nhất bằng numpy (hoặc FAISS nếu lớn). Nếu ≥ θ thì trả lời từ cache. _(đóng offline 23/12/2026, review AP5002 CLOSE: `data/processed/autopilot/20261222-sol2/artifacts/AP5002/`; không chứng nhận chạy thật/chất lượng model)_
-- [ ] Chọn θ: tạo **cặp paraphrase** bằng Flash cho 100 câu (đổi cách diễn đạt, giữ số) và **cặp gần giống nhưng khác số** (đổi một con số, đáp án đổi!). Đo tỉ lệ hit đúng và hit sai theo θ.
+- [x] Chọn θ: tạo **cặp paraphrase** bằng Flash cho 100 câu (đổi cách diễn đạt, giữ số) và **cặp gần giống nhưng khác số** (đổi một con số, đáp án đổi!). Đo tỉ lệ hit đúng và hit sai theo θ. _(31/12: θ=0,95; còn rủi ro trả nhầm; `docs/2026-12-31/reports/cache-theta-tfidf.md`)_
   ⚠ Với bài Toán, đổi 1 con số là đổi đáp án, nên θ phải rất cao, **hoặc** kết hợp so khớp chuỗi các con số trong đề. Đây là một phát hiện đáng viết vào báo cáo.
-- [ ] Đo latency khi hit (dự kiến < 50ms) và khi miss.
+- [x] Đo latency khi hit (dự kiến < 50ms) và khi miss. _(31/12: embed p50 137 ms + tra cứu 0,04 ms, KHÔNG đạt <50 ms; miss chưa gồm thời gian model)_
 
 ## Ngày 6–7 (T7–CN 26–27/12): Tổng hợp
 

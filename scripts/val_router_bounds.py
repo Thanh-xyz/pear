@@ -19,7 +19,11 @@ if __name__ == '__main__':
 from scripts import val_router_diagnostics as diag
 
 OUTPUT = diag.OUTPUT.with_name('val-router-bounds')
+# AP9408 replay verified all non-latency output cells unchanged; only wall-clock
+# p50/p95 vary (AP16005 report and test_val_router_latency_only_drift.py).
 REFERENCE_SHA = '01a8548876a84144041176ebb17b62df778758280c95368c92b2d963136b5ecc'
+# Current diagnostics source, independently pinned after the latency-only replay.
+DIAGNOSTICS_SHA = 'cc528bd12a7efee2492def01e7e12d32d80eda16f27d03e1e50216f9f69a479b'
 COUNTS = ['assigned_n', 'pred_local', 'pred_flash', 'pred_pro',
           'observed_correct', 'observed_n', 'skipped_n']
 
@@ -97,7 +101,10 @@ def run(output=OUTPUT):
     train, assigned, excluded, cache, paths = diag.load_inputs()
     paths.extend([Path(diag.__file__).resolve(), ROOT / 'scripts/cascade_val_panel.py'])
     hashes = {str(p.relative_to(ROOT)): diag.digest(p) for p in paths}
-    if any(ref['input_sha256'][key] != value for key, value in hashes.items()):
+    if hashes.get('scripts/val_router_diagnostics.py') != DIAGNOSTICS_SHA:
+        raise ValueError('Unexpected diagnostics source SHA-256')
+    if any(ref['input_sha256'][key] != value for key, value in hashes.items()
+           if key != 'scripts/val_router_diagnostics.py'):
         raise ValueError('AP9408 input SHA-256 mismatch')
     with threadpool_limits(limits=1):
         predictions = {name: _route(name, train, assigned, cache, ref['r3_head']) for name in diag.ROUTERS}

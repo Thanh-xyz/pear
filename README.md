@@ -2,9 +2,12 @@
 
 ## Giới thiệu
 
-Proxy và giao diện gia sư Toán tiếng Việt kết hợp định tuyến mô hình, chuỗi prompt
-và cache bảo toàn ký hiệu toán. Mục tiêu là nghiên cứu cân bằng chất lượng, chi phí
-và độ trễ; mục tiêu không phải kết quả benchmark đã được xác nhận.
+Đây là prototype nghiên cứu cho gia sư Toán tiếng Việt: FastAPI proxy nhận yêu cầu,
+router chọn một trong ba tier `local/flash/pro`, chuỗi prompt hỗ trợ giải bài khó,
+cache giữ guard cho số/ký hiệu và Gradio cung cấp giao diện demo. Repo gồm mã nguồn,
+test offline, notebook và báo cáo; dữ liệu sinh ra/model weights không được bảo đảm
+có trong clone. Mục tiêu là nghiên cứu cân bằng chất lượng, chi phí và độ trễ, không
+phải tuyên bố benchmark production đã được xác nhận.
 
 ### Kiểm liên kết tài liệu nội bộ (offline)
 
@@ -71,6 +74,12 @@ chuỗi `C2-mix` và cache có number guard. Muốn dùng router học máy ph�
 rồi truyền vào `proxy.app.create_app(pipeline=...)`; hiện không có cờ CLI tự chọn
 R1–R7. App mặc định khởi tạo lười và lưu SQLite **trong bộ nhớ**; khởi động lại
 sẽ mất lịch sử. Lưu bền cần inject `RequestStore` có đường dẫn riêng.
+
+Luồng xử lý tách biệt: `demo/app.py` gọi HTTP, `proxy/app.py` khởi tạo app và
+`proxy/pipeline.py` điều phối cache/router/tier; `src/llm_client.py` là lớp client
+mô hình, `src/prompts.py` giữ prompt, còn `proxy/store.py` ghi request/feedback.
+Thay biến môi trường proxy chỉ chọn cấu hình router lúc tạo app, không đổi cấu hình
+provider/key hay định nghĩa ba tier. App import/health không phải kiểm tra model.
 
 ### Lệnh nhanh cho Proxy, Demo & Kiểm thử offline
 
@@ -175,15 +184,37 @@ công; muốn smoke cả metadata và generation cần hợp đồng ngân sách
 .venv/bin/python -m scripts.run_heldout_eval --help
 ```
 
-**Kết quả chính và giới hạn:** xem các checkpoint lịch sử có report liên kết
-trong README và [bản nháp báo cáo](report/draft.md). Các số lịch sử không phải
-kết quả chạy lại từ hướng dẫn này. Accuracy/cost/latency heldout và benchmark
-triển khai chưa được xác minh trong lần kiểm tài liệu này: **unknown**. Không
-suy số đo production từ unit test, fixture, dry-run hoặc mô phỏng.
+**Kết quả chính và giới hạn:** các mốc được báo cáo là kết quả lịch sử, không phải
+kết quả chạy lại từ hướng dẫn này. DATA V2 ghi nhận 2.995 câu/2.932 nhóm và split
+2.008/493/494; chi tiết/provenance ở [báo cáo release](docs/2026-12-02/reports/151441-900989-data-registry-v2-handoff.md).
+Local microbatch có 6 response, raw grader 2 đúng/2 sai/2 chưa rõ, không đại diện
+chất lượng toàn model ([báo cáo](docs/2026-12-03/reports/110517-348223-local-offline-microbatch.md)).
+Pilot V2 dùng 30 train IDs: Flash 28/30 và Pro 28/30 trong phạm vi pilot
+([báo cáo](docs/2026-12-05/reports/110654-731957-groq-v2-qualification27.md)).
+Không suy số đo production từ unit test, fixture, dry-run hay mô phỏng; accuracy,
+cost và latency heldout/triển khai trong lần kiểm tài liệu này vẫn **unknown**.
 
 ## Chạy proxy
 
 Sau khi cài dependencies, mở terminal tại gốc repo:
+
+Mặc định proxy dùng policy `ConstantRouter(2)` (Pro). Để bật router PhoBERT đã
+được chuẩn bị, đặt các biến trong môi trường của tiến trình proxy (không đưa key
+vào command line): `PROXY_ROUTER_DIR` là thư mục artifact router; nếu chỉ đặt thư
+mục thì backend mặc định `pytorch_int8`. `PROXY_ROUTER_BACKEND` nhận `pytorch`,
+`pytorch_int8` hoặc `onnx`; khi đặt biến này bắt buộc phải có `PROXY_ROUTER_DIR`.
+`PROXY_THRESHOLD` là số hữu hạn trong `[0,1]`, mặc định `0.5`. Các biến này không
+tải/huấn luyện router và đường dẫn phải trỏ tới artifact tương thích đã có sẵn.
+Ví dụ dưới đây dùng shell export; thay đường dẫn bằng thư mục artifact đã kiểm.
+
+```bash
+export PROXY_ROUTER_DIR=/path/to/verified/router
+export PROXY_ROUTER_BACKEND=pytorch_int8
+export PROXY_THRESHOLD=0.5
+```
+
+Nếu muốn policy mặc định, bỏ cả ba biến. Sai backend/threshold hoặc thiếu router
+dir sẽ làm app khởi tạo lỗi thay vì âm thầm fallback.
 
 ```bash
 .venv/bin/python -m uvicorn proxy.app:create_app --factory --host 127.0.0.1 --port 8000
@@ -239,6 +270,12 @@ Nút giải/so sánh có thể gọi model thật (so sánh gửi nhiều yêu c
 chế độ stub. Stub chỉ dùng khi lập trình inject `ProxyDemoClient`/client riêng
 vào `build_demo`, không có cờ CLI offline. Gói Gradio cài thêm chưa pin phiên bản
 nên cần kiểm tương thích trước buổi trình bày; chưa chứng nhận clean-clone UI.
+
+Timeout HTTP của demo đọc từ `DEMO_TIMEOUT_S` (giây), mặc định `120`; phải là số
+hữu hạn dương. Đặt biến trước khi khởi chạy demo, ví dụ `export DEMO_TIMEOUT_S=240`
+khi chuỗi Pro dự kiến lâu hơn, rồi khởi động lại process. Tăng timeout chỉ kéo dài
+thời gian chờ UI, không thay timeout/rate limit của provider, không retry request
+và không giới hạn chi phí.
 
 ## Docker (proxy, không kèm demo hoặc dữ liệu)
 

@@ -29,6 +29,15 @@ def test_non_val_rows_rejected():
         runner.validate_rows([{'id': 'x', 'split': 'test', 'label': 2}])
 
 
+def test_compact_traces_bounds_text_and_preserves_step_fields():
+    text = 'x' * (runner.TRACE_TEXT_LIMIT + 50)
+    trace = runner.compact_traces([{'step': 'verify', 'tier': 'flash', 'text': text,
+                                    'parsed_json': {'hop_le': False}, 'error': 'verify_invalid_json'}])[0]
+    assert trace == {'step': 'verify', 'tier': 'flash', 'verdict': False,
+                     'parsed_json': {'hop_le': False}, 'error': 'verify_invalid_json',
+                     'text': 'x' * runner.TRACE_TEXT_LIMIT}
+
+
 class FakeClient:
     provider = 'groq'
     cfg = {}
@@ -45,7 +54,9 @@ class FakeClient:
 def fake_runner(question, *, config, solve_tier, aux_tier, max_verify_retries, client_factory):
     text = client_factory('flash').generate(question)
     return SimpleNamespace(to_dict=lambda: {'config': config, 'final_text': text,
-        'traces': [], 'input_tokens': 1, 'output_tokens': 1, 'verify_loops': 0, 'cost_usd': 1e-7})
+        'traces': [{'step': 'verify', 'tier': 'flash', 'text': 'verified',
+                    'parsed_json': {'hop_le': True, 'loi': ''}, 'error': None}],
+        'input_tokens': 1, 'output_tokens': 1, 'verify_loops': 0, 'cost_usd': 1e-7})
 
 
 @pytest.fixture
@@ -74,11 +85,28 @@ def test_call_and_usd_ceiling_and_resume(monkeypatch, tmp_path, live_setup):
     assert len(calls) == 1
     rows = [json.loads(line) for line in (live.output / 'records.jsonl').read_text().splitlines()]
     assert sum(r['status'] == 'completed' for r in rows) == 1
+    assert rows[0]['traces'] == [{'step': 'verify', 'tier': 'flash', 'verdict': True,
+                                  'parsed_json': {'hop_le': True, 'loi': ''},
+                                  'error': None, 'text': 'verified'}]
     assert all(r['correct'] is None or r['status'] == 'completed' for r in rows)
     again = runner.execute_panel(live, client_factory=factory_for(calls), chain_runner=fake_runner)
     assert again['budget']['requests'] == 1 and len(calls) == 1
     # The durable modeled cost is subject to the same explicit USD budget.
     assert again['budget']['cost_reserved_usd'] <= live.max_usd
+
+
+def test_resume_legacy_record_without_traces(monkeypatch, tmp_path, live_setup):
+    calls = []
+    live = args(tmp_path, confirm_live_val=True, max_calls=1, max_usd=0.001,
+                price_in=1.0, price_out=1.0, price_source='test fixture')
+    runner.execute_panel(live, client_factory=factory_for(calls), chain_runner=fake_runner)
+    path = live.output / 'records.jsonl'
+    legacy = json.loads(path.read_text().splitlines()[0])
+    legacy.pop('traces')
+    path.write_text(json.dumps(legacy) + '\n')
+    again = runner.execute_panel(live, client_factory=factory_for(calls), chain_runner=fake_runner)
+    assert again['budget']['requests'] == 1 and len(calls) == 1
+    assert 'traces' not in json.loads(path.read_text().splitlines()[0])
 
 
 def test_usd_ceiling_blocks_admission(monkeypatch, tmp_path, live_setup):
@@ -91,12 +119,37 @@ def test_usd_ceiling_blocks_admission(monkeypatch, tmp_path, live_setup):
     assert calls == []
 
 
-def test_transport_error_not_graded_wrong(monkeypatch, tmp_path, live_setup):
+@pytest.mark.parametrize(('failed_config', 'expected_step'), [
+    ('C0', 'solve_zero_shot'), ('C1', 'solve_cot'),
+])
+def test_transport_error_records_safe_trace_not_graded_wrong(monkeypatch, tmp_path, live_setup,
+                                                             failed_config, expected_step):
     live = args(tmp_path, confirm_live_val=True, max_calls=1, max_usd=0.001,
                 price_in=1.0, price_out=1.0, price_source='test fixture')
-    def broken(*_a, **_kw):
-        raise TimeoutError('fake timeout')
-    result = runner.execute_panel(live, client_factory=lambda _: None, chain_runner=broken)
-    record = json.loads((live.output / 'records.jsonl').read_text().splitlines()[0])
+    def broken(question, *, config, **_kw):
+        if config == failed_config:
+            raise TimeoutError('do not persist this exception body')
+        return SimpleNamespace(to_dict=lambda: {'final_text': 'answer', 'traces': [],
+            'input_tokens': None, 'output_tokens': None, 'verify_loops': 0, 'cost_usd': None})
+    runner.execute_panel(live, client_factory=lambda _: None, chain_runner=broken)
+    records = [json.loads(line) for line in (live.output / 'records.jsonl').read_text().splitlines()]
+    record = next(r for r in records if r['config'] == failed_config)
     assert record['status'] == 'timeout' and record['correct'] is None
+    assert record['error'] == 'timeout'
+    assert record['traces'] == [{'step': expected_step, 'tier': 'flash', 'config': failed_config,
+                                'verdict': None, 'parsed_json': None,
+                                'error': f'{expected_step}_exception_TimeoutError', 'text': ''}]
+
+
+def test_deadline_leaves_records_pending_and_resume_runs_them(monkeypatch, tmp_path, live_setup):
+    live = args(tmp_path, confirm_live_val=True, max_calls=10, max_usd=1.0,
+                price_in=1.0, price_out=1.0, price_source='test fixture')
+    calls = []
+    with monkeypatch.context() as expired:
+        expired.setattr(runner.DurableLimits, 'remaining_seconds', lambda self: 0.0)
+        stopped = runner.execute_panel(live, client_factory=lambda _: None, chain_runner=fake_runner)
+    assert stopped['records'] == 0
+    assert not (live.output / 'inflight.json').exists()
+    resumed = runner.execute_panel(live, client_factory=factory_for(calls), chain_runner=fake_runner)
+    assert resumed['records'] == 4
 

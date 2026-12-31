@@ -1,0 +1,54 @@
+{
+ "pairs_scored": 3000,
+ "unique_questions": 275,
+ "false_hit": {
+  "0.8": 23,
+  "0.85": 10,
+  "0.9": 5,
+  "0.95": 5,
+  "0.98": 3
+ },
+ "max": 0.9962978959083557,
+ "top": [
+  {
+   "sim": 0.9962978959083557,
+   "a": "Chọn đáp án đúng Các đơn vị đo khối lượng được viết theo thứ tự từ lớn đến bé là\nA. yến, tạ, tấn, kg, hg, dag, g\nB. g, dag, hg, kg, yến, tạ, tấn\nC. g, dag, hg, kg, tấn, tạ, yến\nD. tấn, tạ, yến, kg, hg",
+   "b": "Chọn đáp án đúng Các đơn vị đo khối lượng được viết theo thứ tự từ bé đến lớn là:\nA. tấn, tạ, yến, kg, hg, dag, g\nB. tấn, tạ, yến, g, hg, dag, kg\nC. g, dag, hg, kg, yến, tạ, tấn\nD. g, hg, kg, dag, yến"
+  },
+  {
+   "sim": 0.9933091402053833,
+   "a": "Một hình lập phương có chu vi đáy là 28 *dm* . Diện tích toàn phần của hình lập phương đó là:\nA. 196 $dm^{2}$\nC. 3136 $dm^{2}$\nD. 4704 $dm^{2}$\nB. 294 $dm^{2}$",
+   "b": "Một hình lập phương có chu vi đáy là 28dm. Diện tích toàn phần của hình lập phương đó là:\nA. 196 $dm^{2}$\nC. 3136 $dm^{2}$\nD. 4704 $dm^{2}$\nB. 294 $dm^{2}$"
+  },
+  {
+   "sim": 0.9891155958175659,
+   "a": "Đường kính của hình tròn gấp lên 2 lần thì diện tích của hình tròn gấp lên mấy lần?\nA. 2 lần\nC. 6 lần\nD. 8 lần\nB. 4 lần",
+   "b": "Bán kính của hình tròn gấp lên 2 lần thì diện tích của hình tròn gấp lên mấy lần?\nA. 2 lần\nC. 6 lần\nD. 8 lần\nB. 4 lần"
+  },
+  {
+   "sim": 0.9791911840438843,
+   "a": "Điền dấu >, <, = vào chỗ chấm cho phù hợp: 5 000 + 3 …. 5 300\nA. >\nB. <\nC. =\nD. Không so sánh được",
+   "b": "Điền dấu >, <, = vào chỗ chấm cho phù hơpj: 5 000 + 3 …. 5 300\nA. >\nC. =\nD. Không so sánh được\nB. <"
+  },
+  {
+   "sim": 0.9587154388427734,
+   "a": "Hai lớp 4A và 4B thu gom được tất cả 250 ki-lô-gam giấy vụn. Lớp 4A thu gom được  nhiều hơn lớp 4B là 20 ki-lô-gam giấy vụn. Lớp 4A thu gom được số ki-lô-gam giấy vụn là\nA. 125kg\nC. 230kg\nD. 270kg\nB. ",
+   "b": "Hai lớp 4A và 4B thu gom được tất cả 250 ki-lô-gam giấy vụn. Lớp 4A thu gom được  nhiều hơn lớp 4B là 20 ki-lô-gam giấy vụn. Hỏi lớp 4A thu gom được bao nhiêu ki-lô-gam giấy vụn?\nA. 125kg\nC. 230kg\nD. "
+  },
+  {
+   "sim": 0.888824462890625,
+   "a": "Muốn tìm trung bình cộng của các số ta lấy:\nA. Tổng của các số đó cộng với số các số hạng\nB. Tổng của các số đó trừ đi số các số hạng\nC. Tổng của các số đó nhân với số các số hạng\nD. Tổng của các số đ",
+   "b": "Lựa chọn đáp án đúng nhất: Muốn tìm tổng của các số hạng khi đã biết trung bình cộng của các số ta lấy:\nA. Tổng của các số : số các số hạng\nC. Trung bình cộng : số các số hạng\nD. Trung bình cộng + số "
+  },
+  {
+   "sim": 0.8711847066879272,
+   "a": "Lựa chọn đáp án đúng nhất: h : k : g = ...............\nB. h : (k : g)\nC. h : (k – g)\nD. h : (k + g)\nA. h : (k × g)",
+   "b": "Lựa chọn đáp án đúng nhất: e : k : d = ...............\nB. e : (k : d)\nC. e : (k – d)\nD. e : (k + d)\nA. e : (k × d)"
+  },
+  {
+   "sim": 0.8693262338638306,
+   "a": "Chọn đáp án đúng Muốn cộng hai phân số có cùng mẫu số ta làm thế nào?\nA. Ta lấy tử số cộng với tử số, mẫu số cộng với mẫu số.\nB. Ta lấy tử số cộng với mẫu số, giữ nguyên mẫu số.\nC. Giữ nguyên tử số, m",
+   "b": "Muốn trừ hai phân số có cùng mẫu số thì:\nA. Ta trừ tử số của phân số thứ nhất cho tử số của phân số thứ hai, cộng\nhai mẫu số với nhau\nB. Ta trừ tử số của phân số thứ nhất cho tử số của phân số thứ hai"
+  }
+ ]
+}

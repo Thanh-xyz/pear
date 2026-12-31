@@ -1,0 +1,35 @@
+{
+  "task_id": "AP15002b",
+  "scope": "train/val only; no test split opened or used",
+  "train_rows": 724,
+  "val_rows": 480,
+  "train_labels_scope": "724 diagnostic labels from Kaggle bundle v3",
+  "inputs": {
+    "data/processed/audits/2026-12-31/trainval-only/dataset.jsonl": "788a202c11ce0942633b564fc6d9384350346044343e1a9eabf3c9594507001f",
+    "data/processed/audits/2026-12-31/trainval-only/train_labels.jsonl": "e3b249c4cc21dd79d59dafe810023c903a04995276967b01d83dfcc4e5281515",
+    "data/processed/audits/2026-12-31/trainval-only/val_labels.jsonl": "2dd13be0b6d3d0b1d70015410a6e3e5a3f04a16c2ba4824266462ee96847516f"
+  },
+  "outputs": {
+    "tuning.json": "8b35b2be1294fbf1f2e148d2ae81daae38b60afa8c619d4cf994da94ba06fb67",
+    "metrics.json": "2924bcbb69710f308f3b3a67a8489806839c064fd8ab9b07305f037d788f2c6a",
+    "cost_accuracy_curve.csv": "8f8469718d1ae37edc4bdfb773b6e68bdf098a3617316738ab1c541c90131098",
+    "cost_accuracy_curve.png": "6b456710b4cc39051ef56ee067a2ced5894f18e86c1a0395e3dd09428928a5b8"
+  },
+  "model": "TfidfRouter word 1-2 + char_wb 2-5; LogisticRegression",
+  "tuning": {
+    "C": [
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      100.0
+    ],
+    "class_weight": [
+      null,
+      "balanced"
+    ],
+    "selection": "mean available val tier AUC"
+  },
+  "cost_usd": null,
+  "accuracy_at_cost_30pct_b2": null
+}

@@ -1,5 +1,15 @@
 # Nhiệm vụ hiện hành
 
+**31/12/2026 13:20:** chờ chạy bù chain (`chain-val-traces-supplement`), kiểm đủ 88 record không lỗi giả, rồi phân tích trace verify của C2/C2-mix (week05).
+
+**31/12/2026 12:20 — AP17001–17003 xong** (37 test liên quan pass): đồ thị router có XLM-R + baseline (`report/results/router-plots-val-20261231/AP17001-reviewed/`; cohort đủ 3 tầng chỉ 23 dòng, cost null → không kết luận router nào gần oracle); 2 test val_router sửa (chỉ lệch latency); runner chain lưu trace. Đang chạy lại chain 22 câu có trace ở `data/processed/audits/2026-12-31/chain-val-traces/` (trần 400 lời gọi). Chưa tick thêm.
+
+**31/12/2026 11:30 — đợt AP16001–16005.** AP16003 cập nhật báo cáo (chưa PDF/duyệt); AP16002: record chain không lưu trace nên không kết luận được verify; AP16004: chưa chạy notebook nào (251, không phân loại được an toàn); AP16005: 115/125 số khớp, lệch ở latency, không đổi hash; AP16001 bị review trả (thiếu XLM-R và baseline ngẫu nhiên). Giao lại AP17001–17003. Chưa tick thêm.
+
+**31/12/2026 10:15 — AP15001b–AP15005 và cache θ xong.** README + inventory, demo báo lỗi, TF-IDF val (local AUC 0,643), loại lỗi 2/3 tầng, báo cáo §7.3; θ=0,95 (cache còn rủi ro trả nhầm). AP15006: test val_router lệch do `scripts/val_router_diagnostics.py` khác hash ghim, chưa sửa. Chưa commit. Report `docs/2026-12-31/reports/cache-theta-tfidf.md`.
+
+**30/12/2026 22:55 — PR #17 đã merge (`02a53c0`); proxy chạy thật với router PhoBERT** (cache, đổi số, hint đúng; một câu khó bị route local rồi 502), tick week06 pipeline. Đang sinh 100 paraphrase val bằng Groq flash để chọn θ (`report/results/cache-bge-m3-20261230/paraphrase_pairs.jsonl`, chưa duyệt). `report/slides_outline.md` chưa commit (15 slide, công cụ đòi 16).
+
 **30/12/2026 22:40 — demo Gradio chạy thật, tick 4 ô week06.** Tab so sánh từng lỗi do timeout 120 s; thêm `DEMO_TIMEOUT_S`. Còn: mode hint chưa bấm, router chưa bật (auto = Pro), UI không báo lỗi timeout rõ. AP14004 bị gate SCOPE do coordinator sửa docs trong lúc task chạy (báo giả), artifact cascade lai vẫn dùng được với caveat verifier hoàn hảo. Report `docs/2026-12-30/reports/gradio-demo-smoke.md`.
 
 **30/12/2026 21:45 — xlm-roberta và cache bge-m3.** xlm-roberta (Kaggle Version 2, 1029 s) AUC val local 0,7062 / flash 0,6085 (âm 23) / pro 0,7154 (n=23); PhoBERT 0,7053 / 0,6577 / 0,5923; CI chênh lệch đều chứa 0 (`report/results/xlmr-val-20261230/auc_compare.json`). Cache bge-m3 CPU: embed p50 137/p95 226 ms (không đạt <50 ms), tra cứu ~0,04 ms; 93 cặp đổi số có cosine trung vị 0,980, hit sai 84% ở θ=0,95 nếu bỏ chốt số (mặc định `require_same_numbers=True`); θ chưa chọn vì thiếu cặp paraphrase (`report/results/cache-bge-m3-20261230/`). Chưa tick.

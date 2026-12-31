@@ -1,0 +1,44 @@
+{
+  "task_id": "AP17001",
+  "split": "val only",
+  "inputs": {
+    "report/results/tfidf-router-val-20261231/cost_accuracy_curve.csv": "8f8469718d1ae37edc4bdfb773b6e68bdf098a3617316738ab1c541c90131098",
+    "report/results/tfidf-router-val-20261231/metrics.json": "2924bcbb69710f308f3b3a67a8489806839c064fd8ab9b07305f037d788f2c6a",
+    "report/results/tfidf-router-val-20261231/manifest.json": "7e42fb24e6d4ed8ac18aac8a127169b15b749718a99858a5db07f336a79b3ec1",
+    "models/phobert_router/val_predictions_phobert.jsonl": "13f8688ca1a9d86b6b2c10fa58f397c28ee848c8d266f97f629389a2930c0c6a",
+    "models/xlmr_router/val_predictions_xlmr.jsonl": "aadeb8b3bc65baaad8359eebdbd8f6c046ca7d89f1c89deb748dc7185c287fef"
+  },
+  "outputs": {
+    "accuracy_by_tau.png": "41355bb3d1e86e739f362160f1dd289193aaefdeedfebbc8a6fee373511fb6d4",
+    "threshold_metrics.csv": "3b84de4147b20b96c6fd4dca5792c5d78e567c1a30f9d03210674d70e88ba381",
+    "router_metrics.csv": "bc8552412ecdd783fc8096f6d5a95c6b3c8fb1897e33794ec11a4b7cf526a313"
+  },
+  "curve_rows": 309,
+  "router_metric_rows": 9,
+  "cost_usd": null,
+  "cost_reason": "No authenticated-token status inspected; no verified per-request router/tier costs supplied.",
+  "scope_note": "Threshold curves include TF-IDF, PhoBERT, XLM-R plus fixed/expected baselines. Summary-only routers without compatible per-ID threshold predictions are excluded.",
+  "baseline_semantics": "Baseline rows have tau=null and occur once per source router/policy. n_total is full val rows; cohort_n/accuracy_denominator is actual policy-specific denominator; correct_missing=null because rows outside cohort are not asserted to be errors; rows_outside_cohort is explicit. Random (expected) uses uniform tier selection independently per row, averaged over complete-tier rows.",
+  "summary_only_routers_excluded": [
+    "R1_rule",
+    "R1_tree",
+    "R2_tfidf_binary",
+    "R2_tfidf_multiclass",
+    "R3_embed",
+    "R4_PhoBERT",
+    "R5",
+    "R6",
+    "R7"
+  ],
+  "oracle_note": "No cross-router nearest-oracle ranking asserted: router-specific per-tier observed labels and complete-tier cohorts must be aligned and equivalence of underlying labels independently verified first.",
+  "oracle_note_by_router": {
+    "PhoBERT": {
+      "complete_tier_rows": 23,
+      "oracle_accuracy": 0.5652173913043478
+    },
+    "XLM-R": {
+      "complete_tier_rows": 23,
+      "oracle_accuracy": 0.5652173913043478
+    }
+  }
+}

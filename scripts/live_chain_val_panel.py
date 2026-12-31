@@ -23,6 +23,7 @@ from scripts.plan_chain_val_calls import MANIFEST_SHA256, PACKET, load_panel, va
 CONFIG = ROOT / 'configs/models.yaml'
 CONFIGS = ('C0', 'C1', 'C2', 'C2-mix')
 DEFAULT_PANEL = PACKET
+TRACE_TEXT_LIMIT = 1000
 
 
 def digest(path):
@@ -36,6 +37,34 @@ def dump(path, value):
         f.flush()
         os.fsync(f.fileno())
     tmp.replace(path)
+
+
+def compact_traces(traces):
+    """Keep step-level diagnostics bounded and JSON-safe in each record."""
+    result = []
+    for trace in traces or []:
+        if not isinstance(trace, dict):
+            continue
+        parsed = trace.get('parsed_json')
+        result.append({
+            'step': trace.get('step'),
+            'tier': trace.get('tier'),
+            'verdict': parsed.get('hop_le') if isinstance(parsed, dict) else None,
+            'parsed_json': parsed,
+            'error': trace.get('error'),
+            'text': (trace.get('text') or '')[:TRACE_TEXT_LIMIT],
+        })
+    return result
+
+
+def exception_trace(config, solve_tier, exc):
+    """Record safe context when the chain runner fails before returning traces."""
+    step = {'C0': 'solve_zero_shot', 'C1': 'solve_cot'}.get(config, 'chain_runner')
+    tier = solve_tier
+    return {'step': step, 'tier': tier, 'config': config,
+            'verdict': None, 'parsed_json': None,
+            # Do not persist exception messages or response bodies; they may contain secrets.
+            'error': f'{step}_exception_{type(exc).__name__}', 'text': ''}
 
 
 class DurableLimits(RunLimits):
@@ -60,6 +89,9 @@ class DurableLimits(RunLimits):
             for key in ('requests', 'output_tokens_reserved', 'cost_reserved_usd', 'known_cost_usd',
                         'unknown_usage_attempts', 'stop_reason'):
                 setattr(self, key, old[key])
+            # A deadline is per process invocation, so a resume starts a fresh window.
+            if self.stop_reason == 'deadline':
+                self.stop_reason = None
 
     def reserve(self, **kwargs):
         try:
@@ -70,6 +102,10 @@ class DurableLimits(RunLimits):
     def record(self, *args, **kwargs):
         super().record(*args, **kwargs)
         dump(self.path, self.snapshot())
+
+
+def limit_hit(limits):
+    return bool(limits.stop_reason) or limits.remaining_seconds() <= 0
 
 
 def load_rows(path):
@@ -188,9 +224,11 @@ def execute_panel(args, *, client_factory=None, chain_runner=run_chain):
                 key = (config, row['id'])
                 if key in done:
                     continue
+                if limit_hit(limits):
+                    break
                 record = {'config': config, 'id': row['id'], 'split': 'val', 'label': row['label'],
                           'model': plan['models'][config], 'solve_tier': args.solve_tier,
-                          'grader': GRADER_VERSION, 'answer': None, 'correct': None}
+                          'grader': GRADER_VERSION, 'answer': None, 'correct': None, 'traces': []}
                 dump(inflight_path, record)
                 started = time.perf_counter()
                 try:
@@ -198,6 +236,7 @@ def execute_panel(args, *, client_factory=None, chain_runner=run_chain):
                                           aux_tier='flash', max_verify_retries=1, client_factory=factory)
                     result_dict = result.to_dict()
                     traces = result_dict.get('traces') or []
+                    record['traces'] = compact_traces(traces)
                     failed = any(t.get('error') for t in traces)
                     answer, correct = (None, None)
                     if not failed and result_dict.get('final_text'):
@@ -206,11 +245,17 @@ def execute_panel(args, *, client_factory=None, chain_runner=run_chain):
                                   input_tokens=result_dict.get('input_tokens'), output_tokens=result_dict.get('output_tokens'),
                                   verify_loops=result_dict.get('verify_loops'), cost_usd=result_dict.get('cost_usd'),
                                   error=('step_error' if failed else None), status=('error' if failed or not result_dict.get('final_text') else 'completed'))
-                except TimeoutError:
+                except TimeoutError as exc:
+                    record['traces'] = [exception_trace(config, args.solve_tier, exc)]
                     record.update(status='timeout', error='timeout', response=None, correct=None, cost_usd=None)
                 except Exception as exc:
+                    record['traces'] = [exception_trace(config, args.solve_tier, exc)]
                     record.update(status='error', error=type(exc).__name__, response=None, correct=None, cost_usd=None)
                 record['latency_s'] = time.perf_counter() - started
+                if record['status'] != 'completed' and limit_hit(limits):
+                    # Cut off by a run limit: leave it pending so a resume can run it.
+                    inflight_path.unlink(missing_ok=True)
+                    break
                 with records_path.open('a', encoding='utf-8') as f:
                     f.write(json.dumps(record, ensure_ascii=False, allow_nan=False) + '\n')
                     f.flush(); os.fsync(f.fileno())

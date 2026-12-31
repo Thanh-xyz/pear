@@ -193,6 +193,8 @@ class ProxyDemoClient:
         try:
             response = httpx.request(method, self.base_url + path, json=payload, timeout=self.timeout_s)
             response.raise_for_status()
+        except httpx.TimeoutException:
+            raise ProxyTimeoutError from None
         except httpx.HTTPError:
             raise RuntimeError("Không thể hoàn tất yêu cầu tới proxy.") from None
         try:
@@ -200,6 +202,7 @@ class ProxyDemoClient:
         except ValueError:
             # Decoder messages may include response data; do not expose their chain.
             raise RuntimeError("Phản hồi từ proxy không phải JSON hợp lệ.") from None
+
 
     def ask(self, question: str, *, mode: str = "full", model: str = "auto") -> dict[str, Any]:
         _validate_question_mode(question, mode)
@@ -303,6 +306,26 @@ class ProxyDemoClient:
     def get_health(self) -> dict[str, Any]:
         return self._transport("GET", "/health", None)
 
+
+class ProxyTimeoutError(RuntimeError):
+    """Safe timeout signal for UI handling; never carries transport details."""
+
+
+def _timeout_from_environment() -> float:
+    raw_value = os.environ.get("DEMO_TIMEOUT_S", "120")
+    try:
+        value = float(raw_value)
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError("Cấu hình DEMO_TIMEOUT_S không hợp lệ: hãy đặt số giây dương hữu hạn.") from None
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError("Cấu hình DEMO_TIMEOUT_S không hợp lệ: hãy đặt số giây dương hữu hạn.")
+    return value
+
+
+def _request_error_message(exc: Exception) -> str:
+    if isinstance(exc, (ProxyTimeoutError, TimeoutError)):
+        return "Yêu cầu tới proxy đã quá thời gian chờ. Hãy tăng DEMO_TIMEOUT_S rồi khởi động lại demo."
+    return "Không thể hoàn tất yêu cầu tới proxy. Vui lòng kiểm tra proxy đang chạy rồi thử lại."
 
 def _display(value: Any, template: str = "{}") -> str:
     return "unknown" if value is None else template.format(value)
@@ -409,7 +432,7 @@ def build_demo(client: ProxyDemoClient | None = None, *, base_url: str = _BASE_U
 
     if client is None:
         # Chain tier Pro trên quota có giới hạn rpm có thể lâu hơn 120 s mặc định.
-        client = ProxyDemoClient(base_url, timeout_s=float(os.environ.get("DEMO_TIMEOUT_S", "120")))
+        client = ProxyDemoClient(base_url, timeout_s=_timeout_from_environment())
     levels = {"easy": "Dễ", "medium": "Vừa", "hard": "Khó"}
     samples = {item["id"]: item["question"] for item in DEMO_QUESTIONS}
     choices = [
@@ -425,36 +448,43 @@ def build_demo(client: ProxyDemoClient | None = None, *, base_url: str = _BASE_U
         return question, mode
 
     def ask(question, mode, model):
-        result = client.ask(question, mode=mode, model=model)
-        return (
-            format_tier_badge(result["tier"], cached=result["cached"]), result["answer"],
-            format_metrics_markdown(result), format_trace_markdown(result["trace"]),
-        )
+        try:
+            result = client.ask(question, mode=mode, model=model)
+            return (
+                format_tier_badge(result["tier"], cached=result["cached"]), result["answer"],
+                format_metrics_markdown(result), format_trace_markdown(result["trace"]), "",
+            )
+        except Exception as exc:
+            return "", "", "", "", _request_error_message(exc)
 
     def compare(question, mode):
-        result = client.compare_auto_vs_pro(question, mode=mode)
-        panels = []
-        for key in ("auto", "pro"):
-            side = result[key]
-            badge = format_tier_badge(side["tier"], cached=side["cached"])
-            panels.append(f"{badge}\n\n{side['answer']}\n\n{format_metrics_markdown(side)}")
-        pct = _display(result["cost_saved_pct"], "{:.2f}%")
-        summary = (
-            f"**Chênh lệch (Pro − Auto)** · Chi phí {_usd(result['cost_saved_usd'])} ({pct}) "
-            f"· Độ trễ {_ms(result['latency_diff_ms'])}"
-        )
-        if result["auto"]["cached"]:
-            summary += (
-                "\n\n**Auto: cache hit** — dùng lại câu trả lời đã lưu. "
-                "Chênh lệch gồm lợi ích cache, không phải mức tiết kiệm inference thuần "
-                "và không phải so sánh hai lượt inference tương đương."
+        try:
+            result = client.compare_auto_vs_pro(question, mode=mode)
+            panels = []
+            for key in ("auto", "pro"):
+                side = result[key]
+                badge = format_tier_badge(side["tier"], cached=side["cached"])
+                panels.append(f"{badge}\n\n{side['answer']}\n\n{format_metrics_markdown(side)}")
+            pct = _display(result["cost_saved_pct"], "{:.2f}%")
+            summary = (
+                f"**Chênh lệch (Pro − Auto)** · Chi phí {_usd(result['cost_saved_usd'])} ({pct}) "
+                f"· Độ trễ {_ms(result['latency_diff_ms'])}"
             )
-        else:
-            summary += (
-                "\n\n**Auto: cache miss · chạy inference** — chênh lệch quan sát của lượt này, "
-                "không phải benchmark chính thức."
-            )
-        return *panels, summary
+            if result["auto"]["cached"]:
+                summary += (
+                    "\n\n**Auto: cache hit** — dùng lại câu trả lời đã lưu. "
+                    "Chênh lệch gồm lợi ích cache, không phải mức tiết kiệm inference thuần "
+                    "và không phải so sánh hai lượt inference tương đương."
+                )
+            else:
+                summary += (
+                    "\n\n**Auto: cache miss · chạy inference** — chênh lệch quan sát của lượt này, "
+                    "không phải benchmark chính thức."
+                )
+            return *panels, summary, ""
+        except Exception as exc:
+            message = _request_error_message(exc)
+            return "", "", "", message
 
     with gr.Blocks(title="Gia sư Toán", analytics_enabled=False) as app:
         with gr.Tab("Gia sư Toán"):
@@ -466,7 +496,8 @@ def build_demo(client: ProxyDemoClient | None = None, *, base_url: str = _BASE_U
             metrics = gr.Markdown()
             with gr.Accordion("Các bước xử lý", open=False):
                 trace = gr.Markdown()
-            submit.click(ask, inputs=[question, mode, model], outputs=[badge, answer, metrics, trace])
+            error = gr.Markdown()
+            submit.click(ask, inputs=[question, mode, model], outputs=[badge, answer, metrics, trace, error])
 
         with gr.Tab("So sánh (Auto vs Pro)"):
             compare_question, compare_mode = question_inputs()
@@ -479,12 +510,19 @@ def build_demo(client: ProxyDemoClient | None = None, *, base_url: str = _BASE_U
                 with gr.Column():
                     gr.Markdown("### Pro")
                     pro = gr.Markdown()
-            run.click(compare, inputs=[compare_question, compare_mode], outputs=[auto, pro, summary])
+            compare_error = gr.Markdown()
+            run.click(compare, inputs=[compare_question, compare_mode], outputs=[auto, pro, summary, compare_error])
 
         with gr.Tab("Thống kê"):
             refresh = gr.Button("Làm mới thống kê")
             stats = gr.Markdown()
-            refresh.click(lambda: format_stats_markdown(client.get_stats()), outputs=stats)
+            stats_error = gr.Markdown()
+            def refresh_stats():
+                try:
+                    return format_stats_markdown(client.get_stats()), ""
+                except Exception as exc:
+                    return "", _request_error_message(exc)
+            refresh.click(refresh_stats, outputs=[stats, stats_error])
     return app
 
 
